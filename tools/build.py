@@ -5,7 +5,6 @@ import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PRICE = 50  # временная цена первого предмета в магазине: в макете стоит {цена}
 
 
 def parse():
@@ -55,8 +54,8 @@ def route(to, s):
 def apply(effects, s):
     s = dict(s)
     for e in effects:
-        if m := re.fullmatch(r"(oasis|me)([+-])(\w+)", e):
-            v = PRICE if m[3] == "PRICE" else int(m[3])
+        if m := re.fullmatch(r"(oasis|me)([+-])(\d+)", e):
+            v = int(m[3])
             s[m[1]] += v if m[2] == "+" else -v
         elif e == "villa":
             s["villas"] += 1
@@ -75,8 +74,7 @@ def apply(effects, s):
     return s
 
 
-START = dict(oasis=0, me=0, villas=0, answers=0, watchOn=False, sent=False, katiTalk=False, bet=False, bought=False,
-             remind=False, detail=None, item=frozenset(), task=frozenset(), done=frozenset(), tab=frozenset(), door=frozenset())
+START = dict(oasis=0, me=0, villas=0, answers=0, watchOn=False, sent=False, katiTalk=False, bet=False, detail=None, item=frozenset(), task=frozenset(), done=frozenset(), tab=frozenset(), door=frozenset())
 
 
 def walk(nodes, start):
@@ -99,8 +97,8 @@ def walk(nodes, start):
         if not nodes[n]["buttons"]:
             sys.exit(f"тупик на экране {n}")
         for b in nodes[n]["buttons"]:
-            if "bought" in b["do"] and s["bought"]:
-                continue  # первый предмет покупается один раз
+            if b["to"] == "LOCK":
+                continue
             s2 = apply(b["do"], s)
             t = route(b["to"], s2)
             links.setdefault(k, []).append(key(t, s2))
@@ -128,14 +126,12 @@ def main():
     if lost:
         sys.exit(f"экраны, до которых нельзя дойти: {lost}")
     assert {e["oasis"] for e in ends} == {1070}, {e["oasis"] for e in ends}
-    assert all(e["villas"] == 5 and e["item"] == {"wallet", "watch", "key", "folder", "envelope"} for e in ends)
-    for e in ends:
-        want = 350 + (250 if "channel" in e["done"] else 0) - (PRICE if e["bought"] else 0)
-        assert e["me"] == want, e
+    assert all(e["villas"] == 5 and e["item"] == {"wallet", "watch", "key", "folder"} for e in ends)
+    assert {e["me"] for e in ends} == {350}
     (ROOT / "locales").mkdir(exist_ok=True)
     (ROOT / "locales/ru.json").write_text(json.dumps(ru, ensure_ascii=False, indent=1), "utf-8")
     (ROOT / "scenario/day1.json").write_text(
-        json.dumps({"start": order[0], "price": PRICE, "scenes": scenes, "nodes": nodes}, ensure_ascii=False, indent=1), "utf-8")
+        json.dumps({"start": order[0], "scenes": scenes, "nodes": nodes}, ensure_ascii=False, indent=1), "utf-8")
     play = [n for n in order if nodes[n]["kind"] != "pushref"]
     print(f"сцен {len(scenes) - 1}, игровых экранов {len(play)}, пушей-возвращалок {len(order) - len(play)}, строк текста {len(ru)}")
     print(f"развилок {sum(len(nodes[n]['buttons']) > 1 for n in play)}, проверено состояний {states}, разных финалов {len(ends)}")
