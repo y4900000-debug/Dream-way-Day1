@@ -23,8 +23,6 @@
    "nodes": [
     "5.1",
     "5.2",
-    "5.3",
-    "5.4",
     "5.6"
    ]
   },
@@ -161,7 +159,6 @@
     "11.3",
     "11.4",
     "11.5",
-    "11.5.5",
     "11.6",
     "11.6.5",
     "11.7",
@@ -177,12 +174,19 @@
    "nodes": [
     "12.1",
     "12.2",
-    "12.3",
-    "12.4",
-    "12.5",
-    "12.6",
-    "12.8",
-    "12.9"
+    "12.3"
+   ]
+  },
+  {
+   "n": 20,
+   "title": "Ссылка-приглашение: открывается после второй виллы",
+   "nodes": [
+    "20.1",
+    "20.2",
+    "20.3",
+    "20.4",
+    "20.5",
+    "20.6"
    ]
   },
   {
@@ -196,15 +200,9 @@
     "13.5",
     "13.6",
     "13.7",
-    "19.1a",
-    "19.1b",
-    "19.1c",
-    "19.2a",
-    "19.2b",
-    "19.2c",
-    "19.3a",
-    "19.3b",
-    "19.3c",
+    "19.1",
+    "19.2",
+    "19.3",
     "13.9",
     "13.10",
     "13.11",
@@ -229,6 +227,7 @@
     "14.inv",
     "M.build",
     "M.ready",
+    "M.two",
     "M.kati",
     "M.send",
     "M.more",
@@ -239,10 +238,13 @@
     "A.3",
     "B.1",
     "B.2",
+    "B.count",
+    "B.est",
     "C.build",
     "C.ready",
     "C.1",
     "C.2",
+    "D.wait",
     "D.send",
     "D.2",
     "14.6",
@@ -254,7 +256,7 @@
   },
   {
    "n": 15,
-   "title": "Виллы №2–5: один круг на каждую",
+   "title": "Виллы №2–5: один круг на каждую, можно вести сразу несколько",
    "nodes": [
     "15.1",
     "15.2",
@@ -470,32 +472,6 @@
   },
   "5.2": {
    "id": "5.2",
-   "scene": 5,
-   "kind": "teamchat",
-   "who": "team",
-   "art": "club",
-   "buttons": [
-    {
-     "to": "5.3",
-     "do": []
-    }
-   ]
-  },
-  "5.3": {
-   "id": "5.3",
-   "scene": 5,
-   "kind": "teamchat",
-   "who": "team",
-   "art": "club",
-   "buttons": [
-    {
-     "to": "5.4",
-     "do": []
-    }
-   ]
-  },
-  "5.4": {
-   "id": "5.4",
    "scene": 5,
    "kind": "teamchat",
    "who": "team",
@@ -1891,24 +1867,9 @@
    "art": null,
    "buttons": [
     {
-     "to": "11.5.5",
-     "do": [
-      "me+100"
-     ]
-    }
-   ]
-  },
-  "11.5.5": {
-   "id": "11.5.5",
-   "scene": 11,
-   "kind": "link",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
      "to": "11.6",
      "do": [
-      "link"
+      "me+100"
      ]
     }
    ]
@@ -2054,53 +2015,68 @@
    "art": null,
    "buttons": [
     {
-     "to": "12.4",
+     "to": "14.g",
      "do": []
     }
    ]
   },
-  "12.4": {
-   "id": "12.4",
-   "scene": 12,
+  "20.1": {
+   "id": "20.1",
+   "scene": 20,
+   "kind": "link",
+   "who": "system",
+   "art": "coast",
+   "buttons": [
+    {
+     "to": "20.2",
+     "do": [
+      "link"
+     ]
+    }
+   ]
+  },
+  "20.2": {
+   "id": "20.2",
+   "scene": 20,
    "kind": "cab",
    "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "12.5",
+     "to": "20.3",
      "do": []
     }
    ]
   },
-  "12.5": {
-   "id": "12.5",
-   "scene": 12,
+  "20.3": {
+   "id": "20.3",
+   "scene": 20,
    "kind": "cab",
    "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "12.6",
+     "to": "20.4",
      "do": []
     }
    ]
   },
-  "12.6": {
-   "id": "12.6",
-   "scene": 12,
+  "20.4": {
+   "id": "20.4",
+   "scene": 20,
    "kind": "cab",
    "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "12.8",
+     "to": "20.5",
      "do": []
     }
    ]
   },
-  "12.8": {
-   "id": "12.8",
-   "scene": 12,
+  "20.5": {
+   "id": "20.5",
+   "scene": 20,
    "kind": "cab",
    "who": "monica",
    "art": null,
@@ -2110,14 +2086,14 @@
      "do": []
     },
     {
-     "to": "12.9",
+     "to": "20.6",
      "do": []
     }
    ]
   },
-  "12.9": {
-   "id": "12.9",
-   "scene": 12,
+  "20.6": {
+   "id": "20.6",
+   "scene": 20,
    "kind": "club",
    "who": "system",
    "art": "club",
@@ -2226,7 +2202,7 @@
    "art": "folder",
    "buttons": [
     {
-     "to": "19.1a",
+     "to": "19.1",
      "do": [
       "item:folder",
       "tab:marketing"
@@ -2234,117 +2210,67 @@
     }
    ]
   },
-  "19.1a": {
-   "id": "19.1a",
+  "19.1": {
+   "id": "19.1",
    "scene": 13,
    "kind": "promo",
    "who": "kati",
    "art": "close",
    "buttons": [
     {
-     "to": "19.1b",
+     "to": "?hub",
      "do": []
-    }
-   ]
-  },
-  "19.1b": {
-   "id": "19.1b",
-   "scene": 13,
-   "kind": "promocopy",
-   "who": "kati",
-   "art": "close",
-   "buttons": [
+    },
     {
-     "to": "19.1c",
+     "to": "19.2",
      "do": []
-    }
-   ]
-  },
-  "19.1c": {
-   "id": "19.1c",
-   "scene": 13,
-   "kind": "promohow",
-   "who": "kati",
-   "art": "close",
-   "buttons": [
+    },
     {
-     "to": "19.2a",
+     "to": "19.3",
      "do": []
     }
    ]
   },
-  "19.2a": {
-   "id": "19.2a",
+  "19.2": {
+   "id": "19.2",
    "scene": 13,
    "kind": "promo",
    "who": "kati",
    "art": "known",
    "buttons": [
     {
-     "to": "19.2b",
+     "to": "?hub",
      "do": []
-    }
-   ]
-  },
-  "19.2b": {
-   "id": "19.2b",
-   "scene": 13,
-   "kind": "promocopy",
-   "who": "kati",
-   "art": "known",
-   "buttons": [
+    },
     {
-     "to": "19.2c",
+     "to": "19.1",
      "do": []
-    }
-   ]
-  },
-  "19.2c": {
-   "id": "19.2c",
-   "scene": 13,
-   "kind": "promohow",
-   "who": "kati",
-   "art": "known",
-   "buttons": [
+    },
     {
-     "to": "19.3a",
+     "to": "19.3",
      "do": []
     }
    ]
   },
-  "19.3a": {
-   "id": "19.3a",
+  "19.3": {
+   "id": "19.3",
    "scene": 13,
    "kind": "promo",
    "who": "kati",
    "art": "random",
    "buttons": [
     {
-     "to": "19.3b",
+     "to": "?hub",
      "do": []
-    }
-   ]
-  },
-  "19.3b": {
-   "id": "19.3b",
-   "scene": 13,
-   "kind": "promocopy",
-   "who": "kati",
-   "art": "random",
-   "buttons": [
+    },
     {
-     "to": "19.3c",
+     "to": "19.1",
      "do": []
-    }
-   ]
-  },
-  "19.3c": {
-   "id": "19.3c",
-   "scene": 13,
-   "kind": "promohow",
-   "who": "kati",
-   "art": "random",
-   "buttons": [
+    },
+    {
+     "to": "19.2",
+     "do": []
+    },
     {
      "to": "13.9",
      "do": []
@@ -2360,7 +2286,9 @@
    "buttons": [
     {
      "to": "13.10",
-     "do": []
+     "do": [
+      "ev:kati"
+     ]
     }
    ]
   },
@@ -2588,12 +2516,36 @@
     },
     {
      "to": "14.inv",
-     "do": []
+     "do": [],
+     "if": "link"
     },
     {
-     "to": "15.10",
-     "do": [],
-     "if": "cur"
+     "to": "?job",
+     "do": [
+      "plot:2"
+     ],
+     "if": "job:2"
+    },
+    {
+     "to": "?job",
+     "do": [
+      "plot:3"
+     ],
+     "if": "job:3"
+    },
+    {
+     "to": "?job",
+     "do": [
+      "plot:4"
+     ],
+     "if": "job:4"
+    },
+    {
+     "to": "?job",
+     "do": [
+      "plot:5"
+     ],
+     "if": "job:5"
     },
     {
      "to": "15.1",
@@ -2687,6 +2639,23 @@
     },
     {
      "to": "15.10",
+     "do": []
+    }
+   ]
+  },
+  "M.two": {
+   "id": "M.two",
+   "scene": 14,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "?hub",
+     "do": []
+    },
+    {
+     "to": "14.g",
      "do": []
     }
    ]
@@ -2863,6 +2832,40 @@
     }
    ]
   },
+  "B.count": {
+   "id": "B.count",
+   "scene": 14,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "14.c",
+     "do": []
+    },
+    {
+     "to": "14.g",
+     "do": []
+    }
+   ]
+  },
+  "B.est": {
+   "id": "B.est",
+   "scene": 14,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "14.c",
+     "do": []
+    },
+    {
+     "to": "?job",
+     "do": []
+    }
+   ]
+  },
   "C.build": {
    "id": "C.build",
    "scene": 14,
@@ -2921,6 +2924,23 @@
    "buttons": [
     {
      "to": "14.c",
+     "do": []
+    }
+   ]
+  },
+  "D.wait": {
+   "id": "D.wait",
+   "scene": 14,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "14.c",
+     "do": []
+    },
+    {
+     "to": "14.g",
      "do": []
     }
    ]
@@ -3088,20 +3108,27 @@
    "buttons": [
     {
      "to": "15.6",
-     "do": []
+     "do": [
+      "est"
+     ]
     }
    ]
   },
   "15.6": {
    "id": "15.6",
    "scene": 15,
-   "kind": "estimatewait",
+   "kind": "estimating",
    "who": "anna",
-   "art": "style",
+   "art": null,
    "buttons": [
     {
-     "to": "15.7e",
+     "to": "14.g",
      "do": []
+    },
+    {
+     "to": "15.7e",
+     "do": [],
+     "if": "priced"
     }
    ]
   },
@@ -3158,7 +3185,7 @@
    "art": null,
    "buttons": [
     {
-     "to": "?hub",
+     "to": "14.g",
      "do": []
     },
     {
