@@ -62,7 +62,9 @@ async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--disable-gpu', '--disable-3d-apis'])
         ok = []
+        only = sys.argv[1:]
         for name, seed, vp, tg in [('phone', 1, (390, 700), False), ('tall', 2, (390, 844), True), ('small', 3, (360, 640), False), ('wide', 4, (820, 1180), False), ('tg-mini', 5, (375, 667), True)]:
+            if only and name not in only: continue
             ok.append(await run(b, name, random.Random(seed), vp, tg))
         await b.close()
         sys.exit(0 if all(ok) else 1)
