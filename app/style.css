@@ -318,3 +318,37 @@ button.sh.has{cursor:pointer}button.sh.has:active .sp2 img{transform:scale(.94)}
 /* выключить свет */
 .lout{position:absolute;inset:0;z-index:1;pointer-events:none}.lout .room{position:absolute;inset:0;background:radial-gradient(ellipse 90px 70% at 49% 34%,rgba(0,0,0,.35),#000 70%);opacity:0}.lout .gap{position:absolute;background:rgba(255,190,120,.25);mix-blend-mode:normal}.lout .gap u{position:absolute;inset:0;background:#000;transform-origin:top;transform:scaleY(0)}
 .short .k-deals .talk{min-height:118px}.short .k-deals .card.fit{gap:8px}
+/* ---------- День 2: голограммы одного цвета, ночная вилла по стилю, живой вечер ---------- */
+.hc,.hc.h-mike,.holo2.nowr .hc{color:#f6f7f9;background:linear-gradient(160deg,rgba(168,175,186,.5),rgba(74,80,92,.64));border:2px solid rgba(228,232,238,.72);box-shadow:0 0 44px rgba(205,212,222,.32),inset 0 0 40px rgba(255,255,255,.12);text-shadow:0 1px 5px rgba(0,0,0,.6)}
+.hc small,.h-mike small,.nowr .hc small{color:#e9ecf0}.hc:before,.hc.h-mike:before{background:linear-gradient(rgba(226,230,238,.32),transparent)}
+.vnight .vpic img:first-child,.vnight.off .vpic img:first-child,.vnight.on .vpic img:first-child{filter:none}
+#bg img.b-nightbed,#bg img.b-robotwine,#bg img.b-robottea{animation:kb 16s ease-out both}
+.ph{position:absolute;left:50%;top:calc(50% - var(--t) / 2);height:max(calc(100% + var(--t)),1387px);aspect-ratio:864/1536;transform:translate(-50%,-50%);pointer-events:none}
+.ph>*{position:absolute}
+.sea{mix-blend-mode:screen;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)}
+.sea:before,.sea:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(190,215,255,0) 0 7px,rgba(205,225,255,.2) 8px,rgba(190,215,255,0) 10px);animation:rip 2.6s linear infinite}
+.sea:after{background:repeating-linear-gradient(0deg,rgba(255,235,190,0) 0 11px,rgba(255,240,205,.16) 12px,rgba(255,235,190,0) 14px);animation-duration:4.1s;animation-direction:reverse;-webkit-mask-image:linear-gradient(90deg,transparent,#000 62%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 62%,#000 90%,transparent)}
+@keyframes rip{from{background-position:0 0;transform:skewX(0)}50%{transform:skewX(4deg)}to{background-position:0 28px;transform:skewX(0)}}
+.s-glasswine .sea{left:1%;width:67%;top:24.6%;height:12.6%}.s-cuptea .sea{left:0;width:80%;top:29%;height:9.4%}
+.spk{inset:0}.spk i{position:absolute;width:7px;height:3px;border-radius:50%;background:#fff6e2;box-shadow:0 0 9px 3px rgba(255,238,200,.75);opacity:0;transform:scale(var(--s));animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:0}45%{opacity:.95}55%{opacity:.7}}
+.gl{inset:0;background:0 0/100% 100% no-repeat;transform-origin:44% 84%}
+.s-glasswine .gl{background-image:url(../assets/img/bg-glasswine.webp);-webkit-mask-image:radial-gradient(ellipse 25% 31% at 46% 66%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 25% 31% at 46% 66%,#000 64%,transparent 100%)}
+.s-cuptea .gl{background-image:url(../assets/img/bg-cuptea.webp);transform-origin:22% 76%;-webkit-mask-image:radial-gradient(ellipse 30% 15% at 47% 67%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 30% 15% at 47% 67%,#000 64%,transparent 100%)}
+.play .gl{animation:sway 4.8s ease-in-out infinite}.s-glasswine:not(.play) .gl{animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(0)}22%{transform:rotate(.75deg) translateY(1px)}50%{transform:rotate(-.2deg)}76%{transform:rotate(-.65deg) translateY(-1px)}}
+.glint{left:29%;top:46.5%;width:34%;height:26%;background:linear-gradient(105deg,transparent 36%,rgba(255,232,196,.5) 47%,rgba(255,255,255,.78) 50%,rgba(255,232,196,.45) 53%,transparent 64%) 0 0/260% 100%;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse at 50% 46%,#000 48%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 46%,#000 48%,transparent 72%);animation:glint 4.2s ease-in-out infinite}
+@keyframes glint{0%{background-position:125% 0}55%,100%{background-position:-60% 0}}
+.surf{left:30%;top:59.4%;width:33%;height:3.2%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,176,150,.6),transparent 70%);mix-blend-mode:screen;animation:surf 2.3s ease-in-out infinite}
+@keyframes surf{0%,100%{opacity:.25;transform:translateX(-3%)}50%{opacity:.85;transform:translateX(4%)}}
+.steam{left:40%;top:43.5%;width:26%;height:16%}.steam.small{left:37.5%;top:33.5%;width:14%;height:11%}
+.steam i{position:absolute;bottom:0;width:46%;height:62%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.34),transparent 70%);filter:blur(7px);opacity:0;animation:steam 4.6s ease-in infinite}
+.steam i:nth-child(1){left:8%}.steam i:nth-child(2){left:30%;animation-delay:.9s}.steam i:nth-child(3){left:50%;animation-delay:1.8s}.steam i:nth-child(4){left:18%;animation-delay:2.7s}.steam i:nth-child(5){left:42%;animation-delay:3.6s}
+@keyframes steam{0%{transform:translateY(30%) scale(.55);opacity:0}25%{opacity:.75}100%{transform:translate(14%,-95%) scale(1.5) rotate(18deg);opacity:0}}
+.pour{left:55.6%;top:55%;width:1.4%;height:9.5%;background:linear-gradient(rgba(255,140,140,0),rgba(255,170,160,.55),rgba(255,140,140,0)) 0 0/100% 220%;mix-blend-mode:screen;animation:pour .7s linear infinite}@keyframes pour{to{background-position:0 220%}}
+.np{position:absolute;left:50%;top:262px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 26px 14px 20px;border-radius:40px;background:rgba(11,20,38,.78);border:1.5px solid rgba(232,193,90,.55);box-shadow:0 0 34px rgba(232,193,90,.25);white-space:nowrap;animation:up .7s .4s both cubic-bezier(.2,.9,.3,1)}
+.np b{display:block;font:700 28px/1.2 Manrope;color:var(--cream)}.np small{display:block;font:600 22px/1.2 Inter;color:var(--gold);letter-spacing:.04em}
+.eq{display:flex;align-items:flex-end;gap:5px;height:34px}.eq i{width:7px;height:100%;border-radius:3px;background:var(--gold);transform-origin:50% 100%;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.22s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.12s;animation-duration:.7s}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.short .np{top:200px}
+@media (prefers-reduced-motion:reduce){.gl,.glint,.surf,.sea:before,.sea:after,.spk i,.steam i,.eq i{animation:none!important}}

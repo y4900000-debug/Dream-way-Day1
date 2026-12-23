@@ -1,17 +1,41 @@
-// Тихая фоновая музыка: одна петля без шва. Начинается с первого касания (раньше телефон не разрешает), выбор игрока запоминается.
-const KEY = 'dreamway-music', LEVEL = .2, PAD = .5, LEN = 99.3103;
-let ctx, gain, on = true, started = false;
+// Музыка: тихая фоновая петля (calm) и лёгкий deep house на вилле (deep). Обе без шва.
+// Начинается с первого касания (раньше телефон не разрешает), выбор игрока запоминается.
+// mode('calm' | 'deep' | 'off') — что должно играть сейчас; переходы плавные.
+const KEY = 'dreamway-music';
+const TR = { calm: { src: 'assets/audio/calm.mp3', pad: .5, len: 99.3103, level: .2 }, deep: { src: 'assets/audio/deep.mp3', pad: 0, len: 64, level: .34 } };
+let ctx, on = true, want = 'calm', unlocked = false;
+const tracks = {};
 try { on = localStorage.getItem(KEY) !== 'off'; } catch {}
 export const musicOn = () => on;
-async function start() {
-  if (started || !on) return; started = true;
-  try {
-    ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); ctx.resume();
-    const b = await fetch('assets/audio/calm.mp3').then(r => r.arrayBuffer()), a = await new Promise((ok, no) => ctx.decodeAudioData(b, ok, no));
-    const s = ctx.createBufferSource(); s.buffer = a; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LEN; s.connect(gain); s.start(0, PAD); fade();
-  } catch (e) { started = false; console.warn('музыка не запустилась', e); }
+
+function audio() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); } return ctx; }
+async function load(k) {
+  if (tracks[k]) return tracks[k];
+  const t = tracks[k] = { gain: null, src: null, ready: null };
+  t.ready = (async () => {
+    const c = audio(), T = TR[k]; t.gain = c.createGain(); t.gain.gain.value = 0; t.gain.connect(c.destination);
+    const b = await fetch(T.src).then(r => r.arrayBuffer()), a = await new Promise((ok, no) => c.decodeAudioData(b, ok, no));
+    const s = c.createBufferSource(); s.buffer = a; s.loop = true; s.loopStart = T.pad; s.loopEnd = T.pad + T.len; s.connect(t.gain); s.start(0, T.pad); t.src = s;
+  })().catch(e => { delete tracks[k]; console.warn('музыка не запустилась', e); });
+  await t.ready; return tracks[k];
 }
-function fade() { if (!gain) return; const t = ctx.currentTime, v = on && !document.hidden ? LEVEL : 0; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(v, t + (v ? 3 : .4)); }
-export function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {} on && !started ? start() : fade(); if (on) ctx?.resume(); return on; }
-for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => { start(); if (ctx?.state === 'suspended' && on) ctx.resume(); }, { passive: true });
+function level(k) { return on && !document.hidden && want === k ? TR[k].level : 0; }
+function fade() {
+  if (!ctx) return; const now = ctx.currentTime;
+  for (const k in tracks) { const g = tracks[k].gain; if (!g) continue; const v = level(k); g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(v, now + (v ? (k === 'deep' ? 1.6 : 3) : (want === 'off' ? 1.2 : .9))); }
+}
+async function sync() { if (!unlocked || !on) return fade(); if (want !== 'off') await load(want); fade(); }
+export function mode(m) { if (m === want) return; want = m; sync(); }
+export function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {} if (on) ctx?.resume(); sync(); return on; }
+for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => { if (!unlocked) { unlocked = true; try { audio(); } catch { return; } } if (ctx?.state === 'suspended' && on) ctx.resume(); sync(); }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else { ctx.resume(); fade(); } });
+
+// Голоса машин (дом, робот): встроенный голос телефона, если он есть. Без него — только текст.
+let ru = null;
+const pick = () => { try { const v = speechSynthesis.getVoices(); ru = v.find(x => /^ru/i.test(x.lang) && /female|жен|milena|alena|google/i.test(x.name)) || v.find(x => /^ru/i.test(x.lang)) || null; } catch {} };
+try { pick(); speechSynthesis.onvoiceschanged = pick; } catch {}
+export function voice(text, o = {}) {
+  if (!on || !text || typeof speechSynthesis === 'undefined') return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; if (ru) u.voice = ru; u.rate = o.rate || .98; u.pitch = o.pitch || 1; u.volume = .9; speechSynthesis.speak(u); } catch {}
+}
+export function hush() { try { speechSynthesis.cancel(); } catch {} }

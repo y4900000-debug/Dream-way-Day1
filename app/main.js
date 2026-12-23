@@ -1,12 +1,12 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=a1ba14a6';
-import { START, go, clock, pathTo } from './engine.js?v=a1ba14a6';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=a1ba14a6';
-import { alive, mouth, snap } from './puppet.js?v=a1ba14a6';
-import { toggle, musicOn } from './music.js?v=a1ba14a6';
-import * as FX from './fx.js?v=a1ba14a6';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=e1b9d9cb';
+import { START, go, clock, pathTo } from './engine.js?v=e1b9d9cb';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=e1b9d9cb';
+import { alive, mouth, snap } from './puppet.js?v=e1b9d9cb';
+import { toggle, musicOn, mode as music, voice, hush } from './music.js?v=e1b9d9cb';
+import * as FX from './fx.js?v=e1b9d9cb';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'a1ba14a6'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'e1b9d9cb'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -112,6 +112,7 @@ const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endc
 async function show(instant) {
   const prevKind = last?.kind, my = ++token, n = story.nodes[id], c = ctx(n), b = V.board(n, c), same = last && last.kind === n.kind && last.who === n.who && n.kind === 'cab';
   stage.classList.remove('done'); stage.dataset.id = id; stage.dataset.kind = n.kind; stage.dataset.art = n.art || '';
+  music(/^d5\.26/.test(n.id) ? 'deep' : n.id === 'd5.27' ? 'off' : 'calm'); hush();
   setBg(V.bg(n, st), n); const cab = n.kind === 'cab', npcW = cab || n.kind === 'gift' && n.who !== 'system' ? n.who : n.kind === 'holo' ? n.art.split(':')[1] || '' : n.kind === 'reward' && n.scene === 7 ? 'monica' : '';
   stage.classList.toggle('dim', !cab && !CALM.has(n.kind)); stage.classList.toggle('cabin', cab);
   const npc = $('#npc'); if (npc.dataset.who !== npcW) { npc.dataset.who = npcW; npc.innerHTML = npcW ? `<img src="${img('npc-' + npcW)}" alt="">` : ''; }
@@ -122,6 +123,7 @@ async function show(instant) {
   for (const x of n.buttons) { const t = story.nodes[x.to]; if (t) preload(t); }
   if (npcW) alive($('#npc img'), npcW); else if (n.who && !['system', 'team'].includes(n.who)) alive(body.querySelector('.talk .face img'), n.who); mouth('');
   if (!instant) await FX.enter(n, body, st, my); if (my !== token) return;
+  if (!instant && U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 });
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
   else if (n.kind === 'styles') { styleShow(); await type(el, styleLine(), instant); }
@@ -166,7 +168,7 @@ async function work(n, body, instant, my) {
   if (n.kind === 'projectwork') {
     const W = U.work, part = clock.project / 5; let p = 0;
     for (let i = 0; i < 5 && my === token; i++) {
-      const [h, ch, nt, line, to] = W[i], from = p; head.textContent = h; chipEl.textContent = ch; note.textContent = nt; pic.dataset.k = i; haptic('light');
+      const [h, ch, nt, line0, to] = W[i], line = i === 2 && st.style !== 'lagoon' ? sub(U.workAlt2) : line0, from = p; head.textContent = h; chipEl.textContent = ch; note.textContent = nt; pic.dataset.k = i; haptic('light');
       await Promise.all([type(say, line), tween(part, x => { p = from + (to - from) * x; set(p, 60 * (1 - (i + x) / 5)); on(i >= 3 ? Math.round((p - 46) / 42 * 5) : 0); }, my)]);
     }
     if (my !== token) return; const [h, ch, nt, line] = W[5]; pic.dataset.k = 5; head.textContent = h; chipEl.textContent = ch; chipEl.classList.add('ok'); note.textContent = nt;
@@ -178,7 +180,7 @@ async function work(n, body, instant, my) {
   } else {
     const S = U.stages, part = clock.build / 5, layer = pic.querySelector('.lay'), base = pic.querySelector('img'); let p = 0;
     for (let i = 0; i < 5 && my === token; i++) {
-      const [, name, line, to] = S[i], from = p; note.textContent = U.panel.build[2].replace('{i}', i + 1).replace('{stage}', name); on(i);
+      const [, name, line0, to] = S[i], line = st.style === 'lagoon' ? line0 : U.stagesAlt[i], from = p; note.textContent = U.panel.build[2].replace('{i}', i + 1).replace('{stage}', name); on(i);
       layer.src = img(stagePic(st.style, i + 1)); layer.classList.remove('on'); void layer.offsetWidth; layer.classList.add('on'); haptic('light');
       await Promise.all([type(say, line), tween(part, x => { p = from + (to - from) * x; set(p, 900 - 140 * (i + x)); }, my)]);
       base.src = layer.src;
@@ -206,7 +208,7 @@ let tourAt = 0;
 function tour(d) {
   const r = $('#body'), imgs = r.querySelectorAll('.tpic img'); tourAt = (tourAt + d + 4) % 4;
   imgs.forEach((e, j) => e.classList.toggle('on', j === tourAt)); r.querySelector('.tn').textContent = `${tourAt + 1} / 4`; r.querySelector('.tcap').textContent = U.tour.cap[tourAt];
-  haptic('light'); type(r.querySelector('.scene-p .say'), U.tour.text[tourAt]);
+  haptic('light'); type(r.querySelector('.scene-p .say'), st.style === 'lagoon' ? U.tour.text[tourAt] : sub(U.tour.textAlt[tourAt]));
 }
 
 async function press(i) {
@@ -237,7 +239,7 @@ async function back() {
   if (!hist.length || busy && !typing) return; token++; typing = null; busy = true; [id, st] = hist.pop(); last = null; await boardOut(V.board(story.nodes[id], ctx(story.nodes[id]))?.key); show(true);
 }
 function finish() {
-  id = 'END'; save(); token++; const E = U.end; $('#tabs').className = ''; $('#head').className = ''; $('#board').innerHTML = ''; $('#npc').innerHTML = ''; $('#npc').dataset.who = ''; setBg('island', { kind: 'endcard' }); stage.dataset.kind = 'end'; stage.dataset.id = 'END';
+  id = 'END'; save(); token++; music('off'); const E = U.end; $('#tabs').className = ''; $('#head').className = ''; $('#board').innerHTML = ''; $('#npc').innerHTML = ''; $('#npc').dataset.who = ''; setBg('island', { kind: 'endcard' }); stage.dataset.kind = 'end'; stage.dataset.id = 'END';
   $('#body').className = 'k-end'; $('#body').innerHTML = `<div class="endc fin"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h1>${E[0]}</h1><i class="ln"></i><p>${E[1]}</p><div class="fsum"><div><b>${st.item.length}</b><span>${U.shelf.cap}</span></div><div><b>${num(st.me)}</b><span>${U.fin.me}</span></div><div><b>${num(st.oasis)}</b><span>${U.fin.oasis}</span></div></div><div class="eacts"><button class="btn pill" data-new>${E[2]}</button></div></div>`;
   stage.classList.add('done'); busy = false;
 }
@@ -280,7 +282,7 @@ addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0)
 // ---------- сохранение и Telegram ----------
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ v: 4, id, st, hist: hist.slice(-40) })); } catch {} }
 function restore() {
-  if (q.has('s')) { const p = pathTo(q.get('s'), story); if (p) { id = p.id; st = p.s; hist = p.hist; return; } }
+  if (q.has('s')) { const p = pathTo(q.get('s'), story); if (p) { id = p.id; st = p.s; hist = p.hist; if (STYLES.includes(q.get('style'))) st = { ...st, style: q.get('style') }; return; } }
   if (q.has('new') || q.has('s')) return;
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.v === 4 && (story.nodes[d.id] || d.id === 'END')) { id = d.id; st = { ...START(), ...d.st }; hist = d.hist || []; } } catch {}
 }

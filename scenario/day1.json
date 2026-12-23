@@ -206,7 +206,9 @@
     "d3.1",
     "d3.2",
     "d3.2b",
+    "d3.2g",
     "d3.2c",
+    "d3.2d",
     "d3.3",
     "d3.4",
     "d3.5",
@@ -245,9 +247,10 @@
    "title": "Вилла построена",
    "nodes": [
     "d5.1",
-    "d5.2",
     "d5.3",
     "d5.4",
+    "d5.5",
+    "d5.5b",
     "d5.6",
     "d5.7",
     "d5.8",
@@ -263,15 +266,26 @@
     "d5.15",
     "d5.16",
     "d5.17",
-    "d5.18",
+    "d5.18"
+   ]
+  },
+  {
+   "n": 26,
+   "title": "Первая ночь на вилле",
+   "nodes": [
     "d5.19",
     "d5.20",
     "d5.21",
     "d5.22",
     "d5.23",
-    "d5.24",
-    "d5.25",
-    "d5.26"
+    "d5.23b",
+    "d5.24a",
+    "d5.25a",
+    "d5.26a",
+    "d5.24b",
+    "d5.25b",
+    "d5.26b",
+    "d5.27"
    ]
   }
  ],
@@ -2149,7 +2163,7 @@
    "scene": 23,
    "kind": "cab",
    "who": "anna",
-   "art": "notice",
+   "art": null,
    "buttons": [
     {
      "to": "d3.2b",
@@ -2165,6 +2179,19 @@
    "art": null,
    "buttons": [
     {
+     "to": "d3.2g",
+     "do": []
+    }
+   ]
+  },
+  "d3.2g": {
+   "id": "d3.2g",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
      "to": "d3.2c",
      "do": []
     }
@@ -2172,6 +2199,19 @@
   },
   "d3.2c": {
    "id": "d3.2c",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": "notice",
+   "buttons": [
+    {
+     "to": "d3.2d",
+     "do": []
+    }
+   ]
+  },
+  "d3.2d": {
+   "id": "d3.2d",
    "scene": 23,
    "kind": "cab",
    "who": "anna",
@@ -2243,7 +2283,7 @@
    "scene": 23,
    "kind": "note",
    "who": "system",
-   "art": "d-dock",
+   "art": "d-barge1",
    "buttons": [
     {
      "to": "d3.6b",
@@ -2256,7 +2296,7 @@
    "scene": 23,
    "kind": "note",
    "who": "system",
-   "art": "d-fly",
+   "art": "d-barge2",
    "buttons": [
     {
      "to": "d3.6c",
@@ -2269,7 +2309,7 @@
    "scene": 23,
    "kind": "note",
    "who": "system",
-   "art": "d-land",
+   "art": "d-barge3",
    "buttons": [
     {
      "to": "d3.7",
@@ -2539,31 +2579,16 @@
      "do": []
     },
     {
-     "to": "d5.2",
-     "do": []
-    },
-    {
      "to": "LOCK",
      "do": []
     },
-    {
-     "to": "LOCK",
-     "do": []
-    }
-   ]
-  },
-  "d5.2": {
-   "id": "d5.2",
-   "scene": 25,
-   "kind": "club",
-   "who": "system",
-   "art": "club",
-   "buttons": [
     {
      "to": "d5.3",
-     "do": [
-      "door:mike"
-     ]
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
     }
    ]
   },
@@ -2572,7 +2597,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "mike",
-   "art": "villa",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.4",
@@ -2588,10 +2613,36 @@
    "art": null,
    "buttons": [
     {
-     "to": "d5.6",
+     "to": "d5.5",
      "do": [
       "stage:4"
      ]
+    }
+   ]
+  },
+  "d5.5": {
+   "id": "d5.5",
+   "scene": 25,
+   "kind": "cab",
+   "who": "mike",
+   "art": "-@villa",
+   "buttons": [
+    {
+     "to": "d5.5b",
+     "do": []
+    }
+   ]
+  },
+  "d5.5b": {
+   "id": "d5.5b",
+   "scene": 25,
+   "kind": "scene",
+   "who": "system",
+   "art": "villa",
+   "buttons": [
+    {
+     "to": "d5.6",
+     "do": []
     }
    ]
   },
@@ -2600,7 +2651,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": "-@villaday",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.7",
@@ -2613,7 +2664,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": "-@villaday",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.8",
@@ -2670,7 +2721,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": "-@villaday",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.10b",
@@ -2691,7 +2742,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": "-@villaday",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.12",
@@ -2704,7 +2755,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": "-@villaday",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.12",
@@ -2717,7 +2768,7 @@
    "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": "-@villaday",
+   "art": "-@villa",
    "buttons": [
     {
      "to": "d5.11",
@@ -2730,7 +2781,7 @@
    "scene": 25,
    "kind": "holo",
    "who": "monica",
-   "art": "villaday",
+   "art": "villa",
    "buttons": [
     {
      "to": "d5.13",
@@ -2852,7 +2903,7 @@
   },
   "d5.19": {
    "id": "d5.19",
-   "scene": 25,
+   "scene": 26,
    "kind": "villa",
    "who": "system",
    "art": "dark",
@@ -2865,7 +2916,7 @@
   },
   "d5.20": {
    "id": "d5.20",
-   "scene": 25,
+   "scene": 26,
    "kind": "key",
    "who": "system",
    "art": "off",
@@ -2878,7 +2929,7 @@
   },
   "d5.21": {
    "id": "d5.21",
-   "scene": 25,
+   "scene": 26,
    "kind": "key",
    "who": "system",
    "art": "on",
@@ -2893,7 +2944,7 @@
   },
   "d5.22": {
    "id": "d5.22",
-   "scene": 25,
+   "scene": 26,
    "kind": "villa",
    "who": "system",
    "art": "lit",
@@ -2906,46 +2957,123 @@
   },
   "d5.23": {
    "id": "d5.23",
-   "scene": 25,
-   "kind": "scene",
-   "who": "system",
-   "art": "villain",
+   "scene": 26,
+   "kind": "holo",
+   "who": "monica",
+   "art": "nightbed",
    "buttons": [
     {
-     "to": "d5.24",
+     "to": "d5.23b",
      "do": []
     }
    ]
   },
-  "d5.24": {
-   "id": "d5.24",
-   "scene": 25,
-   "kind": "scene",
-   "who": "system",
-   "art": "wine",
+  "d5.23b": {
+   "id": "d5.23b",
+   "scene": 26,
+   "kind": "holo",
+   "who": "monica",
+   "art": "nightbed",
    "buttons": [
     {
-     "to": "d5.25",
+     "to": "d5.24b",
+     "do": [
+      "tea"
+     ]
+    },
+    {
+     "to": "d5.24a",
+     "do": [
+      "winenight"
+     ]
+    }
+   ]
+  },
+  "d5.24a": {
+   "id": "d5.24a",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "robotwine",
+   "buttons": [
+    {
+     "to": "d5.25a",
      "do": []
     }
    ]
   },
-  "d5.25": {
-   "id": "d5.25",
-   "scene": 25,
+  "d5.25a": {
+   "id": "d5.25a",
+   "scene": 26,
    "kind": "scene",
    "who": "system",
-   "art": "glass",
+   "art": "glasswine",
    "buttons": [
     {
-     "to": "d5.26",
+     "to": "d5.26a",
+     "do": [
+      "music"
+     ]
+    }
+   ]
+  },
+  "d5.26a": {
+   "id": "d5.26a",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "glasswine",
+   "buttons": [
+    {
+     "to": "d5.27",
      "do": []
     }
    ]
   },
-  "d5.26": {
-   "id": "d5.26",
-   "scene": 25,
+  "d5.24b": {
+   "id": "d5.24b",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "robottea",
+   "buttons": [
+    {
+     "to": "d5.25b",
+     "do": []
+    }
+   ]
+  },
+  "d5.25b": {
+   "id": "d5.25b",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "cuptea",
+   "buttons": [
+    {
+     "to": "d5.26b",
+     "do": [
+      "music"
+     ]
+    }
+   ]
+  },
+  "d5.26b": {
+   "id": "d5.26b",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "cuptea",
+   "buttons": [
+    {
+     "to": "d5.27",
+     "do": []
+    }
+   ]
+  },
+  "d5.27": {
+   "id": "d5.27",
+   "scene": 26,
    "kind": "endcard",
    "who": "system",
    "art": "island",
@@ -3097,7 +3225,9 @@
   "d3.1",
   "d3.2",
   "d3.2b",
+  "d3.2g",
   "d3.2c",
+  "d3.2d",
   "d3.3",
   "d3.4",
   "d3.5",
@@ -3124,9 +3254,10 @@
   "d4.13",
   "d4.14",
   "d5.1",
-  "d5.2",
   "d5.3",
   "d5.4",
+  "d5.5",
+  "d5.5b",
   "d5.6",
   "d5.7",
   "d5.8",
@@ -3148,8 +3279,13 @@
   "d5.21",
   "d5.22",
   "d5.23",
-  "d5.24",
-  "d5.25",
-  "d5.26"
+  "d5.23b",
+  "d5.24a",
+  "d5.25a",
+  "d5.26a",
+  "d5.24b",
+  "d5.25b",
+  "d5.26b",
+  "d5.27"
  ]
 }

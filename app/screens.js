@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=a1ba14a6';
+import { COST } from './engine.js?v=e1b9d9cb';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -24,9 +24,11 @@ export const ICON = {
 // карта: ключ → [значок, сторона карточки, высота точки] по макету «КАРТА ОАЗИСА»
 const LOC = { res: ['M13 3 6 13.5h5L10.2 21 18 11h-5l0-8z', 'l', 304], cen: ['M4 21V10h7v11M11 21V4h9v17M14 9h3M14 14h3', 'r', 468], club: ['M3 11l9-8 9 8M5.5 9.5V21h13V9.5', 'l', 682], coast: ['M2 19h20M4 19V8h10v11M7.5 12h3M14 12h6v7', 'r', 912], yacht: ['M3 18c5 3 13 3 18 0l-2-4H5zM12 13V3l6 7h-6', 'l', 1128] };
 export const STYLES = ['flamingo', 'pearl', 'lagoon', 'neon', 'graphite'];
-// снимки стройки и осмотра есть для «Изумрудной лагуны»; для других стилей — их собственные картинки
-export const stagePic = (st, i) => st === 'lagoon' ? 'b' + i + '-lagoon' : i < 5 ? 'build-' + st : 'done-' + st;
-export const tourPic = (st, i) => st === 'lagoon' ? `tour${i + 1}-lagoon` : ['done-' + st, 'render-' + st, 'done-' + st, 'render-' + st][i];
+// снимки стройки, осмотра и виллы — свои для каждого из пяти стилей
+export const stagePic = (st, i) => `b${i}-${st}`;
+export const tourPic = (st, i) => `tour${i + 1}-${st}`;
+export const projPic = st => st === 'lagoon' ? 'render-lagoon' : 'b5-' + st;
+export const villaBg = st => st === 'lagoon' ? 'villaday' : 'villa-' + st;
 
 export function make(U, T) {
   const sty = s => U.styles[s.style];
@@ -126,23 +128,34 @@ export function make(U, T) {
     styles: (n, c) => { const i = STYLES.indexOf(c.s.style), x = U.styles;
       return `<div class="sec stl">${title(U.coast)}<div class="card"><div class="car" data-swipe><div class="trk" style="transform:translateX(${-i * 620}px)">${STYLES.map((k, j) => `<button class="sty ${j === i ? 'on' : ''}" data-open="${j}"><img src="${img('render-' + k)}" alt=""><span class="vt">${j + 1} / 5</span></button>`).join('')}</div><button class="ar l" data-style="-1">‹</button><button class="ar r" data-style="1">›</button></div><div class="sinf"><b>${x[c.s.style][0]}</b><em>${x[c.s.style][1]}</em><span>${x[c.s.style][2]}</span></div><div class="dots">${STYLES.map((k, j) => `<button data-style="=${j}" class="${j === i ? 'on' : ''}"><img src="${img('render-' + k)}" alt=""></button>`).join('')}</div>${acts(n)}</div><div class="talk">${face('andre')}<div class="say"></div></div><div class="pager"><button class="pg" data-rep="-1">‹</button><span class="rp">1 / 3</span><button class="pg" data-rep="1">›</button></div><div class="fullst" hidden></div></div>`; },
     stylepick: (n, c) => { const x = sty(c.s); return sec(n, c, `<div class="pic tall"><img src="${img('render-' + c.s.style)}" alt=""><div class="inf"><b>${x[0]}</b><em>${x[1]}</em><span>${x[6]}</span></div></div>${acts(n)}`); },
-    launch: (n, c) => panel(n, c, 'launch', { img: 'render-' + c.s.style, cls: 'sketch', cells: mats(0) }),
-    projectwork: (n, c) => panel(n, c, 'work', { img: 'render-' + c.s.style, cls: 'sketch live', pct: 0, right: timer(U.left, '01:00', 1), cells: mats(0), note: U.work[0][2] }),
-    projectready: (n, c) => panel(n, c, n.art, { ok: n.art !== 'approve', img: 'render-' + c.s.style, specs: n.art === 'ready', cells: mats(5) }),
+    launch: (n, c) => panel(n, c, 'launch', { img: projPic(c.s.style), cls: 'sketch', cells: mats(0) }),
+    projectwork: (n, c) => panel(n, c, 'work', { img: projPic(c.s.style), cls: 'sketch live', pct: 0, right: timer(U.left, '01:00', 1), cells: mats(0), note: U.work[0][2] }),
+    projectready: (n, c) => panel(n, c, n.art, { ok: n.art !== 'approve', img: projPic(c.s.style), specs: n.art === 'ready', cells: mats(5) }),
     slots: (n, c) => { const p = U.panel[n.art], ok = n.art !== 'wait';
-      return sec(n, c, `${cardHead(p[0], p[1])}<div class="sl on"><img src="${img(n.art === 'mats' ? 'done-' + c.s.style : 'render-' + c.s.style)}" alt=""><div><b>${sty(c.s)[0]}</b><span>${n.art === 'priced' ? U.slotPrice : U.slotMeta}</span></div><span class="chip ${ok ? 'ok' : ''}">${p[2]}</span></div>${Array(4).fill(`<div class="sl"><u>+</u><div><b>${U.slotFree}</b><span>${p[3]}</span></div></div>`).join('')}${acts(n)}`); },
-    estimating: (n, c) => panel(n, c, 'est', { img: 'render-' + c.s.style, pct: 0, right: timer(U.left, '00:30', 1), cells: cells(U.mats, 'm-', m => m[1].replace('Эко-п', 'П'), 0) }),
-    estimate: (n, c) => { const E = U.est; return sec(n, c, `<div class="ch"><h5>${E.cap}</h5><span class="chip ok">${E.st}</span></div><div class="ev"><img src="${img('render-' + c.s.style)}" alt=""><div><b>${U.villa}</b><em>${sty(c.s)[0]}</em><span>${E.units}</span></div></div>${U.mats.map(m => `<div class="er"><img src="${img('m-' + m[0])}" alt=""><b>${m[1]}</b><span>${m[2]} × ${m[3]}</span><b>${num(m[2] * m[3])}</b></div>`).join('')}<div class="et"><b>${E.total}</b>${sum(COST)}</div><div class="eo"><span>${E.rest}</span>${sum(c.s.oasis - COST)}</div>${acts(n)}`); },
+      return sec(n, c, `${cardHead(p[0], p[1])}<div class="sl on"><img src="${img(projPic(c.s.style))}" alt=""><div><b>${sty(c.s)[0]}</b><span>${n.art === 'priced' ? U.slotPrice : U.slotMeta}</span></div><span class="chip ${ok ? 'ok' : ''}">${p[2]}</span></div>${Array(4).fill(`<div class="sl"><u>+</u><div><b>${U.slotFree}</b><span>${p[3]}</span></div></div>`).join('')}${acts(n)}`); },
+    estimating: (n, c) => panel(n, c, 'est', { img: projPic(c.s.style), pct: 0, right: timer(U.left, '00:30', 1), cells: cells(U.mats, 'm-', m => m[1].replace('Эко-п', 'П'), 0) }),
+    estimate: (n, c) => { const E = U.est; return sec(n, c, `<div class="ch"><h5>${E.cap}</h5><span class="chip ok">${E.st}</span></div><div class="ev"><img src="${img(projPic(c.s.style))}" alt=""><div><b>${U.villa}</b><em>${sty(c.s)[0]}</em><span>${E.units}</span></div></div>${U.mats.map(m => `<div class="er"><img src="${img('m-' + m[0])}" alt=""><b>${m[1]}</b><span>${m[2]} × ${m[3]}</span><b>${num(m[2] * m[3])}</b></div>`).join('')}<div class="et"><b>${E.total}</b>${sum(COST)}</div><div class="eo"><span>${E.rest}</span>${sum(c.s.oasis - COST)}</div>${acts(n)}`); },
     sent: (n, c) => sec(n, c, `<div class="snt"><u>✓</u><h3>${U.sent}</h3><em>${U.villa} · ${sty(c.s)[0]}</em><div class="way"><div>${face('anna')}<b>${U.who.anna[0]}</b></div><i>›››</i><div class="ms">${U.mats.map(m => `<img src="${img('m-' + m[0])}" alt="">`).join('')}</div><i>›››</i><div>${face('mike')}<b>${U.who.mike[0]}</b></div></div></div>${acts(n)}`),
     buildstart: (n, c) => panel(n, c, 'start', { ok: 1, img: stagePic(c.s.style, 0), right: timer(U.takes, U.takesV), cells: mats(5) }),
     building: (n, c) => panel(n, c, 'build', { img: stagePic(c.s.style, 0), layer: stagePic(c.s.style, 1), cls: 'live', pct: 0, right: timer(U.left, '15:00', 1), cells: stg(0), note: U.panel.build[2].replace('{i}', 1).replace('{stage}', U.stages[0][1]) }),
     tour: (n, c) => `<div class="tour"><div class="tpic">${[0, 1, 2, 3].map(i => `<img class="${i ? '' : 'on'}" src="${img(tourPic(c.s.style, i))}" alt="">`).join('')}<span class="vt tn">1 / 4</span><button class="ar l" data-tour="-1">‹</button><button class="ar r" data-tour="1">›</button></div><div class="scene-p"><h4 class="tcap">${U.tour.cap[0]}</h4>${say}${acts(n)}</div></div>`,
-    key: n => { const [a, b] = U.key[n.art];
-      return `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('villanight')}" alt=""></div><div class="kbox"><h4>${a}</h4><div class="kring"><img src="${img('it-key')}" alt=""></div><h3>${U.items.key[0]}</h3><em>${b}</em>${say}${acts(n)}</div></div>`; },
-    villa: n => `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('villanight')}" alt=""><img class="lit" src="${img('villanight')}" alt=""></div><div class="scene-p mid2"><h4>${U.cap[n.id]}</h4>${say}</div>${acts(n)}</div>`,
-    scene: n => `<div class="scn s-${n.art}"><div class="scene-p"><h4>${U.cap[n.id]}</h4>${say}${acts(n)}</div></div>`,
+    key: (n, c) => { const [a, b] = U.key[n.art];
+      return `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""></div><div class="kbox"><h4>${a}</h4><div class="kring"><img src="${img('it-key')}" alt=""></div><h3>${U.items.key[0]}</h3><em>${b}</em>${say}${acts(n)}</div></div>`; },
+    villa: (n, c) => `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""><img class="lit" src="${img('nightlit-' + c.s.style)}" alt=""></div><div class="scene-p mid2"><h4>${U.cap[n.id]}</h4>${say}</div>${acts(n)}</div>`,
+    scene: n => { const play = /^d5\.26/.test(n.id);
+      return `<div class="scn s-${n.art} ${play ? 'play' : ''}">${live[n.art] ? live[n.art]() : ''}${play ? `<div class="np"><span class="eq"><i></i><i></i><i></i><i></i></span><div><b>♪ ${U.nowplay[0]}</b><small>${U.nowplay[1]}</small></div></div>` : ''}<div class="scene-p"><h4>${U.cap[n.id]}</h4>${say}${acts(n)}</div></div>`; },
   };
 
+  // живые слои вечерних сцен: блики на воде, покачивание бокала, свет в бокале, пар над чашкой
+  const dots = (n, x0, x1, y0, y1, seed) => { let r = seed, o = ''; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < n; i++) o += `<i style="left:${(x0 + rnd() * (x1 - x0)).toFixed(1)}%;top:${(y0 + rnd() * (y1 - y0)).toFixed(1)}%;animation-delay:${(rnd() * 3).toFixed(2)}s;animation-duration:${(1.6 + rnd() * 2.2).toFixed(2)}s;--s:${(.6 + rnd() * .9).toFixed(2)}"></i>`; return o; };
+  const live = {
+    glasswine: () => `<div class="ph"><div class="sea"></div><div class="spk">${dots(26, 49, 66, 25, 37, 7)}${dots(14, 4, 68, 26, 36, 3)}</div><div class="gl"><i class="glint"></i><i class="surf"></i></div></div>`,
+    cuptea: () => `<div class="ph"><div class="sea"></div><div class="spk">${dots(24, 44, 57, 29, 38, 5)}${dots(14, 2, 78, 29, 37, 11)}</div><div class="gl"></div><div class="steam"><i></i><i></i><i></i><i></i><i></i></div></div>`,
+    robotwine: () => `<div class="ph"><div class="spk">${dots(16, 80, 95, 45, 52, 9)}</div><i class="pour"></i></div>`,
+    robottea: () => `<div class="ph"><div class="spk">${dots(16, 78, 95, 36, 49, 4)}</div><div class="steam small"><i></i><i></i><i></i></div></div>`,
+    nightbed: () => `<div class="ph"><div class="spk">${dots(22, 70, 88, 43, 58, 2)}</div></div>`,
+  };
   // плашка над персонажем
   const board = (n, c) => {
     const a = n.art?.split('@')[0];
@@ -154,21 +167,23 @@ export function make(U, T) {
     return { key: a, html: `<img src="${img(a)}" alt="">` };
   };
   const SC = { 3: 'andre', 4: 'anna', 5: 'mike', 6: 'kati', 7: 'monica' };
-  const bg = (n, s) => {
+  const bg = (n, s) => { const k0 = bg0(n, s); return k0 === 'villa' ? villaBg(s.style) : k0 === 'vnight' ? 'vnight-' + s.style : k0; };
+  const bg0 = (n, s) => {
     const k = n.kind, a = n.art || '';
     if (['boarding', 'flight', 'phone', 'lift', 'endcard', 'dawn'].includes(k)) return a;
     if (k === 'girl') return 'girl1';
     if (k === 'holo') return a.split(':')[0];
-    if (k === 'scene') return a === 'glass' ? 'wine' : a;
+    if (k === 'scene') return a;
+    if (k === 'note' && a.startsWith('d-barge')) return 'barge';
     if (k === 'map') return 'map';
     if (['club', 'teamchat'].includes(k)) return 'club';
     if (k === 'push') return 'pent';
-    if (k === 'villa' || k === 'key') return 'villanight';
+    if (k === 'villa' || k === 'key') return 'vnight';
     if (k === 'cab' && a.includes('@')) return a.split('@')[1];
-    if (k === 'gift' || k === 'shelf') return n.scene === 25 ? 'villaday' : SC[n.scene] || 'monica';
-    if (k === 'reward') return n.scene === 25 ? 'villaday' : n.scene === 7 ? 'monica' : 'club';
+    if (k === 'gift' || k === 'shelf') return n.scene === 25 ? 'villa' : SC[n.scene] || 'monica';
+    if (k === 'reward') return n.scene === 25 ? 'villa' : n.scene === 7 ? 'monica' : 'club';
     if (k === 'floors') return 'none';
-    if (k === 'note') return n.scene === 23 ? 'villaday' : 'monica';
+    if (k === 'note') return 'monica';
     if (k === 'deals') return 'monica';
     return ['andre', 'anna', 'mike', 'kati', 'monica'].includes(n.who) ? n.who : 'monica';
   };
