@@ -1,5 +1,5 @@
 // Правила истории: состояние игрока и эффекты кнопок. Без экрана; проверяется в tools/check.mjs.
-import { PROJECT, EST, BUILD } from './config.js?v=13f7a740';
+import { PROJECT, EST, BUILD } from './config.js?v=a1ba14a6';
 export const COST = 4780;
 // длительность живых экранов, мс: проект у Андре, смета у Анны, стройка у Майка
 export const clock = { project: PROJECT * 1000, est: EST * 1000, build: BUILD * 1000 };

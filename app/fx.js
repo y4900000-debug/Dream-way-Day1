@@ -16,9 +16,13 @@ export async function enter(n, body, st, my) {
   unveil(); if (n.kind !== 'dawn') delete S.dataset.ph;
   const k = n.kind;
   if (k === 'girl') { await wait(3400); return; }
-  if (k === 'lift' && n.art === 'liftnear') { haptic('heavy'); await wait(2700); return veil('radial-gradient(circle at 50% 46%,#fff7dc,#f3c96b 40%,#2a1a05)', 650, 1500); }
+  if (k === 'lift' && n.art === 'liftnear') {   // двери открылись, входим, двери закрываются — темнота
+    haptic('heavy'); await wait(2300); if (!ok(my)) return;
+    body.querySelector('.lft').classList.add('shut'); haptic('light'); await wait(1300); return veil('#000', 350, 300);
+  }
+  if (k === 'floors') return floors(body, my);
   if (k === 'holo') {
-    const h = body.querySelector('.holo2'); if (n.art === 'girl2') await wait(1500);
+    const h = body.querySelector('.holo2'); if (h.classList.contains('keep')) { await wait(500); haptic('light'); return; } if (n.art === 'girl2') await wait(1400);
     h.classList.add('go'); await wait(n.art === 'wristam' ? 500 : 1100); haptic('light'); await wait(450); return;
   }
   if (k === 'endcard') { body.querySelector('.endc').classList.add('go'); await wait(1500); return; }
@@ -46,8 +50,8 @@ export async function leave(n, i, body, U) {
   const id = n.id;
   if (id === '9.7') { const s = body.querySelector('.scan'); s.classList.add('go'); s.querySelector('span').textContent = U.lift.scan; haptic('light'); await wait(1500); s.classList.add('ok'); s.querySelector('span').textContent = U.lift.ok; haptic('success'); await wait(900); return; }
   if (id === '9.8') return;
-  if (id === '9.10') return curtains();
-  if (id === '9.10b') { const v = veilEl(); v.style.background = '#000'; v.dataset.out = 2200; v.classList.add('on'); haptic('heavy'); await anim(v, [{ opacity: 0 }, { opacity: .85, offset: .18 }, { opacity: .3, offset: .3 }, { opacity: 1, offset: .42 }, { opacity: 1 }], { d: 1300, e: 'linear' }); await wait(900); return; }
+  if (id === '9.10') return veil('#000', 260, 420);
+  if (id === '9.10b') return lightsOut(body);
   if (id === '9.15') return veil('#000', 700, 900);
   if (id === 'd1.1') return veil('#05080f', 450, 900);
   if (id === 'd5.20') { const v = body.querySelector('.vnight'); v.classList.add('act'); haptic('success'); await wait(1500); return; }
@@ -56,6 +60,24 @@ export async function leave(n, i, body, U) {
   if (id === 'd5.25') { await wait(300); return veil('#000', 1400, 2000); }
   if (id === 'd5.26') return veil('#000', 900, 1500);
   if (n.kind === 'endcard' || n.kind === 'dawn') return veil('#000', 500, 900);
+}
+// лифт едет вверх: этажи бегут от 1 до 56
+async function floors(body, my) {
+  const b = body.querySelector('[data-floor]'), box = body.querySelector('.flr'); await wait(300); box.classList.add('go'); haptic('light');
+  const T = 2600 / speedOf(), t0 = performance.now();
+  await new Promise(res => { (function f(now) { if (!ok(my)) return res(); const x = Math.min(1, (now - t0) / T), e = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, v = 1 + Math.round(55 * e); if (b.textContent !== String(v)) { b.textContent = v; if (v % 8 === 0) haptic('light'); } x < 1 ? requestAnimationFrame(f) : res(); })(t0); });
+  box.classList.add('ding'); haptic('success'); await wait(900); return veil('#000', 350, 1300);
+}
+// «Выключить свет»: комната гаснет, полоска света в шторах краснеет и заливается темнотой
+async function lightsOut() {
+  const H = S.getBoundingClientRect().height / (S.getBoundingClientRect().width / 780), k = Math.max(1, H / 1688), X = x => 390 + (x - 390) * k, Y = y => H / 2 + (y - 844) * k;
+  const o = document.createElement('div'); o.className = 'lout'; S.querySelector('#bg').after(o);
+  o.innerHTML = `<i class="room"></i><i class="gap" style="left:${X(366)}px;width:${32 * k}px;top:${Y(10)}px;height:${(1080 - 10) * k}px"><u></u></i>`;
+  haptic('heavy'); const [room, gap] = o.children;
+  await anim(room, [{ opacity: 0 }, { opacity: .9 }], { d: 700, e: 'ease-in' }); room.style.opacity = .9;
+  await anim(gap, [{ background: 'rgba(255,190,120,.25)' }, { background: 'rgba(170,20,10,.55)' }], { d: 650 });
+  await anim(gap.firstChild, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { d: 900, e: 'cubic-bezier(.5,0,.3,1)' }); gap.firstChild.style.transform = 'none';
+  const v = veilEl(); v.style.background = "#000"; v.dataset.out = 2200; v.classList.add("on"); await anim(v, [{ opacity: 1 }, { opacity: 1 }], { d: 20 }); await wait(700); o.remove();
 }
 // шторы сходятся, комната темнеет
 async function curtains() {

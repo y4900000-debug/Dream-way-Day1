@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=13f7a740';
+import { COST } from './engine.js?v=a1ba14a6';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -65,11 +65,16 @@ export function make(U, T) {
     return `<div class="two-tabs"><span class="on">${U.deals.active} · ${act}</span><span>${U.deals.done} · ${s.done.length}</span></div>${list.map(k => dealCard(k, s)).join('') || `<p class="empty">${U.deals.empty}</p>`}`;
   };
   // полка инвентаря: стеклянный шкаф, у нового предмета подсветка «НОВОЕ»
-  const shelf = (s, fresh) => { const S = U.shelf, all = ['chip', 'wallet', 'watch', 'wine', 'tablet', 'key'], slots = s.item.includes('key') ? 6 : 5;
-    const cell = k => { const has = s.item.includes(k), nw = k === fresh;
-      return `<div class="sh ${has ? 'has' : ''} ${nw ? 'nw' : ''}" data-it="${k}">${nw ? `<i class="tag">${S.new}</i>` : ''}<div class="sp2">${has ? `<img src="${img('it-' + k)}" alt="">` : '<s></s>'}</div><span>${U.items[k][1]}</span></div>`; };
-    const cells6 = all.slice(0, slots).map(cell).join('') + (slots === 5 ? `<div class="sh free"><div class="sp2"><s></s></div><span>${S.free}</span></div>` : '');
-    return `<div class="cab6"><div class="glass">${cells6}</div><p class="cnt">${S.count.replace('{n}', s.item.length).replace('{m}', slots)}</p></div>`; };
+  const status = (k, s) => U.itemStatus[k === 'key' && s.keyon ? 'keyon' : k];
+  const shelf = (s, fresh) => { const S = U.shelf;
+    const cell = (k, big) => { const has = s.item.includes(k), nw = k === fresh, [st, cls] = status(k, s);
+      return has ? `<button class="sh has ${big ? 'big' : ''} ${nw ? 'nw' : ''}" data-item="${k}">${nw ? `<i class="tag">${S.new}</i>` : ''}<div class="sp2"><img src="${img('it-' + k)}" alt=""></div><span class="st-${cls}">${st}</span></button>`
+        : `<div class="sh ${big ? 'big' : ''}"><div class="sp2"><s></s></div><span></span></div>`; };
+    const n = s.item.length, m = s.item.includes('key') ? 6 : 5;
+    return `<div class="cab6"><div class="glass"><div class="row3">${['chip', 'wallet', 'watch'].map(k => cell(k)).join('')}</div><div class="row2">${['wine', 'tablet'].map(k => cell(k, 1)).join('')}</div><div class="row1">${s.item.includes('key') ? cell('key', 1) : `<p class="cnt">${S.count.replace('{n}', n).replace('{m}', m)}</p><p class="hint2">${S.hint}</p>`}</div></div>${s.item.includes('key') ? `<p class="cnt">${S.count.replace('{n}', n).replace('{m}', m)}</p>` : ''}</div>`; };
+  // карточка предмета: что это, версия, от кого и статус
+  const itemCard = (k, s) => { const [model, desc, rows, from, hint] = U.itemInfo[k], C = U.card, [st, cls] = status(k, s);
+    return `<div class="icard"><h4>${C.cap}</h4><div class="ipic"><img src="${img('it-' + k)}" alt=""></div><h3>${U.items[k][0]}</h3><em>${model}</em><p>${desc}</p><div class="irows">${rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div><span>${C.from}</span><b>${from}</b></div><div><span>${C.status}</span><b class="st-${cls}">${st}</b></div></div><small>${hint}</small><button class="btn" data-uncard>${C.close}</button></div>`; };
   const finBody = s => {
     const F = U.fin, w = (i, t, v) => `<div class="wl"><img src="${img(i)}" alt=""><span>${t}</span>${v}</div>`, r = (t, v) => `<div class="fr"><span>${t}</span>${v}</div>`, u = (n, x) => `<span class="sum"><b>${n}</b><em>${x}</em></span>`;
     return cardHead(F.mine, F.count) + `<div class="wls">${w('oasis', F.oasis, sum(s.oasis))}${w('i-wallet', F.me, sum(s.me))}${w('i-nft', F.nft, u(0, F.nftU))}${w('i-gram', F.team, u(0, 'GRAM'))}</div><h5>${F.today}</h5>${r(F.in, sum(s.me, '+'))}${r(F.out, sum(25000 - s.oasis, '−'))}${r(F.all, sum(s.oasis + s.me))}`;
@@ -82,23 +87,25 @@ export function make(U, T) {
     boarding: n => { const B = U.board, f = (a, b, x = '') => `<div><small>${a}</small><b class="${x}">${b}</b></div>`;
       return `<div class="low"><div class="ticket"><small>${B.cap}</small><h2>${B.no}</h2><div class="ft"><b>${B.from}</b><i>✈</i><b class="gold">${B.to}</b></div><div class="grid">${f(B.passenger, '<span data-name></span>')}${f(B.status, B.statusV, 'gold')}${f(B.seat, B.seatV)}${f(B.time, B.timeV, 'blue')}</div><div class="code"></div></div><div class="cap">${say}</div><div class="acts"><button class="btn pill" data-b="0">${label(n, 0)}<small>${B.sub}</small></button></div></div>`; },
     flight: n => { const [h, t, p] = U.flight[n.id];
-      return `<div class="low">${h ? `<h1>${h}</h1>` : ''}<div class="cap left">${say}</div><div class="trip"><small>${t}</small><div class="bar fly"><i style="width:${p}%"></i></div><div class="ft"><b>${U.board.from}</b><b class="gold">${U.board.to}</b></div></div><div class="acts"><button class="btn pill" data-b="0">${label(n, 0)}</button></div></div>`; },
+      return `${n.id === '0.7' ? '<div class="smoke">' + '<i></i>'.repeat(14) + '</div>' : '<div class="clouds"><i></i><i></i><i></i><i></i></div>'}<div class="low">${h ? `<h1>${h}</h1>` : ''}<div class="cap left">${say}</div><div class="trip"><small>${t}</small><div class="bar fly"><i style="width:${p}%"></i></div><div class="ft"><b>${U.board.from}</b><b class="gold">${U.board.to}</b></div></div><div class="acts"><button class="btn pill" data-b="0">${label(n, 0)}</button></div></div>`; },
     phone: (n, c) => { const P = U.phone, [t, p] = P.trip[n.id];
       const m = c.prev.map(id => id === '0.5' ? `<div class="msg cr">${coin}${P.credit}<b>+25 000 DMC</b></div>` : `<div class="msg"><p>${c.hl(T(id + '.text'))}</p><small>${P.times[id]} ✓✓</small></div>`).join('');
       const last = n.id === '0.5' ? `<div class="msg cr now">${coin}${say}</div>` : `<div class="msg now">${say}<small>${P.times[n.id]} ✓✓</small></div>`;
-      return `<div class="ph"><div class="dev"><s class="k1"></s><s class="k2"></s><s class="k3"></s><s class="cam"></s><s class="bar0"></s><div class="pb"><span>${P.times[n.id] || '09:14'}</span><span>${P.net}</span></div><div class="pn">${face('henry')}<div><b>${U.who.henry[0]}</b><span>${P.online}</span></div></div><div class="chat">${m}${last}</div></div><div class="trip"><small>DW-340 · ${t}</small><div class="bar fly"><i style="width:${p}%"></i></div></div><div class="acts"><button class="btn pill" data-b="0">${label(n, 0)}</button></div></div>`; },
+      return `<div class="clouds slow"><i></i><i></i><i></i></div><div class="ph"><div class="dev"><s class="k1"></s><s class="k2"></s><s class="k3"></s><s class="cam"></s><s class="bar0"></s><div class="pb"><span>${P.times[n.id] || '09:14'}</span><span>${P.net}</span></div><div class="pn">${face('henry')}<div><b>${U.who.henry[0]}</b><span>${P.online}</span></div></div><div class="chat">${m}${last}</div></div><div class="trip"><small>DW-340 · ${t}</small><div class="bar fly"><i style="width:${p}%"></i></div></div><div class="acts"><button class="btn pill" data-b="0">${label(n, 0)}</button></div></div>`; },
     map: (n, c) => { const top = 282, bot = c.H - 300, M = U.map;
       return `<div class="map t-${n.art}">${n.buttons.map((b, i) => { const [k, name, sub, state] = M.list[i], [d, side, y] = LOC[k], lock = b.to === 'LOCK', Y = top + (y - 304) / 824 * (bot - top);
         return `<button class="loc ${side} c-${k} ${lock ? 'off' : 'open'}" data-b="${i}" style="top:${Y}px"><span class="cd"><svg class="run"><rect pathLength="100"/></svg><i>${svg(d, 2.1)}</i><span><b>${name}</b><em>${sub}</em><small>${state}</small></span><u>${lock ? ICON.lock : '›'}</u></span><span class="ray"></span><span class="dot"></span></button>`; }).join('')}<div class="hint">${say}</div></div>`; },
     teamchat: n => `<div class="tc"><div class="tch">${U.chat}</div>${T(n.id + '.text').split(' // ').map(() => `<div class="tm">${say}</div>`).join('')}</div><div class="foot">${acts(n)}</div>`,
-    club: (n, c) => { const t = n.buttons[0].do.find(e => e.startsWith('door:')).slice(5), C = U.club;
-      return `<div class="club"><h2>${C.title}</h2><p>${C.sub}</p><div class="rows">${['monica', 'andre', 'anna', 'mike', 'kati'].map(w => { const on = w === t, kn = c.s.door.includes(w);
+    club: (n, c) => { const t = n.art === 'lift' ? '' : n.buttons[0].do.find(e => e.startsWith('door:')).slice(5), C = U.club;
+      const lift = n.art === 'lift' ? `<button class="liftc" data-b="0"><img src="${img('bg-liftfar')}" alt=""><span><small>${C.lift[0]}</small><b>${C.lift[1]}</b></span><i class="go">${esc(T(n.id + '.b0'))} ›</i></button>` : '';
+      return `<div class="club ${n.art === 'lift' ? 'wl' : ''}"><h2>${C.title}</h2><p>${C.sub}</p>${lift}<div class="rows">${['monica', 'andre', 'anna', 'mike', 'kati'].map(w => { const on = w === t, kn = c.s.door.includes(w);
         return `<button class="row ${on ? 'on' : kn ? 'kn' : 'no'}" ${on ? 'data-b="0"' : 'data-toast="door"'}>${face(w)}<div><b>${U.who[w][0]}</b><span>${C.roles[w]}</span></div>${on ? `<i class="go">${label(n, 0)}</i>` : `<em>${kn ? C.known + ' ✓' : C.closed}</em>`}</button>`; }).join('')}</div></div>`; },
     cab: (n, c) => `<div class="cab"><h4>${U.who[n.who].join(' · ').replace(/^[^·]+/, x => n.who === 'monica' ? 'iМОНИКА ' : x.toUpperCase())}</h4><div class="dlg">${say}</div>${pager(n, c)}${acts(n)}</div>`,
     deals: (n, c) => `<div class="sec">${title(U.tabs.deals)}<div class="card fit">${dealsBody({ ...c.s, task: c.s.task.length ? c.s.task : ['team'] }, 1)}${acts(n, n.buttons.length > 1 ? 'col' : '')}</div><div class="sp"></div>${talk(n, c)}</div>`,
     gift: n => { const [name] = U.items[n.art];
       return `<div class="gft" data-item="${n.art}"><div class="gbox"><h4>${n.art === 'key' ? U.giftKey : U.gift}</h4><div class="gpic"><img src="${img('it-' + n.art)}" alt=""></div><h3>${name}</h3><em>${U.toInv}</em>${say}${acts(n)}</div><p class="got"><b>${name}</b><span>${U.got}</span></p></div>`; },
     shelf: (n, c) => `<div class="sec solo shelfv">${title(U.shelf.cap)}${shelf(c.s, n.art)}<div class="dlg sm">${say}</div>${acts(n)}</div>`,
+    floors: () => `<div class="flr"><div class="tab0"><i class="arw"></i><b data-floor>1</b><span>${U.floors[0]}</span></div><h4>${U.floors[1]}</h4><p>${U.floors[2]}</p><s class="gap l"></s><s class="gap r"></s></div>`,
     reward: (n, c) => { const [a, b] = U.reward[n.id], d = n.buttons[0].do.find(e => e.startsWith('me+')).slice(3);
       const top = n.art === 'team' ? `<h3>${b}</h3><div class="fcs">${['andre', 'anna', 'mike', 'kati'].map(face).join('')}</div>` : n.art === 'villa' ? `<img class="bigc" src="${img('coin')}" alt=""><h3>${b}</h3>` : `<h3>${b}</h3><span class="dv tg big2"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 4.2 2.9 11.4c-1.300.5-1.300 1.200-.2 1.500l4.700 1.500 1.800 5.600c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.300-2.200 4.800 3.500c.9.5 1.500.2 1.700-.8l3.100-14.700c.3-1.300-.5-1.900-1.400-1.500z"/></svg></span>`;
       return center(n, a, top, 'rew').replace('<div class="acts">', `<div class="rwd"><span>${U.reward.cap}</span>${sum(d, '+')}</div><div class="acts">`); },
@@ -159,7 +166,8 @@ export function make(U, T) {
     if (k === 'villa' || k === 'key') return 'villanight';
     if (k === 'cab' && a.includes('@')) return a.split('@')[1];
     if (k === 'gift' || k === 'shelf') return n.scene === 25 ? 'villaday' : SC[n.scene] || 'monica';
-    if (k === 'reward') return n.scene === 25 ? 'villaday' : 'club';
+    if (k === 'reward') return n.scene === 25 ? 'villaday' : n.scene === 7 ? 'monica' : 'club';
+    if (k === 'floors') return 'none';
     if (k === 'note') return n.scene === 23 ? 'villaday' : 'monica';
     if (k === 'deals') return 'monica';
     return ['andre', 'anna', 'mike', 'kati', 'monica'].includes(n.who) ? n.who : 'monica';
@@ -168,11 +176,11 @@ export function make(U, T) {
     const k = { styles: 'project', stylepick: 'project', launch: 'project', projectwork: 'project', projectready: 'project', slots: n.art === 'mats' ? 'build' : 'buy', estimating: 'buy', estimate: 'buy', sent: 'buy', buildstart: 'build', building: 'build' }[n.kind];
     if (k) return steps(k);
     if (n.kind === 'map') return 'menu';
-    if (n.scene < 1 || ['club', 'teamchat', 'push', 'endcard', 'dawn', 'girl', 'lift', 'tour'].includes(n.kind) || n.kind === 'holo' && n.art.startsWith('girl')) return '';
+    if (n.scene < 1 || ['club', 'teamchat', 'push', 'endcard', 'dawn', 'girl', 'lift', 'floors', 'tour'].includes(n.kind) || n.kind === 'holo' && n.art.startsWith('girl')) return '';
     return null; // обычные вкладки
   };
   const pages = { deals: s => [U.tabs.deals, dealsBody(s)], inventory: s => [U.shelf.cap, shelf(s)], finance: s => [U.fin.title, finBody(s)] };
   const page = (k, s) => { const [t, h] = pages[k](s); return `<div class="sec solo"><button class="bk" data-close>‹ ${U.back}</button>${title(t)}<div class="card scr ${k}">${h}</div></div>`; };
   const fullStyle = k => { const x = U.styles[k]; return `<div class="fs"><div class="pic"><img src="${img('render-' + k)}" alt=""></div><b>${x[0]}</b><em>${x[1]}</em><p>${x[3]}</p><ul>${x[4].map(t => `<li>◆ ${t}</li>`).join('')}</ul><button class="btn" data-pickst="${k}">${U.pickThis}</button><button class="btn alt" data-closest>${U.toStyles}</button></div>`; };
-  return { body: (n, c) => K[n.kind](n, c), board, bg, bar, page, shelf, fullStyle };
+  return { body: (n, c) => K[n.kind](n, c), board, bg, bar, page, shelf, fullStyle, itemCard };
 }
