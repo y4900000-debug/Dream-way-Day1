@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=e1b9d9cb';
+import { COST } from './engine.js?v=935a5ffc';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -150,11 +150,11 @@ export function make(U, T) {
   const dots = (n, x0, x1, y0, y1, seed) => { let r = seed, o = ''; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
     for (let i = 0; i < n; i++) o += `<i style="left:${(x0 + rnd() * (x1 - x0)).toFixed(1)}%;top:${(y0 + rnd() * (y1 - y0)).toFixed(1)}%;animation-delay:${(rnd() * 3).toFixed(2)}s;animation-duration:${(1.6 + rnd() * 2.2).toFixed(2)}s;--s:${(.6 + rnd() * .9).toFixed(2)}"></i>`; return o; };
   const live = {
-    glasswine: () => `<div class="ph"><div class="sea"></div><div class="spk">${dots(26, 49, 66, 25, 37, 7)}${dots(14, 4, 68, 26, 36, 3)}</div><div class="gl"><i class="glint"></i><i class="surf"></i></div></div>`,
-    cuptea: () => `<div class="ph"><div class="sea"></div><div class="spk">${dots(24, 44, 57, 29, 38, 5)}${dots(14, 2, 78, 29, 37, 11)}</div><div class="gl"></div><div class="steam"><i></i><i></i><i></i><i></i><i></i></div></div>`,
-    robotwine: () => `<div class="ph"><div class="spk">${dots(16, 80, 95, 45, 52, 9)}</div><i class="pour"></i></div>`,
-    robottea: () => `<div class="ph"><div class="spk">${dots(16, 78, 95, 36, 49, 4)}</div><div class="steam small"><i></i><i></i><i></i></div></div>`,
-    nightbed: () => `<div class="ph"><div class="spk">${dots(22, 70, 88, 43, 58, 2)}</div></div>`,
+    glasswine: () => `<div class="lv"><div class="sea"></div><div class="spk">${dots(26, 49, 66, 25, 37, 7)}${dots(14, 4, 68, 26, 36, 3)}</div><div class="gl"><i class="glint"></i><i class="surf"></i></div></div>`,
+    cuptea: () => `<div class="lv"><div class="sea"></div><div class="spk">${dots(24, 44, 57, 29, 38, 5)}${dots(14, 2, 78, 29, 37, 11)}</div><div class="gl"></div><div class="steam"><i></i><i></i><i></i><i></i><i></i></div></div>`,
+    robotwine: () => `<div class="lv"><div class="spk">${dots(16, 80, 95, 45, 52, 9)}</div><i class="pour"></i></div>`,
+    robottea: () => `<div class="lv"><div class="spk">${dots(16, 78, 95, 36, 49, 4)}</div><div class="steam small"><i></i><i></i><i></i></div></div>`,
+    nightbed: () => `<div class="lv"><div class="spk">${dots(22, 70, 88, 43, 58, 2)}</div></div>`,
   };
   // плашка над персонажем
   const board = (n, c) => {

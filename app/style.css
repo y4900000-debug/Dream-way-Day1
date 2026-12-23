@@ -323,8 +323,8 @@ button.sh.has{cursor:pointer}button.sh.has:active .sp2 img{transform:scale(.94)}
 .hc small,.h-mike small,.nowr .hc small{color:#e9ecf0}.hc:before,.hc.h-mike:before{background:linear-gradient(rgba(226,230,238,.32),transparent)}
 .vnight .vpic img:first-child,.vnight.off .vpic img:first-child,.vnight.on .vpic img:first-child{filter:none}
 #bg img.b-nightbed,#bg img.b-robotwine,#bg img.b-robottea{animation:kb 16s ease-out both}
-.ph{position:absolute;left:50%;top:calc(50% - var(--t) / 2);height:max(calc(100% + var(--t)),1387px);aspect-ratio:864/1536;transform:translate(-50%,-50%);pointer-events:none}
-.ph>*{position:absolute}
+.lv{position:absolute;left:50%;top:calc(50% - var(--t) / 2);height:max(calc(100% + var(--t)),1387px);aspect-ratio:864/1536;transform:translate(-50%,-50%);pointer-events:none}
+.lv>*{position:absolute}
 .sea{mix-blend-mode:screen;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 70%,transparent)}
 .sea:before,.sea:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(190,215,255,0) 0 7px,rgba(205,225,255,.2) 8px,rgba(190,215,255,0) 10px);animation:rip 2.6s linear infinite}
 .sea:after{background:repeating-linear-gradient(0deg,rgba(255,235,190,0) 0 11px,rgba(255,240,205,.16) 12px,rgba(255,235,190,0) 14px);animation-duration:4.1s;animation-direction:reverse;-webkit-mask-image:linear-gradient(90deg,transparent,#000 62%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 62%,#000 90%,transparent)}
