@@ -42,17 +42,23 @@ def parse():
         scenes[-1]["nodes"].append(nid)
     for a, b in zip(order, order[1:]):
         for btn in nodes[a]["buttons"]:
+            if btn["to"] == "PAUSE":
+                btn["to"], btn["pause"] = b, True
             btn["to"] = btn["to"] or b
+    for n in nodes.values():
+        for btn in n["buttons"]:
+            if btn["to"] not in nodes and btn["to"] not in ("END", "LOCK"):
+                sys.exit(f"экран {n['id']}: нет цели {btn['to']}")
     return scenes, nodes, order, ru
 
 
 scenes, nodes, order, ru = parse()
 (ROOT / "locales").mkdir(exist_ok=True)
 (ROOT / "locales/ru.json").write_text(json.dumps(ru, ensure_ascii=False, indent=1), "utf-8")
-(ROOT / "scenario/day1.json").write_text(json.dumps({"start": order[0], "scenes": scenes, "nodes": nodes}, ensure_ascii=False, indent=1), "utf-8")
+(ROOT / "scenario/day1.json").write_text(json.dumps({"start": order[0], "scenes": scenes, "nodes": nodes, "order": order}, ensure_ascii=False, indent=1), "utf-8")
 # метка версии в адресах файлов: Telegram и браузер сразу берут новую сборку, а не старую из памяти
 import hashlib
-JS = [ROOT / "app" / f for f in ("config.js", "engine.js", "screens.js", "puppet.js", "music.js", "main.js")]
+JS = [ROOT / "app" / f for f in ("config.js", "engine.js", "screens.js", "puppet.js", "music.js", "fx.js", "main.js")]
 strip = lambda t: re.sub(r"VER = '\w*'", "VER = ''", re.sub(r"\?v=\w+", "", t))
 body = "".join(strip(f.read_text("utf-8")) for f in [*JS, ROOT / "app/style.css", ROOT / "locales/ru.json", ROOT / "locales/ui.ru.json", ROOT / "scenario/day1.json"])
 ver = hashlib.sha1(body.encode()).hexdigest()[:8]

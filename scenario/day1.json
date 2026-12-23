@@ -1,320 +1,838 @@
 {
- "start": "4.1",
+ "start": "0.1",
  "scenes": [
   {
+   "n": 0,
+   "title": "Перелёт в Оазис",
+   "nodes": [
+    "0.1",
+    "0.2",
+    "0.3",
+    "0.4",
+    "0.5",
+    "0.6",
+    "0.6a",
+    "0.7",
+    "0.8",
+    "0.9",
+    "0.10"
+   ]
+  },
+  {
+   "n": 1,
+   "title": "Карта Оазиса и Клабхаус",
+   "nodes": [
+    "1.1",
+    "1.2",
+    "1.5"
+   ]
+  },
+  {
+   "n": 2,
+   "title": "iМоника: знакомство и первое дело",
+   "nodes": [
+    "2.1",
+    "2.2",
+    "2.3a",
+    "2.3b",
+    "2.4",
+    "2.5",
+    "2.6",
+    "2.7",
+    "2.8",
+    "2.9",
+    "2.10"
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Андре: устройство Оазиса и чип",
+   "nodes": [
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4a",
+    "3.4b",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.10.5",
+    "3.11",
+    "3.12"
+   ]
+  },
+  {
    "n": 4,
-   "title": "Перелёт и телефон Генри",
+   "title": "Анна: деньги Оазиса и кошелёк",
    "nodes": [
     "4.1",
     "4.2",
     "4.3",
     "4.4",
     "4.5",
-    "4.6",
+    "4.6a",
+    "4.6b",
     "4.7",
     "4.8",
     "4.9",
-    "4.10"
+    "4.9.5",
+    "4.10",
+    "4.11",
+    "4.12"
    ]
   },
   {
    "n": 5,
-   "title": "Карта Оазиса и вход в Клабхаус",
+   "title": "Майк: дроны и квантовые часы",
    "nodes": [
     "5.1",
     "5.2",
-    "5.6"
+    "5.3",
+    "5.4",
+    "5.5",
+    "5.6",
+    "5.6.5",
+    "5.7",
+    "5.8",
+    "5.9a",
+    "5.9b",
+    "5.10",
+    "5.11"
    ]
   },
   {
    "n": 6,
-   "title": "iМоника: знакомство и первое дело",
+   "title": "Кэти: маркетинг и вино",
    "nodes": [
     "6.1",
     "6.2",
-    "6.2a",
-    "6.2b",
     "6.3",
     "6.4",
     "6.5",
-    "6.6",
+    "6.6a",
+    "6.6b",
     "6.7",
-    "6.8a",
-    "6.9"
+    "6.8",
+    "6.9",
+    "6.10",
+    "6.11",
+    "6.12",
+    "6.12.5",
+    "6.13"
    ]
   },
   {
    "n": 7,
-   "title": "Андре: кабинет и проект первой виллы",
+   "title": "Итог знакомства и канал",
    "nodes": [
     "7.1",
     "7.2",
     "7.3",
+    "7.3.5",
     "7.3a",
     "7.3b",
     "7.4",
     "7.5",
-    "7.6",
     "7.7",
-    "7.8",
-    "7.9",
-    "7.10",
-    "7.11",
-    "7.12",
-    "7.12a",
-    "7.12b",
-    "7.13",
-    "7.14",
-    "7.15",
-    "7.15.5",
-    "7.16",
-    "7.17"
-   ]
-  },
-  {
-   "n": 8,
-   "title": "Анна: кабинет и смета",
-   "nodes": [
-    "8.1",
-    "8.2",
-    "8.3",
-    "8.4",
-    "8.5",
-    "8.5a",
-    "8.5b",
-    "8.6",
-    "8.6.1",
-    "8.6.2",
-    "8.6.3",
-    "8.7",
-    "8.7.5",
-    "8.8",
-    "8.9",
-    "8.10",
-    "8.11",
-    "8.11.5",
-    "8.12",
-    "8.13",
-    "8.14"
+    "7.6b"
    ]
   },
   {
    "n": 9,
-   "title": "Майк: старт стройки и часы",
+   "title": "Вечер первого дня",
    "nodes": [
     "9.1",
     "9.2",
     "9.3",
     "9.4",
-    "9.4.1",
-    "9.4.2",
+    "9.3b",
     "9.5",
     "9.6",
     "9.7",
     "9.8",
     "9.9",
-    "9.9.5",
-    "9.9.6",
-    "9.10a",
+    "9.10",
     "9.10b",
-    "9.11",
-    "9.11a",
-    "9.11b",
     "9.12",
-    "9.13"
+    "9.12a",
+    "9.13",
+    "9.14",
+    "9.15"
    ]
   },
   {
-   "n": 10,
-   "title": "Кэти: знакомство",
+   "n": 21,
+   "title": "День второй: утро",
    "nodes": [
-    "10.1",
-    "10.2",
-    "10.3",
-    "10.4",
-    "10.5",
-    "10.5a",
-    "10.5b",
-    "10.6",
-    "10.7",
-    "10.8",
-    "10.9",
-    "10.10",
-    "10.11",
-    "10.12",
-    "10.12.5",
-    "10.13",
-    "u8",
-    "10.13.2",
-    "10.13.3",
-    "10.13.5"
+    "d1.1",
+    "d1.4",
+    "d1.5",
+    "d1.6a",
+    "d1.6b",
+    "d1.7",
+    "d1.8",
+    "d1.9"
    ]
   },
   {
-   "n": 11,
-   "title": "Вилла №1: ключи, осмотр, магазин",
+   "n": 22,
+   "title": "Андре: стиль и проект",
    "nodes": [
-    "11.1",
-    "11.2",
-    "11.3",
-    "11.4",
-    "11.5",
-    "11.6",
-    "11.6.5",
-    "11.7",
-    "11.7a",
-    "11.7e",
-    "11.7f",
-    "11.9"
+    "d2.1",
+    "d2.2",
+    "d2.3",
+    "d2.5",
+    "d2.6",
+    "d2.7",
+    "d2.8a",
+    "d2.8b",
+    "d2.8c",
+    "d2.9",
+    "d2.10",
+    "d2.11",
+    "d2.12",
+    "d2.13"
    ]
   },
   {
-   "n": 12,
-   "title": "Клабхаус: похвала от iМоники",
+   "n": 23,
+   "title": "Анна: смета и закупка",
    "nodes": [
-    "12.1",
-    "12.2",
-    "12.3"
+    "d3.1",
+    "d3.2",
+    "d3.2b",
+    "d3.2c",
+    "d3.3",
+    "d3.4",
+    "d3.5",
+    "d3.6",
+    "d3.6a",
+    "d3.6b",
+    "d3.6c",
+    "d3.7",
+    "d3.8",
+    "d3.9"
    ]
   },
   {
-   "n": 20,
-   "title": "Ссылка-приглашение: открывается после второй виллы",
+   "n": 24,
+   "title": "Майк: стройка",
    "nodes": [
-    "20.1",
-    "20.2",
-    "20.3",
-    "20.4",
-    "20.5",
-    "20.6"
+    "d4.0",
+    "d4.1",
+    "d4.2",
+    "d4.3",
+    "d4.4",
+    "d4.5",
+    "d4.6",
+    "d4.7",
+    "d4.8",
+    "d4.9",
+    "d4.10",
+    "d4.11",
+    "d4.12",
+    "d4.13",
+    "d4.14"
    ]
   },
   {
-   "n": 13,
-   "title": "Кэти: заселение, папка, соревнование",
+   "n": 25,
+   "title": "Вилла построена",
    "nodes": [
-    "13.1",
-    "13.2",
-    "13.3",
-    "13.4",
-    "13.5",
-    "13.6",
-    "13.7",
-    "19.1",
-    "19.2",
-    "19.3",
-    "13.9",
-    "13.10",
-    "13.11",
-    "13.12",
-    "13.12a",
-    "13.12b",
-    "13.13",
-    "13.14",
-    "13.14b",
-    "13.15",
-    "13.16"
-   ]
-  },
-  {
-   "n": 14,
-   "title": "Свободный режим: карта, Клабхаус, Золотой берег",
-   "nodes": [
-    "14.0",
-    "14.c",
-    "14.g",
-    "14.in",
-    "14.inv",
-    "M.build",
-    "M.ready",
-    "M.two",
-    "M.kati",
-    "M.send",
-    "M.more",
-    "M.idle",
-    "M.all",
-    "A.1",
-    "A.2",
-    "A.3",
-    "B.1",
-    "B.2",
-    "B.count",
-    "B.est",
-    "C.build",
-    "C.ready",
-    "C.1",
-    "C.2",
-    "D.wait",
-    "D.send",
-    "D.2",
-    "14.6",
-    "14.7",
-    "15.7",
-    "15.8",
-    "15.9"
-   ]
-  },
-  {
-   "n": 15,
-   "title": "Виллы №2–5: один круг на каждую, можно вести сразу несколько",
-   "nodes": [
-    "15.1",
-    "15.2",
-    "15.3",
-    "15.4",
-    "15.5",
-    "15.6",
-    "15.7e",
-    "15.8s",
-    "15.9b",
-    "15.10",
-    "15.11"
-   ]
-  },
-  {
-   "n": 16,
-   "title": "Вечер: канал, итог дня, конверт",
-   "nodes": [
-    "16.3",
-    "16.4",
-    "16.5",
-    "16.6a",
-    "16.6b",
-    "16.7",
-    "17.1",
-    "17.2a",
-    "17.2b",
-    "17.2c",
-    "17.3",
-    "17.4",
-    "17.5",
-    "17.7"
-   ]
-  },
-  {
-   "n": 18,
-   "title": "Пуши-возвращалки",
-   "nodes": [
-    "p1",
-    "p2",
-    "p3",
-    "p4",
-    "p5",
-    "p6",
-    "p7",
-    "p10",
-    "p11",
-    "p12"
+    "d5.1",
+    "d5.2",
+    "d5.3",
+    "d5.4",
+    "d5.6",
+    "d5.7",
+    "d5.8",
+    "d5.8.5",
+    "d5.9",
+    "d5.10",
+    "d5.10a",
+    "d5.10b",
+    "d5.12",
+    "d5.11",
+    "d5.13",
+    "d5.14",
+    "d5.15",
+    "d5.16",
+    "d5.17",
+    "d5.18",
+    "d5.19",
+    "d5.20",
+    "d5.21",
+    "d5.22",
+    "d5.23",
+    "d5.24",
+    "d5.25",
+    "d5.26"
    ]
   }
  ],
  "nodes": {
-  "4.1": {
-   "id": "4.1",
-   "scene": 4,
+  "0.1": {
+   "id": "0.1",
+   "scene": 0,
    "kind": "boarding",
    "who": "system",
    "art": "board",
+   "buttons": [
+    {
+     "to": "0.2",
+     "do": []
+    }
+   ]
+  },
+  "0.2": {
+   "id": "0.2",
+   "scene": 0,
+   "kind": "flight",
+   "who": "system",
+   "art": "takeoff",
+   "buttons": [
+    {
+     "to": "0.3",
+     "do": []
+    }
+   ]
+  },
+  "0.3": {
+   "id": "0.3",
+   "scene": 0,
+   "kind": "phone",
+   "who": "henry",
+   "art": "fly",
+   "buttons": [
+    {
+     "to": "0.4",
+     "do": []
+    }
+   ]
+  },
+  "0.4": {
+   "id": "0.4",
+   "scene": 0,
+   "kind": "phone",
+   "who": "henry",
+   "art": "fly",
+   "buttons": [
+    {
+     "to": "0.5",
+     "do": []
+    }
+   ]
+  },
+  "0.5": {
+   "id": "0.5",
+   "scene": 0,
+   "kind": "phone",
+   "who": "system",
+   "art": "fly",
+   "buttons": [
+    {
+     "to": "0.6",
+     "do": [
+      "oasis+25000"
+     ]
+    }
+   ]
+  },
+  "0.6": {
+   "id": "0.6",
+   "scene": 0,
+   "kind": "phone",
+   "who": "henry",
+   "art": "fly",
+   "buttons": [
+    {
+     "to": "0.6a",
+     "do": []
+    }
+   ]
+  },
+  "0.6a": {
+   "id": "0.6a",
+   "scene": 0,
+   "kind": "flight",
+   "who": "system",
+   "art": "approach",
+   "buttons": [
+    {
+     "to": "0.7",
+     "do": []
+    }
+   ]
+  },
+  "0.7": {
+   "id": "0.7",
+   "scene": 0,
+   "kind": "flight",
+   "who": "system",
+   "art": "land3",
+   "buttons": [
+    {
+     "to": "0.8",
+     "do": []
+    }
+   ]
+  },
+  "0.8": {
+   "id": "0.8",
+   "scene": 0,
+   "kind": "phone",
+   "who": "henry",
+   "art": "land",
+   "buttons": [
+    {
+     "to": "0.9",
+     "do": []
+    }
+   ]
+  },
+  "0.9": {
+   "id": "0.9",
+   "scene": 0,
+   "kind": "phone",
+   "who": "henry",
+   "art": "land",
+   "buttons": [
+    {
+     "to": "0.10",
+     "do": []
+    }
+   ]
+  },
+  "0.10": {
+   "id": "0.10",
+   "scene": 0,
+   "kind": "phone",
+   "who": "henry",
+   "art": "land",
+   "buttons": [
+    {
+     "to": "1.1",
+     "do": []
+    }
+   ]
+  },
+  "1.1": {
+   "id": "1.1",
+   "scene": 1,
+   "kind": "map",
+   "who": "system",
+   "art": "day",
+   "buttons": [
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "1.2",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    }
+   ]
+  },
+  "1.2": {
+   "id": "1.2",
+   "scene": 1,
+   "kind": "teamchat",
+   "who": "team",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "1.5",
+     "do": []
+    }
+   ]
+  },
+  "1.5": {
+   "id": "1.5",
+   "scene": 1,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "2.1",
+     "do": [
+      "door:monica"
+     ]
+    }
+   ]
+  },
+  "2.1": {
+   "id": "2.1",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.2",
+     "do": []
+    }
+   ]
+  },
+  "2.2": {
+   "id": "2.2",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.3b",
+     "do": [
+      "answer"
+     ]
+    },
+    {
+     "to": "2.3a",
+     "do": [
+      "answer"
+     ]
+    }
+   ]
+  },
+  "2.3a": {
+   "id": "2.3a",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.4",
+     "do": []
+    }
+   ]
+  },
+  "2.3b": {
+   "id": "2.3b",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.4",
+     "do": []
+    }
+   ]
+  },
+  "2.4": {
+   "id": "2.4",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": "M1",
+   "buttons": [
+    {
+     "to": "2.5",
+     "do": []
+    }
+   ]
+  },
+  "2.5": {
+   "id": "2.5",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": "M2",
+   "buttons": [
+    {
+     "to": "2.6",
+     "do": []
+    }
+   ]
+  },
+  "2.6": {
+   "id": "2.6",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": "M3",
+   "buttons": [
+    {
+     "to": "2.7",
+     "do": []
+    }
+   ]
+  },
+  "2.7": {
+   "id": "2.7",
+   "scene": 2,
+   "kind": "deals",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.8",
+     "do": [
+      "tab:deals",
+      "task:team"
+     ]
+    }
+   ]
+  },
+  "2.8": {
+   "id": "2.8",
+   "scene": 2,
+   "kind": "deals",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.9",
+     "do": []
+    }
+   ]
+  },
+  "2.9": {
+   "id": "2.9",
+   "scene": 2,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "2.10",
+     "do": []
+    }
+   ]
+  },
+  "2.10": {
+   "id": "2.10",
+   "scene": 2,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "3.1",
+     "do": [
+      "door:andre"
+     ]
+    }
+   ]
+  },
+  "3.1": {
+   "id": "3.1",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "3.2",
+     "do": []
+    }
+   ]
+  },
+  "3.2": {
+   "id": "3.2",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "3.3",
+     "do": []
+    }
+   ]
+  },
+  "3.3": {
+   "id": "3.3",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": "A1",
+   "buttons": [
+    {
+     "to": "3.4b",
+     "do": [
+      "answer"
+     ]
+    },
+    {
+     "to": "3.4a",
+     "do": [
+      "answer"
+     ]
+    }
+   ]
+  },
+  "3.4a": {
+   "id": "3.4a",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": "A1",
+   "buttons": [
+    {
+     "to": "3.5",
+     "do": []
+    }
+   ]
+  },
+  "3.4b": {
+   "id": "3.4b",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "3.5",
+     "do": []
+    }
+   ]
+  },
+  "3.5": {
+   "id": "3.5",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": "A3",
+   "buttons": [
+    {
+     "to": "3.6",
+     "do": []
+    }
+   ]
+  },
+  "3.6": {
+   "id": "3.6",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": "A4",
+   "buttons": [
+    {
+     "to": "3.7",
+     "do": []
+    }
+   ]
+  },
+  "3.7": {
+   "id": "3.7",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": "A6",
+   "buttons": [
+    {
+     "to": "3.8",
+     "do": []
+    }
+   ]
+  },
+  "3.8": {
+   "id": "3.8",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": "A2",
+   "buttons": [
+    {
+     "to": "3.9",
+     "do": []
+    }
+   ]
+  },
+  "3.9": {
+   "id": "3.9",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "3.10",
+     "do": []
+    }
+   ]
+  },
+  "3.10": {
+   "id": "3.10",
+   "scene": 3,
+   "kind": "gift",
+   "who": "andre",
+   "art": "chip",
+   "buttons": [
+    {
+     "to": "3.10.5",
+     "do": [
+      "item:chip",
+      "tab:inventory"
+     ]
+    }
+   ]
+  },
+  "3.10.5": {
+   "id": "3.10.5",
+   "scene": 3,
+   "kind": "shelf",
+   "who": "system",
+   "art": "chip",
+   "buttons": [
+    {
+     "to": "3.11",
+     "do": []
+    }
+   ]
+  },
+  "3.11": {
+   "id": "3.11",
+   "scene": 3,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "3.12",
+     "do": []
+    }
+   ]
+  },
+  "3.12": {
+   "id": "3.12",
+   "scene": 3,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "4.1",
+     "do": [
+      "door:anna"
+     ]
+    }
+   ]
+  },
+  "4.1": {
+   "id": "4.1",
+   "scene": 4,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
    "buttons": [
     {
      "to": "4.2",
@@ -325,9 +843,9 @@
   "4.2": {
    "id": "4.2",
    "scene": 4,
-   "kind": "flight",
-   "who": "system",
-   "art": "board",
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
    "buttons": [
     {
      "to": "4.3",
@@ -338,9 +856,9 @@
   "4.3": {
    "id": "4.3",
    "scene": 4,
-   "kind": "phone",
-   "who": "henry",
-   "art": "fly",
+   "kind": "cab",
+   "who": "anna",
+   "art": "An1",
    "buttons": [
     {
      "to": "4.4",
@@ -351,9 +869,9 @@
   "4.4": {
    "id": "4.4",
    "scene": 4,
-   "kind": "phone",
-   "who": "henry",
-   "art": "fly",
+   "kind": "cab",
+   "who": "anna",
+   "art": "An3",
    "buttons": [
     {
      "to": "4.5",
@@ -364,24 +882,43 @@
   "4.5": {
    "id": "4.5",
    "scene": 4,
-   "kind": "phone",
-   "who": "system",
-   "art": "fly",
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
    "buttons": [
     {
-     "to": "4.6",
+     "to": "4.6b",
      "do": [
-      "oasis+25000"
+      "answer"
+     ]
+    },
+    {
+     "to": "4.6a",
+     "do": [
+      "answer"
      ]
     }
    ]
   },
-  "4.6": {
-   "id": "4.6",
+  "4.6a": {
+   "id": "4.6a",
    "scene": 4,
-   "kind": "phone",
-   "who": "henry",
-   "art": "fly",
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "4.7",
+     "do": []
+    }
+   ]
+  },
+  "4.6b": {
+   "id": "4.6b",
+   "scene": 4,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
    "buttons": [
     {
      "to": "4.7",
@@ -392,9 +929,9 @@
   "4.7": {
    "id": "4.7",
    "scene": 4,
-   "kind": "flight",
-   "who": "system",
-   "art": "land3",
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
    "buttons": [
     {
      "to": "4.8",
@@ -405,9 +942,9 @@
   "4.8": {
    "id": "4.8",
    "scene": 4,
-   "kind": "phone",
-   "who": "henry",
-   "art": "land",
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
    "buttons": [
     {
      "to": "4.9",
@@ -418,9 +955,24 @@
   "4.9": {
    "id": "4.9",
    "scene": 4,
-   "kind": "phone",
-   "who": "henry",
-   "art": "land",
+   "kind": "gift",
+   "who": "anna",
+   "art": "wallet",
+   "buttons": [
+    {
+     "to": "4.9.5",
+     "do": [
+      "item:wallet"
+     ]
+    }
+   ]
+  },
+  "4.9.5": {
+   "id": "4.9.5",
+   "scene": 4,
+   "kind": "shelf",
+   "who": "system",
+   "art": "wallet",
    "buttons": [
     {
      "to": "4.10",
@@ -431,39 +983,51 @@
   "4.10": {
    "id": "4.10",
    "scene": 4,
-   "kind": "phone",
-   "who": "henry",
-   "art": "land",
+   "kind": "cab",
+   "who": "anna",
+   "art": "An4",
+   "buttons": [
+    {
+     "to": "4.11",
+     "do": []
+    }
+   ]
+  },
+  "4.11": {
+   "id": "4.11",
+   "scene": 4,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "4.12",
+     "do": []
+    }
+   ]
+  },
+  "4.12": {
+   "id": "4.12",
+   "scene": 4,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
    "buttons": [
     {
      "to": "5.1",
-     "do": []
+     "do": [
+      "door:mike"
+     ]
     }
    ]
   },
   "5.1": {
    "id": "5.1",
    "scene": 5,
-   "kind": "map",
-   "who": "system",
-   "art": "map",
+   "kind": "cab",
+   "who": "mike",
+   "art": null,
    "buttons": [
-    {
-     "to": "LOCK",
-     "do": []
-    },
-    {
-     "to": "LOCK",
-     "do": []
-    },
-    {
-     "to": "LOCK",
-     "do": []
-    },
-    {
-     "to": "LOCK",
-     "do": []
-    },
     {
      "to": "5.2",
      "do": []
@@ -473,9 +1037,48 @@
   "5.2": {
    "id": "5.2",
    "scene": 5,
-   "kind": "teamchat",
-   "who": "team",
-   "art": "club",
+   "kind": "cab",
+   "who": "mike",
+   "art": "Mk1",
+   "buttons": [
+    {
+     "to": "5.3",
+     "do": []
+    }
+   ]
+  },
+  "5.3": {
+   "id": "5.3",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": "Mk2",
+   "buttons": [
+    {
+     "to": "5.4",
+     "do": []
+    }
+   ]
+  },
+  "5.4": {
+   "id": "5.4",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": "watch",
+   "buttons": [
+    {
+     "to": "5.5",
+     "do": []
+    }
+   ]
+  },
+  "5.5": {
+   "id": "5.5",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": "watch",
    "buttons": [
     {
      "to": "5.6",
@@ -486,6 +1089,107 @@
   "5.6": {
    "id": "5.6",
    "scene": 5,
+   "kind": "gift",
+   "who": "mike",
+   "art": "watch",
+   "buttons": [
+    {
+     "to": "5.6.5",
+     "do": [
+      "item:watch"
+     ]
+    }
+   ]
+  },
+  "5.6.5": {
+   "id": "5.6.5",
+   "scene": 5,
+   "kind": "shelf",
+   "who": "system",
+   "art": "watch",
+   "buttons": [
+    {
+     "to": "5.7",
+     "do": []
+    }
+   ]
+  },
+  "5.7": {
+   "id": "5.7",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "5.8",
+     "do": []
+    }
+   ]
+  },
+  "5.8": {
+   "id": "5.8",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "5.9b",
+     "do": [
+      "answer"
+     ]
+    },
+    {
+     "to": "5.9a",
+     "do": [
+      "answer"
+     ]
+    }
+   ]
+  },
+  "5.9a": {
+   "id": "5.9a",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "5.10",
+     "do": []
+    }
+   ]
+  },
+  "5.9b": {
+   "id": "5.9b",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "5.10",
+     "do": []
+    }
+   ]
+  },
+  "5.10": {
+   "id": "5.10",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "5.11",
+     "do": []
+    }
+   ]
+  },
+  "5.11": {
+   "id": "5.11",
+   "scene": 5,
    "kind": "club",
    "who": "system",
    "art": "club",
@@ -493,7 +1197,7 @@
     {
      "to": "6.1",
      "do": [
-      "door:monica"
+      "door:kati"
      ]
     }
    ]
@@ -502,7 +1206,7 @@
    "id": "6.1",
    "scene": 6,
    "kind": "cab",
-   "who": "monica",
+   "who": "kati",
    "art": null,
    "buttons": [
     {
@@ -515,42 +1219,8 @@
    "id": "6.2",
    "scene": 6,
    "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "6.2b",
-     "do": [
-      "answer"
-     ]
-    },
-    {
-     "to": "6.2a",
-     "do": [
-      "answer"
-     ]
-    }
-   ]
-  },
-  "6.2a": {
-   "id": "6.2a",
-   "scene": 6,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "6.3",
-     "do": []
-    }
-   ]
-  },
-  "6.2b": {
-   "id": "6.2b",
-   "scene": 6,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
+   "who": "kati",
+   "art": "K3",
    "buttons": [
     {
      "to": "6.3",
@@ -562,8 +1232,8 @@
    "id": "6.3",
    "scene": 6,
    "kind": "cab",
-   "who": "monica",
-   "art": "M1",
+   "who": "kati",
+   "art": null,
    "buttons": [
     {
      "to": "6.4",
@@ -575,8 +1245,8 @@
    "id": "6.4",
    "scene": 6,
    "kind": "cab",
-   "who": "monica",
-   "art": "M2",
+   "who": "kati",
+   "art": null,
    "buttons": [
     {
      "to": "6.5",
@@ -588,50 +1258,68 @@
    "id": "6.5",
    "scene": 6,
    "kind": "cab",
-   "who": "monica",
-   "art": "M3",
+   "who": "kati",
+   "art": null,
    "buttons": [
     {
-     "to": "6.6",
-     "do": []
+     "to": "6.6a",
+     "do": [
+      "answer"
+     ]
+    },
+    {
+     "to": "6.6b",
+     "do": [
+      "answer"
+     ]
     }
    ]
   },
-  "6.6": {
-   "id": "6.6",
+  "6.6a": {
+   "id": "6.6a",
    "scene": 6,
-   "kind": "deals",
-   "who": "monica",
+   "kind": "cab",
+   "who": "kati",
    "art": null,
    "buttons": [
     {
      "to": "6.7",
-     "do": [
-      "tab:deals",
-      "task:team"
-     ]
+     "do": []
+    }
+   ]
+  },
+  "6.6b": {
+   "id": "6.6b",
+   "scene": 6,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "6.7",
+     "do": []
     }
    ]
   },
   "6.7": {
    "id": "6.7",
    "scene": 6,
-   "kind": "deals",
-   "who": "monica",
-   "art": null,
+   "kind": "cab",
+   "who": "kati",
+   "art": "K1",
    "buttons": [
     {
-     "to": "6.8a",
+     "to": "6.8",
      "do": []
     }
    ]
   },
-  "6.8a": {
-   "id": "6.8a",
+  "6.8": {
+   "id": "6.8",
    "scene": 6,
    "kind": "cab",
-   "who": "monica",
-   "art": null,
+   "who": "kati",
+   "art": "K2",
    "buttons": [
     {
      "to": "6.9",
@@ -642,28 +1330,97 @@
   "6.9": {
    "id": "6.9",
    "scene": 6,
-   "kind": "club",
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "6.10",
+     "do": []
+    }
+   ]
+  },
+  "6.10": {
+   "id": "6.10",
+   "scene": 6,
+   "kind": "cab",
+   "who": "kati",
+   "art": "watch",
+   "buttons": [
+    {
+     "to": "6.11",
+     "do": []
+    }
+   ]
+  },
+  "6.11": {
+   "id": "6.11",
+   "scene": 6,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "6.12",
+     "do": []
+    }
+   ]
+  },
+  "6.12": {
+   "id": "6.12",
+   "scene": 6,
+   "kind": "gift",
+   "who": "kati",
+   "art": "wine",
+   "buttons": [
+    {
+     "to": "6.12.5",
+     "do": [
+      "item:wine"
+     ]
+    }
+   ]
+  },
+  "6.12.5": {
+   "id": "6.12.5",
+   "scene": 6,
+   "kind": "shelf",
    "who": "system",
-   "art": "club",
+   "art": "wine",
+   "buttons": [
+    {
+     "to": "6.13",
+     "do": []
+    }
+   ]
+  },
+  "6.13": {
+   "id": "6.13",
+   "scene": 6,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
    "buttons": [
     {
      "to": "7.1",
-     "do": [
-      "door:andre"
-     ]
+     "do": []
     }
    ]
   },
   "7.1": {
    "id": "7.1",
    "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
+   "kind": "reward",
+   "who": "system",
+   "art": "team",
    "buttons": [
     {
      "to": "7.2",
-     "do": []
+     "do": [
+      "me+250",
+      "done:team",
+      "tab:finance"
+     ]
     }
    ]
   },
@@ -671,7 +1428,7 @@
    "id": "7.2",
    "scene": 7,
    "kind": "cab",
-   "who": "andre",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
@@ -683,21 +1440,28 @@
   "7.3": {
    "id": "7.3",
    "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": "A1",
+   "kind": "gift",
+   "who": "monica",
+   "art": "tablet",
    "buttons": [
     {
-     "to": "7.3b",
+     "to": "7.3.5",
      "do": [
-      "answer"
+      "item:tablet"
      ]
-    },
+    }
+   ]
+  },
+  "7.3.5": {
+   "id": "7.3.5",
+   "scene": 7,
+   "kind": "shelf",
+   "who": "system",
+   "art": "tablet",
+   "buttons": [
     {
      "to": "7.3a",
-     "do": [
-      "answer"
-     ]
+     "do": []
     }
    ]
   },
@@ -705,11 +1469,11 @@
    "id": "7.3a",
    "scene": 7,
    "kind": "cab",
-   "who": "andre",
-   "art": "A1",
+   "who": "monica",
+   "art": null,
    "buttons": [
     {
-     "to": "7.4",
+     "to": "7.3b",
      "do": []
     }
    ]
@@ -718,7 +1482,7 @@
    "id": "7.3b",
    "scene": 7,
    "kind": "cab",
-   "who": "andre",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
@@ -731,37 +1495,30 @@
    "id": "7.4",
    "scene": 7,
    "kind": "cab",
-   "who": "andre",
-   "art": "A3",
+   "who": "monica",
+   "art": "rew",
    "buttons": [
     {
      "to": "7.5",
-     "do": []
+     "do": [
+      "task:channel"
+     ]
     }
    ]
   },
   "7.5": {
    "id": "7.5",
    "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": "A4",
-   "buttons": [
-    {
-     "to": "7.6",
-     "do": []
-    }
-   ]
-  },
-  "7.6": {
-   "id": "7.6",
-   "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": "A6",
+   "kind": "deals",
+   "who": "monica",
+   "art": null,
    "buttons": [
     {
      "to": "7.7",
+     "do": []
+    },
+    {
+     "to": "7.6b",
      "do": []
     }
    ]
@@ -769,484 +1526,29 @@
   "7.7": {
    "id": "7.7",
    "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": "A2",
-   "buttons": [
-    {
-     "to": "7.8",
-     "do": []
-    }
-   ]
-  },
-  "7.8": {
-   "id": "7.8",
-   "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.9",
-     "do": []
-    }
-   ]
-  },
-  "7.9": {
-   "id": "7.9",
-   "scene": 7,
-   "kind": "card",
+   "kind": "reward",
    "who": "system",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.10",
-     "do": [
-      "task:villa1"
-     ]
-    }
-   ]
-  },
-  "7.10": {
-   "id": "7.10",
-   "scene": 7,
-   "kind": "styles",
-   "who": "system",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.11",
-     "do": []
-    }
-   ]
-  },
-  "7.11": {
-   "id": "7.11",
-   "scene": 7,
-   "kind": "project",
-   "who": "andre",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "7.12",
-     "do": []
-    }
-   ]
-  },
-  "7.12": {
-   "id": "7.12",
-   "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.12b",
-     "do": [
-      "answer",
-      "detail:yard"
-     ]
-    },
-    {
-     "to": "7.12a",
-     "do": [
-      "answer",
-      "detail:windows"
-     ]
-    }
-   ]
-  },
-  "7.12a": {
-   "id": "7.12a",
-   "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.13",
-     "do": []
-    }
-   ]
-  },
-  "7.12b": {
-   "id": "7.12b",
-   "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.13",
-     "do": []
-    }
-   ]
-  },
-  "7.13": {
-   "id": "7.13",
-   "scene": 7,
-   "kind": "projectwait",
-   "who": "andre",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "7.14",
-     "do": []
-    }
-   ]
-  },
-  "7.14": {
-   "id": "7.14",
-   "scene": 7,
-   "kind": "projectready",
-   "who": "system",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "7.15",
-     "do": []
-    }
-   ]
-  },
-  "7.15": {
-   "id": "7.15",
-   "scene": 7,
-   "kind": "projectready",
-   "who": "andre",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "7.15.5",
-     "do": []
-    }
-   ]
-  },
-  "7.15.5": {
-   "id": "7.15.5",
-   "scene": 7,
-   "kind": "projectready",
-   "who": "system",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "7.16",
-     "do": []
-    }
-   ]
-  },
-  "7.16": {
-   "id": "7.16",
-   "scene": 7,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "7.17",
-     "do": []
-    }
-   ]
-  },
-  "7.17": {
-   "id": "7.17",
-   "scene": 7,
-   "kind": "club",
-   "who": "system",
-   "art": "club",
-   "buttons": [
-    {
-     "to": "8.1",
-     "do": [
-      "door:anna"
-     ]
-    }
-   ]
-  },
-  "8.1": {
-   "id": "8.1",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.2",
-     "do": []
-    }
-   ]
-  },
-  "8.2": {
-   "id": "8.2",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.3",
-     "do": []
-    }
-   ]
-  },
-  "8.3": {
-   "id": "8.3",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": "An1",
-   "buttons": [
-    {
-     "to": "8.4",
-     "do": []
-    }
-   ]
-  },
-  "8.4": {
-   "id": "8.4",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": "An3",
-   "buttons": [
-    {
-     "to": "8.5",
-     "do": []
-    }
-   ]
-  },
-  "8.5": {
-   "id": "8.5",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.5b",
-     "do": [
-      "answer"
-     ]
-    },
-    {
-     "to": "8.5a",
-     "do": [
-      "answer"
-     ]
-    }
-   ]
-  },
-  "8.5a": {
-   "id": "8.5a",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.6",
-     "do": []
-    }
-   ]
-  },
-  "8.5b": {
-   "id": "8.5b",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.6",
-     "do": []
-    }
-   ]
-  },
-  "8.6": {
-   "id": "8.6",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": "holo",
-   "buttons": [
-    {
-     "to": "8.6.1",
-     "do": []
-    }
-   ]
-  },
-  "8.6.1": {
-   "id": "8.6.1",
-   "scene": 8,
-   "kind": "slots",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.6.2",
-     "do": []
-    }
-   ]
-  },
-  "8.6.2": {
-   "id": "8.6.2",
-   "scene": 8,
-   "kind": "estimatewait",
-   "who": "anna",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "8.6.3",
-     "do": []
-    }
-   ]
-  },
-  "8.6.3": {
-   "id": "8.6.3",
-   "scene": 8,
-   "kind": "slots",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.7",
-     "do": []
-    }
-   ]
-  },
-  "8.7": {
-   "id": "8.7",
-   "scene": 8,
-   "kind": "estimate",
-   "who": "anna",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "8.7.5",
-     "do": [
-      "oasis-4780"
-     ]
-    }
-   ]
-  },
-  "8.7.5": {
-   "id": "8.7.5",
-   "scene": 8,
-   "kind": "sent",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.8",
-     "do": []
-    }
-   ]
-  },
-  "8.8": {
-   "id": "8.8",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.9",
-     "do": []
-    }
-   ]
-  },
-  "8.9": {
-   "id": "8.9",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.10",
-     "do": []
-    }
-   ]
-  },
-  "8.10": {
-   "id": "8.10",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.11",
-     "do": []
-    }
-   ]
-  },
-  "8.11": {
-   "id": "8.11",
-   "scene": 8,
-   "kind": "gift",
-   "who": "system",
-   "art": "wallet",
-   "buttons": [
-    {
-     "to": "8.11.5",
-     "do": [
-      "item:wallet",
-      "tab:inventory"
-     ]
-    }
-   ]
-  },
-  "8.11.5": {
-   "id": "8.11.5",
-   "scene": 8,
-   "kind": "inventory",
-   "who": "system",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.12",
-     "do": []
-    }
-   ]
-  },
-  "8.12": {
-   "id": "8.12",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": "An4",
-   "buttons": [
-    {
-     "to": "8.13",
-     "do": []
-    }
-   ]
-  },
-  "8.13": {
-   "id": "8.13",
-   "scene": 8,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "8.14",
-     "do": []
-    }
-   ]
-  },
-  "8.14": {
-   "id": "8.14",
-   "scene": 8,
-   "kind": "club",
-   "who": "system",
-   "art": "club",
+   "art": "channel",
    "buttons": [
     {
      "to": "9.1",
      "do": [
-      "door:mike"
+      "me+500",
+      "done:channel"
      ]
+    }
+   ]
+  },
+  "7.6b": {
+   "id": "7.6b",
+   "scene": 7,
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "9.1",
+     "do": []
     }
    ]
   },
@@ -1254,7 +1556,7 @@
    "id": "9.1",
    "scene": 9,
    "kind": "cab",
-   "who": "mike",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
@@ -1267,12 +1569,21 @@
    "id": "9.2",
    "scene": 9,
    "kind": "cab",
-   "who": "mike",
-   "art": "Mk1",
+   "who": "monica",
+   "art": null,
    "buttons": [
     {
+     "to": "9.3b",
+     "do": [
+      "answer"
+     ]
+    },
+    {
      "to": "9.3",
-     "do": []
+     "do": [
+      "answer",
+      "watch"
+     ]
     }
    ]
   },
@@ -1280,8 +1591,8 @@
    "id": "9.3",
    "scene": 9,
    "kind": "cab",
-   "who": "mike",
-   "art": "Mk2",
+   "who": "monica",
+   "art": "watch",
    "buttons": [
     {
      "to": "9.4",
@@ -1292,35 +1603,22 @@
   "9.4": {
    "id": "9.4",
    "scene": 9,
+   "kind": "note",
+   "who": "system",
+   "art": "watch",
+   "buttons": [
+    {
+     "to": "9.5",
+     "do": []
+    }
+   ]
+  },
+  "9.3b": {
+   "id": "9.3b",
+   "scene": 9,
    "kind": "cab",
-   "who": "mike",
-   "art": "holo",
-   "buttons": [
-    {
-     "to": "9.4.1",
-     "do": []
-    }
-   ]
-  },
-  "9.4.1": {
-   "id": "9.4.1",
-   "scene": 9,
-   "kind": "slots",
-   "who": "mike",
+   "who": "monica",
    "art": null,
-   "buttons": [
-    {
-     "to": "9.4.2",
-     "do": []
-    }
-   ]
-  },
-  "9.4.2": {
-   "id": "9.4.2",
-   "scene": 9,
-   "kind": "buildstart",
-   "who": "mike",
-   "art": "build0",
    "buttons": [
     {
      "to": "9.5",
@@ -1331,9 +1629,9 @@
   "9.5": {
    "id": "9.5",
    "scene": 9,
-   "kind": "build",
-   "who": "mike",
-   "art": "build1",
+   "kind": "cab",
+   "who": "monica",
+   "art": null,
    "buttons": [
     {
      "to": "9.6",
@@ -1345,8 +1643,8 @@
    "id": "9.6",
    "scene": 9,
    "kind": "cab",
-   "who": "mike",
-   "art": "watch",
+   "who": "monica",
+   "art": null,
    "buttons": [
     {
      "to": "9.7",
@@ -1357,9 +1655,9 @@
   "9.7": {
    "id": "9.7",
    "scene": 9,
-   "kind": "cab",
-   "who": "mike",
-   "art": "watch",
+   "kind": "lift",
+   "who": "system",
+   "art": "liftfar",
    "buttons": [
     {
      "to": "9.8",
@@ -1370,72 +1668,38 @@
   "9.8": {
    "id": "9.8",
    "scene": 9,
-   "kind": "gift",
+   "kind": "lift",
    "who": "system",
-   "art": "watch",
+   "art": "liftnear",
    "buttons": [
     {
      "to": "9.9",
-     "do": [
-      "item:watch"
-     ]
+     "do": []
     }
    ]
   },
   "9.9": {
    "id": "9.9",
    "scene": 9,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
+   "kind": "girl",
+   "who": "system",
+   "art": "girl1",
    "buttons": [
     {
-     "to": "9.9.5",
+     "to": "9.10",
      "do": []
     }
    ]
   },
-  "9.9.5": {
-   "id": "9.9.5",
+  "9.10": {
+   "id": "9.10",
    "scene": 9,
-   "kind": "inventory",
-   "who": "system",
-   "art": null,
+   "kind": "holo",
+   "who": "monica",
+   "art": "girl2",
    "buttons": [
     {
      "to": "9.10b",
-     "do": []
-    },
-    {
-     "to": "9.9.6",
-     "do": [
-      "watchOn"
-     ]
-    }
-   ]
-  },
-  "9.9.6": {
-   "id": "9.9.6",
-   "scene": 9,
-   "kind": "watch",
-   "who": "system",
-   "art": "watch",
-   "buttons": [
-    {
-     "to": "9.10a",
-     "do": []
-    }
-   ]
-  },
-  "9.10a": {
-   "id": "9.10a",
-   "scene": 9,
-   "kind": "card",
-   "who": "system",
-   "art": "watch",
-   "buttons": [
-    {
-     "to": "9.11",
      "do": []
     }
    ]
@@ -1443,56 +1707,9 @@
   "9.10b": {
    "id": "9.10b",
    "scene": 9,
-   "kind": "card",
-   "who": "system",
-   "art": "watch",
-   "buttons": [
-    {
-     "to": "9.11",
-     "do": []
-    }
-   ]
-  },
-  "9.11": {
-   "id": "9.11",
-   "scene": 9,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "9.11b",
-     "do": [
-      "answer"
-     ]
-    },
-    {
-     "to": "9.11a",
-     "do": [
-      "answer"
-     ]
-    }
-   ]
-  },
-  "9.11a": {
-   "id": "9.11a",
-   "scene": 9,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "9.12",
-     "do": []
-    }
-   ]
-  },
-  "9.11b": {
-   "id": "9.11b",
-   "scene": 9,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
+   "kind": "holo",
+   "who": "monica",
+   "art": "girl3",
    "buttons": [
     {
      "to": "9.12",
@@ -1503,9 +1720,27 @@
   "9.12": {
    "id": "9.12",
    "scene": 9,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
+   "kind": "endcard",
+   "who": "system",
+   "art": "island",
+   "buttons": [
+    {
+     "to": "9.12a",
+     "do": [],
+     "pause": true
+    },
+    {
+     "to": "9.12a",
+     "do": []
+    }
+   ]
+  },
+  "9.12a": {
+   "id": "9.12a",
+   "scene": 9,
+   "kind": "dawn",
+   "who": "system",
+   "art": "island",
    "buttons": [
     {
      "to": "9.13",
@@ -1516,933 +1751,754 @@
   "9.13": {
    "id": "9.13",
    "scene": 9,
+   "kind": "holo",
+   "who": "monica",
+   "art": "girl4",
+   "buttons": [
+    {
+     "to": "9.14",
+     "do": []
+    }
+   ]
+  },
+  "9.14": {
+   "id": "9.14",
+   "scene": 9,
+   "kind": "holo",
+   "who": "monica",
+   "art": "girl4",
+   "buttons": [
+    {
+     "to": "9.15",
+     "do": []
+    }
+   ]
+  },
+  "9.15": {
+   "id": "9.15",
+   "scene": 9,
+   "kind": "holo",
+   "who": "monica",
+   "art": "girl4",
+   "buttons": [
+    {
+     "to": "d1.1",
+     "do": []
+    }
+   ]
+  },
+  "d1.1": {
+   "id": "d1.1",
+   "scene": 21,
+   "kind": "push",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d1.4",
+     "do": []
+    }
+   ]
+  },
+  "d1.4": {
+   "id": "d1.4",
+   "scene": 21,
    "kind": "club",
    "who": "system",
    "art": "club",
    "buttons": [
     {
-     "to": "10.1",
+     "to": "d1.5",
      "do": [
-      "door:kati"
+      "door:monica"
      ]
     }
    ]
   },
-  "10.1": {
-   "id": "10.1",
-   "scene": 10,
+  "d1.5": {
+   "id": "d1.5",
+   "scene": 21,
    "kind": "cab",
-   "who": "kati",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "10.2",
-     "do": []
-    }
-   ]
-  },
-  "10.2": {
-   "id": "10.2",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
-   "art": "K3",
-   "buttons": [
-    {
-     "to": "10.3",
-     "do": []
-    }
-   ]
-  },
-  "10.3": {
-   "id": "10.3",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "10.4",
-     "do": []
-    }
-   ]
-  },
-  "10.4": {
-   "id": "10.4",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "10.5",
-     "do": []
-    }
-   ]
-  },
-  "10.5": {
-   "id": "10.5",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "10.5b",
+     "to": "d1.6b",
      "do": [
       "answer"
      ]
     },
     {
-     "to": "10.5a",
+     "to": "d1.6a",
      "do": [
       "answer"
      ]
     }
    ]
   },
-  "10.5a": {
-   "id": "10.5a",
-   "scene": 10,
+  "d1.6a": {
+   "id": "d1.6a",
+   "scene": 21,
    "kind": "cab",
-   "who": "kati",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "10.6",
+     "to": "d1.7",
      "do": []
     }
    ]
   },
-  "10.5b": {
-   "id": "10.5b",
-   "scene": 10,
+  "d1.6b": {
+   "id": "d1.6b",
+   "scene": 21,
    "kind": "cab",
-   "who": "kati",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "10.6",
+     "to": "d1.7",
      "do": []
     }
    ]
   },
-  "10.6": {
-   "id": "10.6",
-   "scene": 10,
+  "d1.7": {
+   "id": "d1.7",
+   "scene": 21,
    "kind": "cab",
-   "who": "kati",
-   "art": "K1",
-   "buttons": [
-    {
-     "to": "10.7",
-     "do": []
-    }
-   ]
-  },
-  "10.7": {
-   "id": "10.7",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
-   "art": "K2",
-   "buttons": [
-    {
-     "to": "10.8",
-     "do": []
-    }
-   ]
-  },
-  "10.8": {
-   "id": "10.8",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "?watch:10.9:10.12",
+     "to": "d1.8",
      "do": []
     }
    ]
   },
-  "10.9": {
-   "id": "10.9",
-   "scene": 10,
+  "d1.8": {
+   "id": "d1.8",
+   "scene": 21,
    "kind": "cab",
-   "who": "kati",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "10.10",
-     "do": []
-    }
-   ]
-  },
-  "10.10": {
-   "id": "10.10",
-   "scene": 10,
-   "kind": "watch",
-   "who": "system",
-   "art": "holo",
-   "buttons": [
-    {
-     "to": "10.11",
-     "do": []
-    }
-   ]
-  },
-  "10.11": {
-   "id": "10.11",
-   "scene": 10,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "10.12",
-     "do": []
-    }
-   ]
-  },
-  "10.12": {
-   "id": "10.12",
-   "scene": 10,
-   "kind": "reward",
-   "who": "system",
-   "art": null,
-   "buttons": [
-    {
-     "to": "10.12.5",
+     "to": "d1.9",
      "do": [
-      "me+250",
-      "done:team",
-      "tab:finance"
+      "task:villa1"
      ]
     }
    ]
   },
-  "10.12.5": {
-   "id": "10.12.5",
-   "scene": 10,
-   "kind": "finance",
-   "who": "system",
+  "d1.9": {
+   "id": "d1.9",
+   "scene": 21,
+   "kind": "deals",
+   "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "?watch:10.13:u8",
+     "to": "d2.1",
      "do": []
     }
    ]
   },
-  "10.13": {
-   "id": "10.13",
-   "scene": 10,
-   "kind": "watch",
-   "who": "system",
-   "art": "holo",
-   "buttons": [
-    {
-     "to": "10.13.2",
-     "do": []
-    }
-   ]
-  },
-  "u8": {
-   "id": "u8",
-   "scene": 10,
-   "kind": "push",
-   "who": "monica",
-   "art": "club",
-   "buttons": [
-    {
-     "to": "10.13.2",
-     "do": []
-    }
-   ]
-  },
-  "10.13.2": {
-   "id": "10.13.2",
-   "scene": 10,
+  "d2.1": {
+   "id": "d2.1",
+   "scene": 22,
    "kind": "club",
    "who": "system",
    "art": "club",
    "buttons": [
     {
-     "to": "10.13.3",
+     "to": "d2.2",
+     "do": [
+      "door:andre"
+     ]
+    }
+   ]
+  },
+  "d2.2": {
+   "id": "d2.2",
+   "scene": 22,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.3",
+     "do": []
+    }
+   ]
+  },
+  "d2.3": {
+   "id": "d2.3",
+   "scene": 22,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.5",
+     "do": []
+    }
+   ]
+  },
+  "d2.5": {
+   "id": "d2.5",
+   "scene": 22,
+   "kind": "styles",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.6",
+     "do": []
+    }
+   ]
+  },
+  "d2.6": {
+   "id": "d2.6",
+   "scene": 22,
+   "kind": "stylepick",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.7",
+     "do": []
+    }
+   ]
+  },
+  "d2.7": {
+   "id": "d2.7",
+   "scene": 22,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.8b",
+     "do": [
+      "answer",
+      "detail:yard"
+     ]
+    },
+    {
+     "to": "d2.8a",
+     "do": [
+      "answer",
+      "detail:windows"
+     ]
+    }
+   ]
+  },
+  "d2.8a": {
+   "id": "d2.8a",
+   "scene": 22,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.8c",
+     "do": []
+    }
+   ]
+  },
+  "d2.8b": {
+   "id": "d2.8b",
+   "scene": 22,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.8c",
+     "do": []
+    }
+   ]
+  },
+  "d2.8c": {
+   "id": "d2.8c",
+   "scene": 22,
+   "kind": "launch",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.9",
+     "do": []
+    }
+   ]
+  },
+  "d2.9": {
+   "id": "d2.9",
+   "scene": 22,
+   "kind": "projectwork",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.10",
+     "do": []
+    }
+   ]
+  },
+  "d2.10": {
+   "id": "d2.10",
+   "scene": 22,
+   "kind": "projectready",
+   "who": "andre",
+   "art": "ready",
+   "buttons": [
+    {
+     "to": "d2.11",
+     "do": []
+    }
+   ]
+  },
+  "d2.11": {
+   "id": "d2.11",
+   "scene": 22,
+   "kind": "projectready",
+   "who": "andre",
+   "art": "approve",
+   "buttons": [
+    {
+     "to": "d2.12",
+     "do": [
+      "stage:1"
+     ]
+    }
+   ]
+  },
+  "d2.12": {
+   "id": "d2.12",
+   "scene": 22,
+   "kind": "projectready",
+   "who": "andre",
+   "art": "approved",
+   "buttons": [
+    {
+     "to": "d2.13",
+     "do": []
+    }
+   ]
+  },
+  "d2.13": {
+   "id": "d2.13",
+   "scene": 22,
+   "kind": "cab",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.1",
+     "do": []
+    }
+   ]
+  },
+  "d3.1": {
+   "id": "d3.1",
+   "scene": 23,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "d3.2",
+     "do": [
+      "door:anna"
+     ]
+    }
+   ]
+  },
+  "d3.2": {
+   "id": "d3.2",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": "notice",
+   "buttons": [
+    {
+     "to": "d3.2b",
+     "do": []
+    }
+   ]
+  },
+  "d3.2b": {
+   "id": "d3.2b",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.2c",
+     "do": []
+    }
+   ]
+  },
+  "d3.2c": {
+   "id": "d3.2c",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.3",
+     "do": []
+    }
+   ]
+  },
+  "d3.3": {
+   "id": "d3.3",
+   "scene": 23,
+   "kind": "slots",
+   "who": "anna",
+   "art": "wait",
+   "buttons": [
+    {
+     "to": "d3.4",
+     "do": []
+    }
+   ]
+  },
+  "d3.4": {
+   "id": "d3.4",
+   "scene": 23,
+   "kind": "estimating",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.5",
+     "do": []
+    }
+   ]
+  },
+  "d3.5": {
+   "id": "d3.5",
+   "scene": 23,
+   "kind": "slots",
+   "who": "anna",
+   "art": "priced",
+   "buttons": [
+    {
+     "to": "d3.6",
+     "do": []
+    }
+   ]
+  },
+  "d3.6": {
+   "id": "d3.6",
+   "scene": 23,
+   "kind": "estimate",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.6a",
+     "do": [
+      "oasis-4780",
+      "stage:2"
+     ]
+    }
+   ]
+  },
+  "d3.6a": {
+   "id": "d3.6a",
+   "scene": 23,
+   "kind": "note",
+   "who": "system",
+   "art": "d-dock",
+   "buttons": [
+    {
+     "to": "d3.6b",
+     "do": []
+    }
+   ]
+  },
+  "d3.6b": {
+   "id": "d3.6b",
+   "scene": 23,
+   "kind": "note",
+   "who": "system",
+   "art": "d-fly",
+   "buttons": [
+    {
+     "to": "d3.6c",
+     "do": []
+    }
+   ]
+  },
+  "d3.6c": {
+   "id": "d3.6c",
+   "scene": 23,
+   "kind": "note",
+   "who": "system",
+   "art": "d-land",
+   "buttons": [
+    {
+     "to": "d3.7",
+     "do": []
+    }
+   ]
+  },
+  "d3.7": {
+   "id": "d3.7",
+   "scene": 23,
+   "kind": "sent",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.8",
+     "do": []
+    }
+   ]
+  },
+  "d3.8": {
+   "id": "d3.8",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.9",
+     "do": []
+    }
+   ]
+  },
+  "d3.9": {
+   "id": "d3.9",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d4.0",
+     "do": []
+    }
+   ]
+  },
+  "d4.0": {
+   "id": "d4.0",
+   "scene": 24,
+   "kind": "holo",
+   "who": "monica",
+   "art": "wristam",
+   "buttons": [
+    {
+     "to": "d4.1",
+     "do": []
+    }
+   ]
+  },
+  "d4.1": {
+   "id": "d4.1",
+   "scene": 24,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "d4.2",
      "do": [
       "door:mike"
      ]
     }
    ]
   },
-  "10.13.3": {
-   "id": "10.13.3",
-   "scene": 10,
+  "d4.2": {
+   "id": "d4.2",
+   "scene": 24,
    "kind": "cab",
    "who": "mike",
-   "art": "Mk4",
+   "art": "notice",
    "buttons": [
     {
-     "to": "10.13.5",
+     "to": "d4.3",
      "do": []
     }
    ]
   },
-  "10.13.5": {
-   "id": "10.13.5",
-   "scene": 10,
-   "kind": "build",
+  "d4.3": {
+   "id": "d4.3",
+   "scene": 24,
+   "kind": "slots",
    "who": "mike",
-   "art": "build5",
+   "art": "mats",
    "buttons": [
     {
-     "to": "11.1",
-     "do": [
-      "villa",
-      "done:villa1"
-     ]
-    }
-   ]
-  },
-  "11.1": {
-   "id": "11.1",
-   "scene": 11,
-   "kind": "card",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "11.2",
+     "to": "d4.4",
      "do": []
     }
    ]
   },
-  "11.2": {
-   "id": "11.2",
-   "scene": 11,
+  "d4.4": {
+   "id": "d4.4",
+   "scene": 24,
+   "kind": "buildstart",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d4.5",
+     "do": []
+    }
+   ]
+  },
+  "d4.5": {
+   "id": "d4.5",
+   "scene": 24,
+   "kind": "building",
+   "who": "mike",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d4.6",
+     "do": []
+    }
+   ]
+  },
+  "d4.6": {
+   "id": "d4.6",
+   "scene": 24,
    "kind": "cab",
-   "who": "kati",
+   "who": "mike",
    "art": null,
    "buttons": [
     {
-     "to": "11.3",
+     "to": "d4.7",
      "do": []
     }
    ]
   },
-  "11.3": {
-   "id": "11.3",
-   "scene": 11,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "11.4",
-     "do": []
-    }
-   ]
-  },
-  "11.4": {
-   "id": "11.4",
-   "scene": 11,
-   "kind": "gift",
-   "who": "system",
-   "art": "key",
-   "buttons": [
-    {
-     "to": "11.5",
-     "do": [
-      "item:key"
-     ]
-    }
-   ]
-  },
-  "11.5": {
-   "id": "11.5",
-   "scene": 11,
-   "kind": "reward",
-   "who": "system",
-   "art": null,
-   "buttons": [
-    {
-     "to": "11.6",
-     "do": [
-      "me+100"
-     ]
-    }
-   ]
-  },
-  "11.6": {
-   "id": "11.6",
-   "scene": 11,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "11.6.5",
-     "do": []
-    }
-   ]
-  },
-  "11.6.5": {
-   "id": "11.6.5",
-   "scene": 11,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "11.7",
-     "do": []
-    }
-   ]
-  },
-  "11.7": {
-   "id": "11.7",
-   "scene": 11,
-   "kind": "plots",
-   "who": "system",
-   "art": "villa",
-   "buttons": [
-    {
-     "to": "11.7a",
-     "do": []
-    },
-    {
-     "to": "LOCK",
-     "do": []
-    },
-    {
-     "to": "11.7e",
-     "do": []
-    },
-    {
-     "to": "11.7f",
-     "do": []
-    },
-    {
-     "to": "?watch:11.9:12.1",
-     "do": []
-    }
-   ]
-  },
-  "11.7a": {
-   "id": "11.7a",
-   "scene": 11,
-   "kind": "card",
-   "who": "system",
-   "art": "interior",
-   "buttons": [
-    {
-     "to": "11.7",
-     "do": []
-    }
-   ]
-  },
-  "11.7e": {
-   "id": "11.7e",
-   "scene": 11,
-   "kind": "plots",
-   "who": "system",
-   "art": "plotL",
-   "buttons": [
-    {
-     "to": "11.7",
-     "do": []
-    }
-   ]
-  },
-  "11.7f": {
-   "id": "11.7f",
-   "scene": 11,
-   "kind": "plots",
-   "who": "system",
-   "art": "plotR",
-   "buttons": [
-    {
-     "to": "11.7",
-     "do": []
-    }
-   ]
-  },
-  "11.9": {
-   "id": "11.9",
-   "scene": 11,
-   "kind": "watch",
-   "who": "system",
-   "art": "holo",
-   "buttons": [
-    {
-     "to": "12.1",
-     "do": []
-    }
-   ]
-  },
-  "12.1": {
-   "id": "12.1",
-   "scene": 12,
-   "kind": "card",
-   "who": "system",
-   "art": "club",
-   "buttons": [
-    {
-     "to": "12.2",
-     "do": []
-    }
-   ]
-  },
-  "12.2": {
-   "id": "12.2",
-   "scene": 12,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "12.3",
-     "do": []
-    }
-   ]
-  },
-  "12.3": {
-   "id": "12.3",
-   "scene": 12,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.g",
-     "do": []
-    }
-   ]
-  },
-  "20.1": {
-   "id": "20.1",
-   "scene": 20,
-   "kind": "link",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "20.2",
-     "do": [
-      "link"
-     ]
-    }
-   ]
-  },
-  "20.2": {
-   "id": "20.2",
-   "scene": 20,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "20.3",
-     "do": []
-    }
-   ]
-  },
-  "20.3": {
-   "id": "20.3",
-   "scene": 20,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "20.4",
-     "do": []
-    }
-   ]
-  },
-  "20.4": {
-   "id": "20.4",
-   "scene": 20,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "20.5",
-     "do": []
-    }
-   ]
-  },
-  "20.5": {
-   "id": "20.5",
-   "scene": 20,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.g",
-     "do": []
-    },
-    {
-     "to": "20.6",
-     "do": []
-    }
-   ]
-  },
-  "20.6": {
-   "id": "20.6",
-   "scene": 20,
+  "d4.7": {
+   "id": "d4.7",
+   "scene": 24,
    "kind": "club",
    "who": "system",
    "art": "club",
    "buttons": [
     {
-     "to": "13.1",
+     "to": "d4.8",
      "do": [
       "door:kati"
      ]
     }
    ]
   },
-  "13.1": {
-   "id": "13.1",
-   "scene": 13,
+  "d4.8": {
+   "id": "d4.8",
+   "scene": 24,
    "kind": "cab",
    "who": "kati",
    "art": null,
    "buttons": [
     {
-     "to": "13.2",
+     "to": "d4.9",
+     "do": []
+    }
+   ]
+  },
+  "d4.9": {
+   "id": "d4.9",
+   "scene": 24,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d4.10",
+     "do": []
+    }
+   ]
+  },
+  "d4.10": {
+   "id": "d4.10",
+   "scene": 24,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d4.11",
+     "do": []
+    }
+   ]
+  },
+  "d4.11": {
+   "id": "d4.11",
+   "scene": 24,
+   "kind": "cab",
+   "who": "kati",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d4.12",
+     "do": []
+    }
+   ]
+  },
+  "d4.12": {
+   "id": "d4.12",
+   "scene": 24,
+   "kind": "holo",
+   "who": "mike",
+   "art": "kati:kati",
+   "buttons": [
+    {
+     "to": "d4.13",
      "do": [
-      "katiTalk"
+      "stage:3"
+     ]
+    },
+    {
+     "to": "d5.1",
+     "do": [
+      "stage:3"
      ]
     }
    ]
   },
-  "13.2": {
-   "id": "13.2",
-   "scene": 13,
+  "d4.13": {
+   "id": "d4.13",
+   "scene": 24,
    "kind": "cab",
    "who": "kati",
    "art": null,
    "buttons": [
     {
-     "to": "13.3",
-     "do": [
-      "answer"
-     ]
-    },
-    {
-     "to": "13.3",
-     "do": [
-      "answer"
-     ]
-    }
-   ]
-  },
-  "13.3": {
-   "id": "13.3",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": "residents",
-   "buttons": [
-    {
-     "to": "13.4",
+     "to": "d4.14",
      "do": []
     }
    ]
   },
-  "13.4": {
-   "id": "13.4",
-   "scene": 13,
-   "kind": "card",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "13.5",
-     "do": []
-    }
-   ]
-  },
-  "13.5": {
-   "id": "13.5",
-   "scene": 13,
+  "d4.14": {
+   "id": "d4.14",
+   "scene": 24,
    "kind": "cab",
    "who": "kati",
    "art": null,
    "buttons": [
     {
-     "to": "13.6",
+     "to": "d5.1",
      "do": []
     }
    ]
   },
-  "13.6": {
-   "id": "13.6",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.7",
-     "do": []
-    }
-   ]
-  },
-  "13.7": {
-   "id": "13.7",
-   "scene": 13,
-   "kind": "gift",
-   "who": "system",
-   "art": "folder",
-   "buttons": [
-    {
-     "to": "19.1",
-     "do": [
-      "item:folder",
-      "tab:marketing"
-     ]
-    }
-   ]
-  },
-  "19.1": {
-   "id": "19.1",
-   "scene": 13,
-   "kind": "promo",
-   "who": "kati",
-   "art": "close",
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "19.2",
-     "do": []
-    },
-    {
-     "to": "19.3",
-     "do": []
-    }
-   ]
-  },
-  "19.2": {
-   "id": "19.2",
-   "scene": 13,
-   "kind": "promo",
-   "who": "kati",
-   "art": "known",
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "19.1",
-     "do": []
-    },
-    {
-     "to": "19.3",
-     "do": []
-    }
-   ]
-  },
-  "19.3": {
-   "id": "19.3",
-   "scene": 13,
-   "kind": "promo",
-   "who": "kati",
-   "art": "random",
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "19.1",
-     "do": []
-    },
-    {
-     "to": "19.2",
-     "do": []
-    },
-    {
-     "to": "13.9",
-     "do": []
-    }
-   ]
-  },
-  "13.9": {
-   "id": "13.9",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.10",
-     "do": [
-      "ev:kati"
-     ]
-    }
-   ]
-  },
-  "13.10": {
-   "id": "13.10",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.11",
-     "do": []
-    }
-   ]
-  },
-  "13.11": {
-   "id": "13.11",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.12",
-     "do": []
-    }
-   ]
-  },
-  "13.12": {
-   "id": "13.12",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.12b",
-     "do": [
-      "answer"
-     ]
-    },
-    {
-     "to": "13.12a",
-     "do": [
-      "answer",
-      "bet"
-     ]
-    }
-   ]
-  },
-  "13.12a": {
-   "id": "13.12a",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.13",
-     "do": []
-    }
-   ]
-  },
-  "13.12b": {
-   "id": "13.12b",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.14",
-     "do": []
-    }
-   ]
-  },
-  "13.13": {
-   "id": "13.13",
-   "scene": 13,
-   "kind": "card",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "13.14",
-     "do": []
-    }
-   ]
-  },
-  "13.14": {
-   "id": "13.14",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "13.14b",
-     "do": []
-    },
-    {
-     "to": "13.15",
-     "do": []
-    }
-   ]
-  },
-  "13.14b": {
-   "id": "13.14b",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    }
-   ]
-  },
-  "13.15": {
-   "id": "13.15",
-   "scene": 13,
-   "kind": "share",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "13.16",
-     "do": [
-      "sent"
-     ]
-    }
-   ]
-  },
-  "13.16": {
-   "id": "13.16",
-   "scene": 13,
-   "kind": "cab",
-   "who": "kati",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    }
-   ]
-  },
-  "14.0": {
-   "id": "14.0",
-   "scene": 14,
+  "d5.1": {
+   "id": "d5.1",
+   "scene": 25,
    "kind": "map",
    "who": "system",
-   "art": "map",
+   "art": "day",
    "buttons": [
     {
      "to": "LOCK",
@@ -2453,7 +2509,7 @@
      "do": []
     },
     {
-     "to": "14.g",
+     "to": "d5.2",
      "do": []
     },
     {
@@ -2461,1028 +2517,605 @@
      "do": []
     },
     {
-     "to": "14.c",
+     "to": "LOCK",
      "do": []
     }
    ]
   },
-  "14.c": {
-   "id": "14.c",
-   "scene": 14,
-   "kind": "hub",
+  "d5.2": {
+   "id": "d5.2",
+   "scene": 25,
+   "kind": "club",
    "who": "system",
    "art": "club",
    "buttons": [
     {
-     "to": "?monica",
-     "do": []
-    },
+     "to": "d5.3",
+     "do": [
+      "door:mike"
+     ]
+    }
+   ]
+  },
+  "d5.3": {
+   "id": "d5.3",
+   "scene": 25,
+   "kind": "cab",
+   "who": "mike",
+   "art": "villa",
+   "buttons": [
     {
-     "to": "?andre",
-     "do": []
-    },
-    {
-     "to": "?anna",
-     "do": []
-    },
-    {
-     "to": "?mike",
-     "do": []
-    },
-    {
-     "to": "?kati",
-     "do": []
-    },
-    {
-     "to": "?hub",
+     "to": "d5.4",
      "do": []
     }
    ]
   },
-  "14.g": {
-   "id": "14.g",
-   "scene": 14,
-   "kind": "coast",
+  "d5.4": {
+   "id": "d5.4",
+   "scene": 25,
+   "kind": "tour",
    "who": "system",
-   "art": "coast",
+   "art": null,
    "buttons": [
     {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "14.in",
-     "do": []
-    },
-    {
-     "to": "14.inv",
-     "do": [],
-     "if": "link"
-    },
-    {
-     "to": "?job",
+     "to": "d5.6",
      "do": [
-      "plot:2"
-     ],
-     "if": "job:2"
-    },
-    {
-     "to": "?job",
-     "do": [
-      "plot:3"
-     ],
-     "if": "job:3"
-    },
-    {
-     "to": "?job",
-     "do": [
-      "plot:4"
-     ],
-     "if": "job:4"
-    },
-    {
-     "to": "?job",
-     "do": [
-      "plot:5"
-     ],
-     "if": "job:5"
-    },
-    {
-     "to": "15.1",
-     "do": [
-      "plot:2"
-     ],
-     "if": "free:2"
-    },
-    {
-     "to": "15.1",
-     "do": [
-      "plot:3"
-     ],
-     "if": "free:3"
-    },
-    {
-     "to": "15.1",
-     "do": [
-      "plot:4"
-     ],
-     "if": "free:4"
-    },
-    {
-     "to": "15.1",
-     "do": [
-      "plot:5"
-     ],
-     "if": "free:5"
-    }
-   ]
-  },
-  "14.in": {
-   "id": "14.in",
-   "scene": 14,
-   "kind": "card",
-   "who": "system",
-   "art": "interior",
-   "buttons": [
-    {
-     "to": "14.g",
-     "do": []
-    }
-   ]
-  },
-  "14.inv": {
-   "id": "14.inv",
-   "scene": 14,
-   "kind": "share",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "14.g",
-     "do": []
-    },
-    {
-     "to": "?hub",
-     "do": [
-      "sent"
+      "stage:4"
      ]
     }
    ]
   },
-  "M.build": {
-   "id": "M.build",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "15.10",
-     "do": []
-    }
-   ]
-  },
-  "M.ready": {
-   "id": "M.ready",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "15.10",
-     "do": []
-    }
-   ]
-  },
-  "M.two": {
-   "id": "M.two",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "14.g",
-     "do": []
-    }
-   ]
-  },
-  "M.kati": {
-   "id": "M.kati",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "13.1",
-     "do": []
-    }
-   ]
-  },
-  "M.send": {
-   "id": "M.send",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": [
-      "mon:send"
-     ]
-    },
-    {
-     "to": "14.inv",
-     "do": [
-      "mon:send"
-     ]
-    }
-   ]
-  },
-  "M.more": {
-   "id": "M.more",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "16.3",
-     "do": []
-    },
-    {
-     "to": "14.g",
-     "do": [
-      "mon:more"
-     ]
-    }
-   ]
-  },
-  "M.idle": {
-   "id": "M.idle",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "16.3",
-     "do": []
-    },
-    {
-     "to": "?hub",
-     "do": [
-      "mon:idle"
-     ]
-    }
-   ]
-  },
-  "M.all": {
-   "id": "M.all",
-   "scene": 14,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "16.3",
-     "do": []
-    }
-   ]
-  },
-  "A.1": {
-   "id": "A.1",
-   "scene": 14,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": [
-      "fact:andre"
-     ]
-    },
-    {
-     "to": "14.g",
-     "do": [
-      "fact:andre"
-     ]
-    }
-   ]
-  },
-  "A.2": {
-   "id": "A.2",
-   "scene": 14,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    },
-    {
-     "to": "14.g",
-     "do": []
-    }
-   ]
-  },
-  "A.3": {
-   "id": "A.3",
-   "scene": 14,
-   "kind": "cab",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    }
-   ]
-  },
-  "B.1": {
-   "id": "B.1",
-   "scene": 14,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": [
-      "fact:anna"
-     ]
-    }
-   ]
-  },
-  "B.2": {
-   "id": "B.2",
-   "scene": 14,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    }
-   ]
-  },
-  "B.count": {
-   "id": "B.count",
-   "scene": 14,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    },
-    {
-     "to": "14.g",
-     "do": []
-    }
-   ]
-  },
-  "B.est": {
-   "id": "B.est",
-   "scene": 14,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    },
-    {
-     "to": "?job",
-     "do": []
-    }
-   ]
-  },
-  "C.build": {
-   "id": "C.build",
-   "scene": 14,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    },
-    {
-     "to": "15.10",
-     "do": []
-    }
-   ]
-  },
-  "C.ready": {
-   "id": "C.ready",
-   "scene": 14,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    },
-    {
-     "to": "15.10",
-     "do": []
-    }
-   ]
-  },
-  "C.1": {
-   "id": "C.1",
-   "scene": 14,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": [
-      "fact:mike"
-     ]
-    }
-   ]
-  },
-  "C.2": {
-   "id": "C.2",
-   "scene": 14,
-   "kind": "cab",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.c",
-     "do": []
-    }
-   ]
-  },
-  "D.wait": {
-   "id": "D.wait",
-   "scene": 14,
+  "d5.6": {
+   "id": "d5.6",
+   "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": null,
+   "art": "-@villaday",
    "buttons": [
     {
-     "to": "14.c",
-     "do": []
-    },
-    {
-     "to": "14.g",
+     "to": "d5.7",
      "do": []
     }
    ]
   },
-  "D.send": {
-   "id": "D.send",
-   "scene": 14,
+  "d5.7": {
+   "id": "d5.7",
+   "scene": 25,
    "kind": "cab",
    "who": "kati",
-   "art": null,
+   "art": "-@villaday",
    "buttons": [
     {
-     "to": "14.c",
-     "do": []
-    },
-    {
-     "to": "14.inv",
+     "to": "d5.8",
      "do": []
     }
    ]
   },
-  "D.2": {
-   "id": "D.2",
-   "scene": 14,
-   "kind": "cab",
+  "d5.8": {
+   "id": "d5.8",
+   "scene": 25,
+   "kind": "gift",
    "who": "kati",
-   "art": null,
+   "art": "key",
    "buttons": [
     {
-     "to": "14.c",
-     "do": []
+     "to": "d5.8.5",
+     "do": [
+      "item:key"
+     ]
     }
    ]
   },
-  "14.6": {
-   "id": "14.6",
-   "scene": 14,
-   "kind": "card",
+  "d5.8.5": {
+   "id": "d5.8.5",
+   "scene": 25,
+   "kind": "shelf",
    "who": "system",
-   "art": "coast",
+   "art": "key",
    "buttons": [
     {
-     "to": "?hub",
-     "do": [
-      "ev:res"
-     ]
-    }
-   ]
-  },
-  "14.7": {
-   "id": "14.7",
-   "scene": 14,
-   "kind": "push",
-   "who": "kati",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": [
-      "ev:view"
-     ]
-    }
-   ]
-  },
-  "15.7": {
-   "id": "15.7",
-   "scene": 14,
-   "kind": "card",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "15.8",
-     "do": [
-      "ev:nb"
-     ]
-    }
-   ]
-  },
-  "15.8": {
-   "id": "15.8",
-   "scene": 14,
-   "kind": "push",
-   "who": "kati",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "15.9",
+     "to": "d5.9",
      "do": []
     }
    ]
   },
-  "15.9": {
-   "id": "15.9",
-   "scene": 14,
-   "kind": "residents",
-   "who": "system",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    }
-   ]
-  },
-  "15.1": {
-   "id": "15.1",
-   "scene": 15,
-   "kind": "styles",
-   "who": "andre",
-   "art": null,
-   "buttons": [
-    {
-     "to": "15.2",
-     "do": []
-    }
-   ],
-   "by": "ord"
-  },
-  "15.2": {
-   "id": "15.2",
-   "scene": 15,
-   "kind": "project",
-   "who": "andre",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "15.3",
-     "do": []
-    }
-   ]
-  },
-  "15.3": {
-   "id": "15.3",
-   "scene": 15,
-   "kind": "projectwait",
-   "who": "andre",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "15.4",
-     "do": []
-    }
-   ]
-  },
-  "15.4": {
-   "id": "15.4",
-   "scene": 15,
-   "kind": "projectready",
-   "who": "andre",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "15.5",
-     "do": []
-    }
-   ]
-  },
-  "15.5": {
-   "id": "15.5",
-   "scene": 15,
-   "kind": "slots",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "15.6",
-     "do": [
-      "est"
-     ]
-    }
-   ]
-  },
-  "15.6": {
-   "id": "15.6",
-   "scene": 15,
-   "kind": "estimating",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.g",
-     "do": []
-    },
-    {
-     "to": "15.7e",
-     "do": [],
-     "if": "priced"
-    }
-   ]
-  },
-  "15.7e": {
-   "id": "15.7e",
-   "scene": 15,
-   "kind": "estimate",
-   "who": "anna",
-   "art": "style",
-   "buttons": [
-    {
-     "to": "15.8s",
-     "do": [
-      "cost"
-     ]
-    }
-   ],
-   "by": "n"
-  },
-  "15.8s": {
-   "id": "15.8s",
-   "scene": 15,
-   "kind": "sent",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "15.9b",
-     "do": []
-    }
-   ]
-  },
-  "15.9b": {
-   "id": "15.9b",
-   "scene": 15,
-   "kind": "buildstart",
-   "who": "mike",
-   "art": "build0",
-   "buttons": [
-    {
-     "to": "15.10",
-     "do": [
-      "start"
-     ]
-    }
-   ],
-   "by": "ord"
-  },
-  "15.10": {
-   "id": "15.10",
-   "scene": 15,
-   "kind": "building",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
-     "to": "14.g",
-     "do": []
-    },
-    {
-     "to": "15.11",
-     "do": [
-      "villa"
-     ],
-     "if": "ready"
-    }
-   ]
-  },
-  "15.11": {
-   "id": "15.11",
-   "scene": 15,
-   "kind": "push",
-   "who": "monica",
-   "art": "coast",
-   "buttons": [
-    {
-     "to": "?hub",
-     "do": []
-    }
-   ],
-   "by": "v"
-  },
-  "16.3": {
-   "id": "16.3",
-   "scene": 16,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "16.4",
-     "do": []
-    }
-   ]
-  },
-  "16.4": {
-   "id": "16.4",
-   "scene": 16,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "16.5",
-     "do": [
-      "task:channel"
-     ]
-    }
-   ]
-  },
-  "16.5": {
-   "id": "16.5",
-   "scene": 16,
-   "kind": "deals",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "16.6b",
-     "do": []
-    },
-    {
-     "to": "16.6a",
-     "do": []
-    }
-   ]
-  },
-  "16.6a": {
-   "id": "16.6a",
-   "scene": 16,
-   "kind": "card",
-   "who": "system",
-   "art": "club",
-   "buttons": [
-    {
-     "to": "16.7",
-     "do": []
-    }
-   ]
-  },
-  "16.6b": {
-   "id": "16.6b",
-   "scene": 16,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "17.1",
-     "do": []
-    }
-   ]
-  },
-  "16.7": {
-   "id": "16.7",
-   "scene": 16,
+  "d5.9": {
+   "id": "d5.9",
+   "scene": 25,
    "kind": "reward",
    "who": "system",
-   "art": null,
+   "art": "villa",
    "buttons": [
     {
-     "to": "17.1",
+     "to": "d5.10",
      "do": [
-      "me+250",
-      "done:channel"
+      "me+100",
+      "done:villa1"
      ]
     }
    ]
   },
-  "17.1": {
-   "id": "17.1",
-   "scene": 16,
-   "kind": "summary",
-   "who": "system",
-   "art": null,
-   "buttons": [
-    {
-     "to": "?sent:17.2a:17.2b",
-     "do": []
-    }
-   ]
-  },
-  "17.2a": {
-   "id": "17.2a",
-   "scene": 16,
+  "d5.10": {
+   "id": "d5.10",
+   "scene": 25,
    "kind": "cab",
-   "who": "monica",
-   "art": null,
+   "who": "kati",
+   "art": "-@villaday",
    "buttons": [
     {
-     "to": "17.2c",
-     "do": []
-    }
-   ]
-  },
-  "17.2b": {
-   "id": "17.2b",
-   "scene": 16,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "17.2c",
-     "do": []
-    }
-   ]
-  },
-  "17.2c": {
-   "id": "17.2c",
-   "scene": 16,
-   "kind": "cab",
-   "who": "monica",
-   "art": null,
-   "buttons": [
-    {
-     "to": "17.3",
-     "do": []
-    }
-   ]
-  },
-  "17.3": {
-   "id": "17.3",
-   "scene": 16,
-   "kind": "gift",
-   "who": "system",
-   "art": "envelope",
-   "buttons": [
-    {
-     "to": "17.4",
+     "to": "d5.10b",
      "do": [
-      "item:envelope"
+      "answer"
+     ]
+    },
+    {
+     "to": "d5.10a",
+     "do": [
+      "answer"
      ]
     }
    ]
   },
-  "17.4": {
-   "id": "17.4",
-   "scene": 16,
+  "d5.10a": {
+   "id": "d5.10a",
+   "scene": 25,
+   "kind": "cab",
+   "who": "kati",
+   "art": "-@villaday",
+   "buttons": [
+    {
+     "to": "d5.12",
+     "do": []
+    }
+   ]
+  },
+  "d5.10b": {
+   "id": "d5.10b",
+   "scene": 25,
+   "kind": "cab",
+   "who": "kati",
+   "art": "-@villaday",
+   "buttons": [
+    {
+     "to": "d5.12",
+     "do": []
+    }
+   ]
+  },
+  "d5.12": {
+   "id": "d5.12",
+   "scene": 25,
+   "kind": "cab",
+   "who": "kati",
+   "art": "-@villaday",
+   "buttons": [
+    {
+     "to": "d5.11",
+     "do": []
+    }
+   ]
+  },
+  "d5.11": {
+   "id": "d5.11",
+   "scene": 25,
+   "kind": "holo",
+   "who": "monica",
+   "art": "villaday",
+   "buttons": [
+    {
+     "to": "d5.13",
+     "do": []
+    }
+   ]
+  },
+  "d5.13": {
+   "id": "d5.13",
+   "scene": 25,
+   "kind": "map",
+   "who": "system",
+   "art": "eve",
+   "buttons": [
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "d5.14",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    }
+   ]
+  },
+  "d5.14": {
+   "id": "d5.14",
+   "scene": 25,
+   "kind": "club",
+   "who": "system",
+   "art": "club",
+   "buttons": [
+    {
+     "to": "d5.15",
+     "do": [
+      "door:monica"
+     ]
+    }
+   ]
+  },
+  "d5.15": {
+   "id": "d5.15",
+   "scene": 25,
    "kind": "cab",
    "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "17.5",
+     "to": "d5.16",
      "do": []
     }
    ]
   },
-  "17.5": {
-   "id": "17.5",
-   "scene": 16,
+  "d5.16": {
+   "id": "d5.16",
+   "scene": 25,
    "kind": "cab",
    "who": "monica",
    "art": null,
    "buttons": [
     {
-     "to": "17.7",
+     "to": "d5.17",
      "do": []
     }
    ]
   },
-  "17.7": {
-   "id": "17.7",
-   "scene": 16,
+  "d5.17": {
+   "id": "d5.17",
+   "scene": 25,
    "kind": "cab",
    "who": "monica",
    "art": null,
    "buttons": [
+    {
+     "to": "d5.18",
+     "do": []
+    }
+   ]
+  },
+  "d5.18": {
+   "id": "d5.18",
+   "scene": 25,
+   "kind": "map",
+   "who": "system",
+   "art": "night",
+   "buttons": [
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    },
+    {
+     "to": "d5.19",
+     "do": []
+    },
+    {
+     "to": "LOCK",
+     "do": []
+    }
+   ]
+  },
+  "d5.19": {
+   "id": "d5.19",
+   "scene": 25,
+   "kind": "villa",
+   "who": "system",
+   "art": "dark",
+   "buttons": [
+    {
+     "to": "d5.20",
+     "do": []
+    }
+   ]
+  },
+  "d5.20": {
+   "id": "d5.20",
+   "scene": 25,
+   "kind": "key",
+   "who": "system",
+   "art": "off",
+   "buttons": [
+    {
+     "to": "d5.21",
+     "do": []
+    }
+   ]
+  },
+  "d5.21": {
+   "id": "d5.21",
+   "scene": 25,
+   "kind": "key",
+   "who": "system",
+   "art": "on",
+   "buttons": [
+    {
+     "to": "d5.22",
+     "do": []
+    }
+   ]
+  },
+  "d5.22": {
+   "id": "d5.22",
+   "scene": 25,
+   "kind": "villa",
+   "who": "system",
+   "art": "lit",
+   "buttons": [
+    {
+     "to": "d5.23",
+     "do": []
+    }
+   ]
+  },
+  "d5.23": {
+   "id": "d5.23",
+   "scene": 25,
+   "kind": "scene",
+   "who": "system",
+   "art": "villain",
+   "buttons": [
+    {
+     "to": "d5.24",
+     "do": []
+    }
+   ]
+  },
+  "d5.24": {
+   "id": "d5.24",
+   "scene": 25,
+   "kind": "scene",
+   "who": "system",
+   "art": "wine",
+   "buttons": [
+    {
+     "to": "d5.25",
+     "do": []
+    }
+   ]
+  },
+  "d5.25": {
+   "id": "d5.25",
+   "scene": 25,
+   "kind": "scene",
+   "who": "system",
+   "art": "glass",
+   "buttons": [
+    {
+     "to": "d5.26",
+     "do": []
+    }
+   ]
+  },
+  "d5.26": {
+   "id": "d5.26",
+   "scene": 25,
+   "kind": "endcard",
+   "who": "system",
+   "art": "island",
+   "buttons": [
+    {
+     "to": "END",
+     "do": []
+    },
     {
      "to": "END",
      "do": []
     }
    ]
-  },
-  "p1": {
-   "id": "p1",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "henry",
-   "art": null,
-   "buttons": []
-  },
-  "p2": {
-   "id": "p2",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "monica",
-   "art": null,
-   "buttons": []
-  },
-  "p3": {
-   "id": "p3",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "andre",
-   "art": null,
-   "buttons": []
-  },
-  "p4": {
-   "id": "p4",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "mike",
-   "art": null,
-   "buttons": []
-  },
-  "p5": {
-   "id": "p5",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "anna",
-   "art": null,
-   "buttons": []
-  },
-  "p6": {
-   "id": "p6",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "kati",
-   "art": null,
-   "buttons": []
-  },
-  "p7": {
-   "id": "p7",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "kati",
-   "art": null,
-   "buttons": []
-  },
-  "p10": {
-   "id": "p10",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "monica",
-   "art": null,
-   "buttons": []
-  },
-  "p11": {
-   "id": "p11",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "monica",
-   "art": null,
-   "buttons": []
-  },
-  "p12": {
-   "id": "p12",
-   "scene": 18,
-   "kind": "pushref",
-   "who": "monica",
-   "art": null,
-   "buttons": []
   }
- }
+ },
+ "order": [
+  "0.1",
+  "0.2",
+  "0.3",
+  "0.4",
+  "0.5",
+  "0.6",
+  "0.6a",
+  "0.7",
+  "0.8",
+  "0.9",
+  "0.10",
+  "1.1",
+  "1.2",
+  "1.5",
+  "2.1",
+  "2.2",
+  "2.3a",
+  "2.3b",
+  "2.4",
+  "2.5",
+  "2.6",
+  "2.7",
+  "2.8",
+  "2.9",
+  "2.10",
+  "3.1",
+  "3.2",
+  "3.3",
+  "3.4a",
+  "3.4b",
+  "3.5",
+  "3.6",
+  "3.7",
+  "3.8",
+  "3.9",
+  "3.10",
+  "3.10.5",
+  "3.11",
+  "3.12",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6a",
+  "4.6b",
+  "4.7",
+  "4.8",
+  "4.9",
+  "4.9.5",
+  "4.10",
+  "4.11",
+  "4.12",
+  "5.1",
+  "5.2",
+  "5.3",
+  "5.4",
+  "5.5",
+  "5.6",
+  "5.6.5",
+  "5.7",
+  "5.8",
+  "5.9a",
+  "5.9b",
+  "5.10",
+  "5.11",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "6.5",
+  "6.6a",
+  "6.6b",
+  "6.7",
+  "6.8",
+  "6.9",
+  "6.10",
+  "6.11",
+  "6.12",
+  "6.12.5",
+  "6.13",
+  "7.1",
+  "7.2",
+  "7.3",
+  "7.3.5",
+  "7.3a",
+  "7.3b",
+  "7.4",
+  "7.5",
+  "7.7",
+  "7.6b",
+  "9.1",
+  "9.2",
+  "9.3",
+  "9.4",
+  "9.3b",
+  "9.5",
+  "9.6",
+  "9.7",
+  "9.8",
+  "9.9",
+  "9.10",
+  "9.10b",
+  "9.12",
+  "9.12a",
+  "9.13",
+  "9.14",
+  "9.15",
+  "d1.1",
+  "d1.4",
+  "d1.5",
+  "d1.6a",
+  "d1.6b",
+  "d1.7",
+  "d1.8",
+  "d1.9",
+  "d2.1",
+  "d2.2",
+  "d2.3",
+  "d2.5",
+  "d2.6",
+  "d2.7",
+  "d2.8a",
+  "d2.8b",
+  "d2.8c",
+  "d2.9",
+  "d2.10",
+  "d2.11",
+  "d2.12",
+  "d2.13",
+  "d3.1",
+  "d3.2",
+  "d3.2b",
+  "d3.2c",
+  "d3.3",
+  "d3.4",
+  "d3.5",
+  "d3.6",
+  "d3.6a",
+  "d3.6b",
+  "d3.6c",
+  "d3.7",
+  "d3.8",
+  "d3.9",
+  "d4.0",
+  "d4.1",
+  "d4.2",
+  "d4.3",
+  "d4.4",
+  "d4.5",
+  "d4.6",
+  "d4.7",
+  "d4.8",
+  "d4.9",
+  "d4.10",
+  "d4.11",
+  "d4.12",
+  "d4.13",
+  "d4.14",
+  "d5.1",
+  "d5.2",
+  "d5.3",
+  "d5.4",
+  "d5.6",
+  "d5.7",
+  "d5.8",
+  "d5.8.5",
+  "d5.9",
+  "d5.10",
+  "d5.10a",
+  "d5.10b",
+  "d5.12",
+  "d5.11",
+  "d5.13",
+  "d5.14",
+  "d5.15",
+  "d5.16",
+  "d5.17",
+  "d5.18",
+  "d5.19",
+  "d5.20",
+  "d5.21",
+  "d5.22",
+  "d5.23",
+  "d5.24",
+  "d5.25",
+  "d5.26"
+ ]
 }
