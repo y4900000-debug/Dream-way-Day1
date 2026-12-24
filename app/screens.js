@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=616ff575';
+import { COST } from './engine.js?v=81e2b95a';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -27,7 +27,7 @@ export const STYLES = ['flamingo', 'pearl', 'lagoon', 'neon', 'graphite'];
 // снимки стройки, осмотра и виллы — свои для каждого из пяти стилей
 export const stagePic = (st, i) => `b${i}-${st}`;
 export const tourPic = (st, i) => `tour${i + 1}-${st}`;
-export const projPic = st => st === 'lagoon' ? 'render-lagoon' : 'b5-' + st;
+export const projPic = st => 'b5-' + st;
 export const villaBg = st => st === 'lagoon' ? 'villaday' : 'villa-' + st;
 
 export function make(U, T) {

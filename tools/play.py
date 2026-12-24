@@ -19,7 +19,8 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
     p.on('response', lambda r: errs.append(f'{r.status} {r.url}') if r.status >= 400 else None)
     await p.goto(URL + f'?speed={speed}&new=1')
     for _ in range(400):
-        await p.wait_for_function('window.__game&&__game.done', timeout=30000)
+        try: await p.wait_for_function('window.__game&&__game.done', timeout=30000)
+        except Exception: print('   завис на экране', await p.evaluate('__game.id')); await p.screenshot(path='/tmp/hang.png'); raise
         i = await p.evaluate('__game.id')
         if i == 'END': break
         seen.append(i)

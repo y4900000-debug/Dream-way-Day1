@@ -67,4 +67,5 @@ for f in JS:
     f.write_text(re.sub(r"VER = '\w*'", f"VER = '{ver}'", t), "utf-8")
 html = ROOT / "index.html"
 html.write_text(re.sub(r'(app/(?:style\.css|main\.js))"', rf'\1?v={ver}"', strip(html.read_text("utf-8"))), "utf-8")
+subprocess.run([sys.executable, str(ROOT / "tools/voices.py")], check=True)
 sys.exit(subprocess.run(["node", str(ROOT / "tools/check.mjs")]).returncode)

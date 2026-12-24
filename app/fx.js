@@ -51,7 +51,16 @@ export async function leave(n, i, body, U) {
   if (id === '9.7') { const s = body.querySelector('.scan'); s.classList.add('go'); s.querySelector('span').textContent = U.lift.scan; haptic('light'); await wait(1500); s.classList.add('ok'); s.querySelector('span').textContent = U.lift.ok; haptic('success'); await wait(900); return; }
   if (id === '9.8') return;
   if (id === 'd5.5') { const m = S.querySelector('#npc')?.firstElementChild; [...body.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(400), fill: 'forwards' }));   // Майк уходит в сторону, а не исчезает
-    if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(90px,-8px) rotate(1deg)', offset: .2 }, { transform: 'translate(200px,0)', offset: .4 }, { transform: 'translate(320px,-8px) rotate(1deg)', offset: .6 }, { transform: 'translate(450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(600px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.style.opacity = 0; } return; }
+    if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(90px,-8px) rotate(1deg)', offset: .2 }, { transform: 'translate(200px,0)', offset: .4 }, { transform: 'translate(320px,-8px) rotate(1deg)', offset: .6 }, { transform: 'translate(450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(600px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.getAnimations().forEach(a => a.cancel()); m.style.opacity = 0; } return; }
+  if (id === 'd5.24a' || id === 'd5.24b') {   // робот закончил наливать и отъезжает в сторону с бутылкой (чайником)
+    const k = id === 'd5.24a' ? 'wine' : 'tea', sc = body.querySelector('.scn'); if (!sc) return;
+    const L = document.createElement('div'); L.className = 'lv rob'; L.innerHTML = `<img src="${img('bg-robot' + k + '-p')}" alt=""><img class="rb" src="${img('robot-' + k)}" alt="">`; sc.prepend(L);
+    await Promise.all([...L.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+    body.querySelector('.scene-p')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(300), fill: 'forwards' }); haptic('light');
+    await anim(L.querySelector('.rb'), [{ transform: 'none' }, { transform: 'translate(-2%,0) rotate(-1deg)', offset: .15 }, { transform: 'translate(-62%,1%) rotate(-1deg)' }], { d: 2800, e: 'cubic-bezier(.45,0,.55,1)' });
+    S.querySelectorAll('#bg img').forEach(i => { if (i.className.includes('robot' + k)) i.src = img('bg-robot' + k + '-p'); });   // робот уехал: на фоне его больше нет
+    return wait(250);
+  }
   if (id === '9.9d') { const d = body.querySelector('.pdoor'), bg = S.querySelector('#bg'); d.classList.add('open'); haptic('heavy');
     anim(bg, [{ transform: 'none' }, { transform: 'scale(1.35)', transformOrigin: '56% 33%' }], { d: 1400, e: 'cubic-bezier(.5,0,.3,1)' }); await wait(900); return veil('#fff3d6', 500, 900); }
   if (id === '9.10') return veil('#000', 260, 420);

@@ -1,12 +1,12 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=616ff575';
-import { START, go, clock, pathTo } from './engine.js?v=616ff575';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=616ff575';
-import { alive, mouth, snap } from './puppet.js?v=616ff575';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack } from './music.js?v=616ff575';
-import * as FX from './fx.js?v=616ff575';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=81e2b95a';
+import { START, go, clock, pathTo } from './engine.js?v=81e2b95a';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=81e2b95a';
+import { alive, mouth, snap } from './puppet.js?v=81e2b95a';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=81e2b95a';
+import * as FX from './fx.js?v=81e2b95a';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '616ff575'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '81e2b95a'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -29,6 +29,7 @@ function fit() {
 function refit() { const h = H; fit(); if (stage.dataset.kind === 'map' && h !== H && stage.classList.contains('done')) { last = null; show(true); } }
 
 // ---------- текст ----------
+const vkey = n => n.kind === 'styles' ? `sty-${st.style}-${rep}` : n.id === 'd2.6' ? 'd2.6-' + st.style : n.id;
 function sub(t) { return t.replace(/\{(\w+)\}/g, (_, k) => k === 'name' ? user.name : k === 'style' ? U.styles[st.style][0] : k === 'oasis' ? num(st.oasis) : _); }
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const hlre = new RegExp(`(^|[^а-яёa-z])((?:${U.hl.join('|')})[а-яё]*)`, 'gi');
@@ -129,7 +130,8 @@ async function show(instant) {
   if (!instant) await FX.enter(n, body, st, my); if (my !== token) return;
   if (!instant && ['phone', 'holo', 'push'].includes(n.kind)) ding();
   if (!instant && n.id === 'd5.22') { clack(); await new Promise(r => setTimeout(r, 450)); }
-  if (!instant && U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 });
+  // голос: записанная реплика ElevenLabs; если записи нет — встроенный голос телефона только для дома и робота
+  if (!instant) { const vk = vkey(n); if (hasVoice(vk)) speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
   else if (n.kind === 'styles') { styleShow(); await type(el, styleLine(), instant); }
@@ -174,7 +176,7 @@ async function work(n, body, instant, my) {
   if (n.kind === 'projectwork') {
     const W = U.work, part = clock.project / 5; let p = 0;
     for (let i = 0; i < 5 && my === token; i++) {
-      const [h, ch, nt, line0, to] = W[i], line = i === 2 && st.style !== 'lagoon' ? sub(U.workAlt2) : line0, from = p; head.textContent = h; chipEl.textContent = ch; note.textContent = nt; pic.dataset.k = i; haptic('light');
+      const [h, ch, nt, line0, to] = W[i], line = i === 2 && st.style !== 'lagoon' ? sub(U.workAlt2) : line0, from = p; if (i) speak2(i === 2 && st.style !== 'lagoon' ? 'work-2-' + st.style : 'work-' + i); head.textContent = h; chipEl.textContent = ch; note.textContent = nt; pic.dataset.k = i; haptic('light');
       await Promise.all([type(say, line), tween(part, x => { p = from + (to - from) * x; set(p, 60 * (1 - (i + x) / 5)); on(i >= 3 ? Math.round((p - 46) / 42 * 5) : 0); }, my)]);
     }
     if (my !== token) return; const [h, ch, nt, line] = W[5]; pic.dataset.k = 5; head.textContent = h; chipEl.textContent = ch; chipEl.classList.add('ok'); note.textContent = nt;
@@ -186,7 +188,7 @@ async function work(n, body, instant, my) {
   } else {
     const S = U.stages, part = clock.build / 5, layer = pic.querySelector('.lay'), base = pic.querySelector('img'); let p = 0;
     for (let i = 0; i < 5 && my === token; i++) {
-      const [, name, line0, to] = S[i], line = st.style === 'lagoon' ? line0 : U.stagesAlt[i], from = p; note.textContent = U.panel.build[2].replace('{i}', i + 1).replace('{stage}', name); on(i);
+      const [, name, line0, to] = S[i], line = U.stagesAlt[i], from = p; if (i) speak2('stage-' + i); note.textContent = U.panel.build[2].replace('{i}', i + 1).replace('{stage}', name); on(i);
       layer.src = img(stagePic(st.style, i + 1)); layer.classList.remove('on'); void layer.offsetWidth; layer.classList.add('on'); haptic('light');
       await Promise.all([type(say, line), tween(part, x => { p = from + (to - from) * x; set(p, 900 - 140 * (i + x)); }, my)]);
       base.src = layer.src;
@@ -204,8 +206,8 @@ function styleShow() {
   const inf = r.querySelector('.sinf'); inf.innerHTML = `<b>${x[0]}</b><em>${x[1]}</em><span>${x[2]}</span>`; inf.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380 / speed);
   r.querySelector('.rp').textContent = `${rep + 1} / 3`;
 }
-function style(v) { const i = v[0] === '=' ? +v.slice(1) : (STYLES.indexOf(st.style) + +v + 5) % 5; if (STYLES[i] === st.style) return; st = { ...st, style: STYLES[i] }; rep = 0; save(); haptic('light'); styleShow(); type($('#body .talk .say'), styleLine()); pre(img('render-' + STYLES[(i + 1) % 5])); }
-function reply(d) { rep = (rep + d + 3) % 3; styleShow(); type($('#body .talk .say'), styleLine()); }
+function style(v) { const i = v[0] === '=' ? +v.slice(1) : (STYLES.indexOf(st.style) + +v + 5) % 5; if (STYLES[i] === st.style) return; st = { ...st, style: STYLES[i] }; rep = 0; save(); haptic('light'); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); pre(img('render-' + STYLES[(i + 1) % 5])); }
+function reply(d) { rep = (rep + d + 3) % 3; styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); }
 function openStyle(j) { const f = $('#body .fullst'); if (+j !== STYLES.indexOf(st.style)) return style('=' + j); f.innerHTML = V.fullStyle(st.style); f.hidden = false; f.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 520 / speed, easing: 'cubic-bezier(.16,.9,.3,1)' }); haptic('tap'); }
 function closeStyle() { const f = $('#body .fullst'); f.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 360 / speed, easing: 'ease-in' }).finished.then(() => f.hidden = true); }
 
@@ -285,7 +287,7 @@ stage.addEventListener('click', e => {
     if (d.item && !e.target.closest('.gft')) return openCard(d.item); if ('uncard' in d) return closeCard();
     if ('back' in d) return back(); if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }
     if (d.tab) return openTab(d.tab); if (d.menu) return d.menu === 'oasis' ? 0 : toast(U.toast.menu); if (d.toast) return toast(U.toast[d.toast]);
-    if ('snd' in d) { const on = toggle(); t.classList.toggle('off', !on); return toast(U.music[on ? 0 : 1]); }
+    if ('snd' in d) { const k = toggle(); t.classList.toggle('off', k === 2); t.classList.toggle('half', k === 1); return toast(U.music[k]); }
     if (stage.dataset.kind === 'styles') {
       if (d.style) return style(d.style); if (d.rep) return reply(+d.rep); if (d.open !== undefined) return openStyle(d.open);
       if ('closest' in d) return closeStyle(); if (d.pickst) { if (typing) typing(); stage.classList.add('done'); return press(0); }
@@ -316,7 +318,7 @@ function telegram() {
   const u = tg.initDataUnsafe?.user; if (u) { user = { name: u.username || u.first_name, photo: u.photo_url || user.photo, id: u.id }; names(); if (story.nodes[id]) head(story.nodes[id]); }
   tgBack(); refit(); return true;
 }
-fit(); addEventListener('resize', refit); $('#snd').classList.toggle('off', !musicOn());
+fit(); addEventListener('resize', refit); $('#snd').classList.toggle('off', soundState() === 2); $('#snd').classList.toggle('half', soundState() === 1);
 restore(); if (!telegram()) { let n = 0; const t = setInterval(() => (telegram() || ++n > 40) && clearInterval(t), 250); }
 shown.oasis = st.oasis; shown.me = st.me; opened = st.tab.slice();
 function resume() { if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show(); }
