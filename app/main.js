@@ -1,12 +1,12 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=935a5ffc';
-import { START, go, clock, pathTo } from './engine.js?v=935a5ffc';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=935a5ffc';
-import { alive, mouth, snap } from './puppet.js?v=935a5ffc';
-import { toggle, musicOn, mode as music, voice, hush } from './music.js?v=935a5ffc';
-import * as FX from './fx.js?v=935a5ffc';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=d1335659';
+import { START, go, clock, pathTo } from './engine.js?v=d1335659';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=d1335659';
+import { alive, mouth, snap } from './puppet.js?v=d1335659';
+import { toggle, musicOn, mode as music, voice, hush } from './music.js?v=d1335659';
+import * as FX from './fx.js?v=d1335659';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '935a5ffc'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'd1335659'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -194,7 +194,7 @@ let rep = 0;
 const styleLine = () => U.styles[st.style][5][rep];
 function styleShow() {
   const r = $('#body'), i = STYLES.indexOf(st.style), x = U.styles[st.style]; if (!r.querySelector('.stl')) return;
-  r.querySelector('.trk').style.transform = `translateX(${-i * 620}px)`; r.querySelectorAll('.sty').forEach((e, j) => e.classList.toggle('on', i === j)); r.querySelectorAll('.dots button').forEach((e, j) => e.classList.toggle('on', i === j));
+  r.querySelector('.trk').style.transform = `translateX(${-i * 780}px)`; r.querySelectorAll('.sty').forEach((e, j) => e.classList.toggle('on', i === j)); r.querySelectorAll('.dots button').forEach((e, j) => e.classList.toggle('on', i === j));
   const inf = r.querySelector('.sinf'); inf.innerHTML = `<b>${x[0]}</b><em>${x[1]}</em><span>${x[2]}</span>`; inf.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380 / speed);
   r.querySelector('.rp').textContent = `${rep + 1} / 3`;
 }
@@ -301,4 +301,6 @@ fit(); addEventListener('resize', refit); $('#snd').classList.toggle('off', !mus
 restore(); if (!telegram()) { let n = 0; const t = setInterval(() => (telegram() || ++n > 40) && clearInterval(t), 250); }
 shown.oasis = st.oasis; shown.me = st.me; opened = st.tab.slice();
 if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show();
+// первые экраны (перелёт, телефон Генри) грузим сразу, пока игрок читает посадочный талон: без мигания при первом запуске
+if (story.order.indexOf(id) < 12) ['bg-takeoff', 'bg-fly', 'bg-land3', 'bg-land', 'henry'].forEach(k => pre(img(k)));
 window.__game = { get id() { return id; }, get st() { return st; }, story, press, snap, get done() { return stage.classList.contains('done') && !busy; } };

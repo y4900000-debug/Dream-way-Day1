@@ -335,8 +335,8 @@ button.sh.has{cursor:pointer}button.sh.has:active .sp2 img{transform:scale(.94)}
 .gl{inset:0;background:0 0/100% 100% no-repeat;transform-origin:44% 84%}
 .s-glasswine .gl{background-image:url(../assets/img/bg-glasswine.webp);-webkit-mask-image:radial-gradient(ellipse 25% 31% at 46% 66%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 25% 31% at 46% 66%,#000 64%,transparent 100%)}
 .s-cuptea .gl{background-image:url(../assets/img/bg-cuptea.webp);transform-origin:22% 76%;-webkit-mask-image:radial-gradient(ellipse 30% 15% at 47% 67%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 30% 15% at 47% 67%,#000 64%,transparent 100%)}
-.play .gl{animation:sway 4.8s ease-in-out infinite}.s-glasswine:not(.play) .gl{animation:sway 7s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(0)}22%{transform:rotate(.75deg) translateY(1px)}50%{transform:rotate(-.2deg)}76%{transform:rotate(-.65deg) translateY(-1px)}}
+.play .gl{animation:gsway 4.8s ease-in-out infinite}.s-glasswine:not(.play) .gl{animation:gsway 7s ease-in-out infinite}
+@keyframes gsway{0%,100%{transform:rotate(0)}22%{transform:rotate(.75deg) translateY(1px)}50%{transform:rotate(-.2deg)}76%{transform:rotate(-.65deg) translateY(-1px)}}
 .glint{left:29%;top:46.5%;width:34%;height:26%;background:linear-gradient(105deg,transparent 36%,rgba(255,232,196,.5) 47%,rgba(255,255,255,.78) 50%,rgba(255,232,196,.45) 53%,transparent 64%) 0 0/260% 100%;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse at 50% 46%,#000 48%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 46%,#000 48%,transparent 72%);animation:glint 4.2s ease-in-out infinite}
 @keyframes glint{0%{background-position:125% 0}55%,100%{background-position:-60% 0}}
 .surf{left:30%;top:59.4%;width:33%;height:3.2%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,176,150,.6),transparent 70%);mix-blend-mode:screen;animation:surf 2.3s ease-in-out infinite}
@@ -352,3 +352,21 @@ button.sh.has{cursor:pointer}button.sh.has:active .sp2 img{transform:scale(.94)}
 @keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .short .np{top:200px}
 @media (prefers-reduced-motion:reduce){.gl,.glint,.surf,.sea:before,.sea:after,.spk i,.steam i,.eq i{animation:none!important}}
+/* выбор стиля как в макете 2.5а: картинка во всю ширину, без дополнительной рамки */
+.stl{left:0;right:0}.stl>.card{padding:0 0 12px;background:none;border:0;gap:14px}.stl>.card>.acts,.stl>.card>.btn,.stl>.talk,.stl>.pager{margin-left:20px;margin-right:20px}
+.stl .car{margin:0;flex:1 1 0;min-height:0}.stl>.card>.acts{flex:none}.stl .trk{padding:0;gap:0}.stl .sty{flex:0 0 780px;opacity:1}.stl .sty:after{inset:38% 0 0;background:linear-gradient(transparent,rgba(8,15,30,.55) 35%,rgba(8,15,30,.94))}
+.stl .sty .vt{left:24px;top:22px}.stl .car .ar{top:38%}.stl .car .ar.l{left:20px}.stl .car .ar.r{right:20px}
+.stl .cov{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 30px 20px;display:flex;flex-direction:column;gap:16px;pointer-events:none}.stl .cov .dots{pointer-events:auto;justify-content:center}.stl .sinf{padding:0}.stl .sinf b{text-shadow:0 3px 14px rgba(0,0,0,.7)}
+.fullst{border:0;padding:0 0 20px;background:rgba(8,15,30,.99)}.fs{gap:14px}.fs .pic{border:0;min-height:380px}.fs .pic .cov{position:absolute;left:30px;right:30px;bottom:18px;z-index:2}.fs .cov b{display:block;font:800 50px/1.1 Manrope;text-shadow:0 3px 14px rgba(0,0,0,.7)}.fs .cov em{display:block;font-style:normal;color:var(--gold);font-weight:600}
+.fs p,.fs ul{margin-left:30px;margin-right:30px}.fs .btn{margin:0 20px}
+.short .stl .car{min-height:0}.short .fs .pic{min-height:240px}
+/* 9.13–9.15: утро, сообщение на часах — рука маленькая внизу слева, девушку видно */
+[data-art=girl4] .wrist{width:560px;left:20px;bottom:250px}
+[data-art=girl4] .hc{left:40px;right:auto;width:600px;bottom:600px;min-height:190px;transform-origin:20% 120%}
+.short [data-art=girl4] .hc{bottom:540px}
+/* глоток: рука с бокалом/чашкой уходит вниз и возвращается, пока играет музыка */
+.sip{position:absolute;inset:0;animation:sip 11s 3.5s ease-in-out infinite}
+.gl.hd{position:absolute;-webkit-mask-image:none;mask-image:none;background:none}.gl.hd>img{position:absolute;inset:0;width:100%;height:100%}
+.s-cuptea .gl.hd .steam{left:40%;top:43.5%}
+@keyframes sip{0%,52%,100%{transform:none}64%,72%{transform:translate(-2%,64%) rotate(-6deg)}84%{transform:translate(.5%,-1.2%) rotate(.6deg)}90%{transform:none}}
+@media (prefers-reduced-motion:reduce){.sip{animation:none}}

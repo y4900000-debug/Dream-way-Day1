@@ -96,10 +96,12 @@ export async function gift(n, body) {
   await anim(pic, [{ transform: 'none', filter: 'drop-shadow(0 0 30px rgba(57,182,255,.6))' }, { transform: 'translateY(-26px) scale(1.06)', filter: 'drop-shadow(0 0 70px rgba(120,220,255,.95))' }], { d: 520 });
   // открытая ладонь снизу справа
   const hand = new Image(); hand.src = img('hand-reach'); hand.className = 'hand'; const hw = 600, hh = hw * 982 / 844;
-  hand.style.cssText = `left:${P.x - .6 * hw}px;top:${P.y + 70 - .3 * hh}px;width:${hw}px`; body.append(hand);
-  await anim(hand, [{ transform: 'translate(360px,900px) rotate(14deg)' }, { transform: 'none' }], { d: 1000, e: 'cubic-bezier(.16,.9,.3,1)' }); haptic('light');
-  // предмет опускается на ладонь
-  await anim(pic, [{ transform: 'translateY(-26px) scale(1.06)' }, { transform: 'translateY(48px) scale(.86)' }], { d: 520, e: 'cubic-bezier(.5,0,.4,1.4)' }); haptic('tap');
+  // ладонь останавливается ниже подарка: кончики пальцев под ним, предмет виден целиком
+  const D = Math.round(P.h / 2 + 250);   // на сколько предмет опустится, чтобы лечь в ладонь
+  hand.style.cssText = `left:${P.x - .6 * hw}px;top:${P.y + D + 30 - .3 * hh}px;width:${hw}px`; body.append(hand);
+  await anim(hand, [{ transform: 'translate(300px,760px) rotate(14deg)' }, { transform: 'none' }], { d: 1000, e: 'cubic-bezier(.16,.9,.3,1)' }); haptic('light');
+  // предмет плывёт вниз и ложится на ладонь
+  await anim(pic, [{ transform: 'translateY(-26px) scale(1.06)' }, { transform: `translateY(${D}px) scale(.8)` }], { d: 700, e: 'cubic-bezier(.45,0,.35,1.15)' }); haptic('tap');
   let hold;
   if (item === 'key') {   // ключ: кадр целиком — рука держит ключ, потом убирает в карман
     hold = document.createElement('div'); hold.className = 'keyshot'; hold.innerHTML = `<img src="${img('bg-keyhold')}" alt=""><img src="${img('bg-keypocket')}" alt="">`; S.querySelector('#bg').after(hold);
@@ -110,7 +112,7 @@ export async function gift(n, body) {
   }
   const [fx, fy, w] = HOLD[item]; hold = new Image(); hold.src = img('hand-' + item); hold.className = 'hand';
   await hold.decode().catch(() => {}); const h = w * hold.naturalHeight / hold.naturalWidth;
-  hold.style.cssText = `left:${P.x - fx * w}px;top:${P.y + 48 - fy * h}px;width:${w}px`; body.append(hold);
+  hold.style.cssText = `left:${P.x - fx * w}px;top:${P.y + D - fy * h}px;width:${w}px`; body.append(hold);
   // ладонь сжимается: открытая рука уходит, рука с предметом появляется
   await Promise.all([anim(hold, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { d: 480 }), anim(hand, [{ opacity: 1 }, { opacity: 0 }], { d: 480 }), anim(pic, [{ opacity: 1 }, { opacity: 0 }], { d: 380 })]);
   haptic('light'); await wait(800);

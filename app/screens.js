@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=935a5ffc';
+import { COST } from './engine.js?v=d1335659';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -126,7 +126,7 @@ export function make(U, T) {
     push: n => { const P = U.push;
       return `<div class="lock"><b class="lbig">${P.big}</b><span class="dsub">${P.sub}</span><button class="nt" data-b="0"><i>${svg('M21 4 3 11l6 2 2 6 3-4 4 3z', 2)}</i><div><small><span>${P.app}</span><span>${P.now}</span></small><b>${P.from}</b>${say}</div></button><p class="lh">${P.hint}</p><s class="homebar"></s></div>`; },
     styles: (n, c) => { const i = STYLES.indexOf(c.s.style), x = U.styles;
-      return `<div class="sec stl">${title(U.coast)}<div class="card"><div class="car" data-swipe><div class="trk" style="transform:translateX(${-i * 620}px)">${STYLES.map((k, j) => `<button class="sty ${j === i ? 'on' : ''}" data-open="${j}"><img src="${img('render-' + k)}" alt=""><span class="vt">${j + 1} / 5</span></button>`).join('')}</div><button class="ar l" data-style="-1">‹</button><button class="ar r" data-style="1">›</button></div><div class="sinf"><b>${x[c.s.style][0]}</b><em>${x[c.s.style][1]}</em><span>${x[c.s.style][2]}</span></div><div class="dots">${STYLES.map((k, j) => `<button data-style="=${j}" class="${j === i ? 'on' : ''}"><img src="${img('render-' + k)}" alt=""></button>`).join('')}</div>${acts(n)}</div><div class="talk">${face('andre')}<div class="say"></div></div><div class="pager"><button class="pg" data-rep="-1">‹</button><span class="rp">1 / 3</span><button class="pg" data-rep="1">›</button></div><div class="fullst" hidden></div></div>`; },
+      return `<div class="sec stl"><div class="card"><div class="car" data-swipe><div class="trk" style="transform:translateX(${-i * 780}px)">${STYLES.map((k, j) => `<button class="sty ${j === i ? 'on' : ''}" data-open="${j}"><img src="${img('render-' + k)}" alt=""><span class="vt">${j + 1} / 5</span></button>`).join('')}</div><button class="ar l" data-style="-1">‹</button><button class="ar r" data-style="1">›</button><div class="cov"><div class="sinf"><b>${x[c.s.style][0]}</b><em>${x[c.s.style][1]}</em><span>${x[c.s.style][2]}</span></div><div class="dots">${STYLES.map((k, j) => `<button data-style="=${j}" class="${j === i ? 'on' : ''}"><img src="${img('render-' + k)}" alt=""></button>`).join('')}</div></div></div>${acts(n)}</div><div class="talk">${face('andre')}<div class="say"></div></div><div class="pager"><button class="pg" data-rep="-1">‹</button><span class="rp">1 / 3</span><button class="pg" data-rep="1">›</button></div><div class="fullst" hidden></div></div>`; },
     stylepick: (n, c) => { const x = sty(c.s); return sec(n, c, `<div class="pic tall"><img src="${img('render-' + c.s.style)}" alt=""><div class="inf"><b>${x[0]}</b><em>${x[1]}</em><span>${x[6]}</span></div></div>${acts(n)}`); },
     launch: (n, c) => panel(n, c, 'launch', { img: projPic(c.s.style), cls: 'sketch', cells: mats(0) }),
     projectwork: (n, c) => panel(n, c, 'work', { img: projPic(c.s.style), cls: 'sketch live', pct: 0, right: timer(U.left, '01:00', 1), cells: mats(0), note: U.work[0][2] }),
@@ -143,15 +143,16 @@ export function make(U, T) {
       return `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""></div><div class="kbox"><h4>${a}</h4><div class="kring"><img src="${img('it-key')}" alt=""></div><h3>${U.items.key[0]}</h3><em>${b}</em>${say}${acts(n)}</div></div>`; },
     villa: (n, c) => `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""><img class="lit" src="${img('nightlit-' + c.s.style)}" alt=""></div><div class="scene-p mid2"><h4>${U.cap[n.id]}</h4>${say}</div>${acts(n)}</div>`,
     scene: n => { const play = /^d5\.26/.test(n.id);
-      return `<div class="scn s-${n.art} ${play ? 'play' : ''}">${live[n.art] ? live[n.art]() : ''}${play ? `<div class="np"><span class="eq"><i></i><i></i><i></i><i></i></span><div><b>♪ ${U.nowplay[0]}</b><small>${U.nowplay[1]}</small></div></div>` : ''}<div class="scene-p"><h4>${U.cap[n.id]}</h4>${say}${acts(n)}</div></div>`; },
+      return `<div class="scn s-${n.art} ${play ? 'play' : ''}">${live[n.art] ? live[n.art](play) : ''}${play ? `<div class="np"><span class="eq"><i></i><i></i><i></i><i></i></span><div><b>♪ ${U.nowplay[0]}</b><small>${U.nowplay[1]}</small></div></div>` : ''}<div class="scene-p"><h4>${U.cap[n.id]}</h4>${say}${acts(n)}</div></div>`; },
   };
 
   // живые слои вечерних сцен: блики на воде, покачивание бокала, свет в бокале, пар над чашкой
   const dots = (n, x0, x1, y0, y1, seed) => { let r = seed, o = ''; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
     for (let i = 0; i < n; i++) o += `<i style="left:${(x0 + rnd() * (x1 - x0)).toFixed(1)}%;top:${(y0 + rnd() * (y1 - y0)).toFixed(1)}%;animation-delay:${(rnd() * 3).toFixed(2)}s;animation-duration:${(1.6 + rnd() * 2.2).toFixed(2)}s;--s:${(.6 + rnd() * .9).toFixed(2)}"></i>`; return o; };
   const live = {
-    glasswine: () => `<div class="lv"><div class="sea"></div><div class="spk">${dots(26, 49, 66, 25, 37, 7)}${dots(14, 4, 68, 26, 36, 3)}</div><div class="gl"><i class="glint"></i><i class="surf"></i></div></div>`,
-    cuptea: () => `<div class="lv"><div class="sea"></div><div class="spk">${dots(24, 44, 57, 29, 38, 5)}${dots(14, 2, 78, 29, 37, 11)}</div><div class="gl"></div><div class="steam"><i></i><i></i><i></i><i></i><i></i></div></div>`,
+    // во время музыки рука с бокалом (чашкой) — отдельный слой: покачивается и время от времени уходит вниз, «глоток», и возвращается
+    glasswine: p => `<div class="lv"><div class="sea"></div><div class="spk">${dots(26, 49, 66, 25, 37, 7)}${dots(14, 4, 68, 26, 36, 3)}</div>${p ? `<div class="sip"><div class="gl hd"><img src="${img('glasswine-hand')}" alt=""><i class="glint"></i><i class="surf"></i></div></div>` : '<div class="gl"><i class="glint"></i><i class="surf"></i></div>'}</div>`,
+    cuptea: p => `<div class="lv"><div class="sea"></div><div class="spk">${dots(24, 44, 57, 29, 38, 5)}${dots(14, 2, 78, 29, 37, 11)}</div>${p ? `<div class="sip"><div class="gl hd"><img src="${img('cuptea-hand')}" alt=""><div class="steam"><i></i><i></i><i></i><i></i><i></i></div></div></div>` : '<div class="gl"></div><div class="steam"><i></i><i></i><i></i><i></i><i></i></div>'}</div>`,
     robotwine: () => `<div class="lv"><div class="spk">${dots(16, 80, 95, 45, 52, 9)}</div><i class="pour"></i></div>`,
     robottea: () => `<div class="lv"><div class="spk">${dots(16, 78, 95, 36, 49, 4)}</div><div class="steam small"><i></i><i></i><i></i></div></div>`,
     nightbed: () => `<div class="lv"><div class="spk">${dots(22, 70, 88, 43, 58, 2)}</div></div>`,
@@ -173,7 +174,7 @@ export function make(U, T) {
     if (['boarding', 'flight', 'phone', 'lift', 'endcard', 'dawn'].includes(k)) return a;
     if (k === 'girl') return 'girl1';
     if (k === 'holo') return a.split(':')[0];
-    if (k === 'scene') return a;
+    if (k === 'scene') return /^d5\.26/.test(n.id) ? a + '-e' : a;
     if (k === 'note' && a.startsWith('d-barge')) return 'barge';
     if (k === 'map') return 'map';
     if (['club', 'teamchat'].includes(k)) return 'club';
@@ -196,6 +197,6 @@ export function make(U, T) {
   };
   const pages = { deals: s => [U.tabs.deals, dealsBody(s)], inventory: s => [U.shelf.cap, shelf(s)], finance: s => [U.fin.title, finBody(s)] };
   const page = (k, s) => { const [t, h] = pages[k](s); return `<div class="sec solo"><button class="bk" data-close>‹ ${U.back}</button>${title(t)}<div class="card scr ${k}">${h}</div></div>`; };
-  const fullStyle = k => { const x = U.styles[k]; return `<div class="fs"><div class="pic"><img src="${img('render-' + k)}" alt=""></div><b>${x[0]}</b><em>${x[1]}</em><p>${x[3]}</p><ul>${x[4].map(t => `<li>◆ ${t}</li>`).join('')}</ul><button class="btn" data-pickst="${k}">${U.pickThis}</button><button class="btn alt" data-closest>${U.toStyles}</button></div>`; };
+  const fullStyle = k => { const x = U.styles[k]; return `<div class="fs"><div class="pic"><img src="${img('render-' + k)}" alt=""><div class="cov"><b>${x[0]}</b><em>${x[1]}</em></div></div><p>${x[3]}</p><ul>${x[4].map(t => `<li>◆ ${t}</li>`).join('')}</ul><button class="btn" data-pickst="${k}">${U.pickThis}</button><button class="btn alt" data-closest>${U.toStyles}</button></div>`; };
   return { body: (n, c) => K[n.kind](n, c), board, bg, bar, page, shelf, fullStyle, itemCard };
 }

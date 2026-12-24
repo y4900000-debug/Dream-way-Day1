@@ -68,4 +68,4 @@ async def main():
             ok.append(await run(b, name, random.Random(seed), vp, tg))
         await b.close()
         sys.exit(0 if all(ok) else 1)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
