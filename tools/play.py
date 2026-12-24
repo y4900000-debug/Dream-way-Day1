@@ -53,7 +53,7 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
     if tg:
         tgl = await p.evaluate('__tg')
         if 'fullscreen' not in tgl: errs.append('нет полного экрана')
-        if '7.5' in seen and not any('dreamway_official' in x for x in tgl if isinstance(x, str)) and st['me'] == 850: errs.append('канал не открылся')
+        if '7.5' in seen and not any('Oasis_2050' in x for x in tgl if isinstance(x, str)) and st['me'] == 850: errs.append('канал не открылся')
     await p.screenshot(path=f'/tmp/play-{name}.png'); await c.close()
     print(f'{name}: экранов {len(seen)}, личный {st["me"]}, ошибок {len(errs)}'); [print('  ', e) for e in errs[:12]]
     return not errs

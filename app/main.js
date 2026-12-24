@@ -1,12 +1,12 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=d1335659';
-import { START, go, clock, pathTo } from './engine.js?v=d1335659';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=d1335659';
-import { alive, mouth, snap } from './puppet.js?v=d1335659';
-import { toggle, musicOn, mode as music, voice, hush } from './music.js?v=d1335659';
-import * as FX from './fx.js?v=d1335659';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=b44e3eae';
+import { START, go, clock, pathTo } from './engine.js?v=b44e3eae';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=b44e3eae';
+import { alive, mouth, snap } from './puppet.js?v=b44e3eae';
+import { toggle, musicOn, mode as music, voice, hush, ding } from './music.js?v=b44e3eae';
+import * as FX from './fx.js?v=b44e3eae';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'd1335659'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'b44e3eae'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -64,7 +64,7 @@ const speak = n => { const t = sub(text[n.id + '.text'] || ''); return t === '-'
 
 // ---------- шапка и счета ----------
 const shown = { oasis: 0, me: 0 };
-const NOHEAD = new Set(['boarding', 'flight', 'phone', 'girl', 'endcard', 'dawn', 'push', 'floors']);
+const NOHEAD = new Set(['boarding', 'flight', 'phone', 'girl', 'endcard', 'dawn', 'push', 'floors', 'door']);
 function head(n) {
   const h = $('#head'), on = !NOHEAD.has(n.kind) && !(n.kind === 'holo' && n.art.startsWith('girl'));
   if (!h.firstChild) h.innerHTML = `<div class="pl"><img alt=""><div><small>${U.status}</small><b></b></div></div><div class="ac" data-ac="oasis"><img src="${img('oasis')}" alt=""><b></b><img class="coin" src="${img('coin')}" alt=""><em>${U.dmc}</em></div><div class="ac" data-ac="me"><img src="${img('i-wallet')}" alt=""><b></b><img class="coin" src="${img('coin')}" alt=""><em>${U.dmc}</em></div>`;
@@ -88,7 +88,7 @@ function tabs(n, s) {
   const b = V.bar(n), t = $('#tabs');
   if (b === 'menu') { t.className = 'on menu'; t.innerHTML = U.map.menu.map(([k, x], i) => `<button class="tb ${i ? '' : 'op cur'}" data-menu="${k}">${ICON[k]}${i ? `<u>${ICON.lock}</u>` : ''}<span>${x}</span></button>`).join(''); return; }
   if (b !== null) { t.className = b ? 'on st3' : ''; t.innerHTML = b; return; }
-  const cur = { shelf: 'inventory', gift: 'inventory', reward: 'finance' }[n.kind] || 'deals';
+  const cur = (n.kind === 'gift' && (n.art === 'coffee' || n.art === 'tea')) ? 'deals' : { shelf: 'inventory', gift: 'inventory', reward: 'finance' }[n.kind] || 'deals';
   const open = k => s.tab.includes(k), fresh = ORDER.filter(k => open(k) && opened && !opened.includes(k)); opened = s.tab.slice();
   t.className = 'on'; t.innerHTML = ORDER.map(k => `<button class="tb ${open(k) ? 'op' : ''} ${k === cur && open(k) ? 'cur' : ''}" data-tab="${k}">${ICON[k]}${open(k) ? '' : `<u>${ICON.lock}</u>`}${k === 'inventory' && open(k) && s.item.length ? `<q class="${s.fresh ? 'new' : ''}">${s.item.length}</q>` : ''}<span>${U.tabs[k]}</span></button>`).join('');
   for (const k of fresh) { const e = t.querySelector(`[data-tab=${k}]`); e.classList.add('unlock'); e.insertAdjacentHTML('beforeend', '<b class="burst"></b>'); haptic('success'); }
@@ -105,14 +105,18 @@ function npcBox() { const e = $('#npc'), w = e.dataset.who, b = BOX[w]; if (!b) 
 
 // ---------- показ экрана ----------
 const ctx = n => { const ids = story.scenes.find(s => s.n === n.scene).nodes, i = ids.indexOf(n.id), cabs = ids.filter(x => story.nodes[x].kind === 'cab' && story.nodes[x].who === n.who);
-  return { s: st, H, sub, hl, canBack: hist.length > 0, pos: cabs.indexOf(n.id) + 1, len: cabs.length,
+  return { s: st, H, sub, hl, quiet: !speak(n), canBack: hist.length > 0, pos: cabs.indexOf(n.id) + 1, len: cabs.length,
     prev: n.kind === 'phone' ? ids.slice(0, i).filter(x => story.nodes[x].kind === 'phone' && story.nodes[x].art === n.art).slice(-2) : [] }; };
 let last = null;   // предыдущий экран: если вид тот же, меняется только текст, без затемнения
 const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endcard', 'dawn', 'push', 'scene', 'villa', 'key', 'tour']);
+const ready = u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); };
 async function show(instant) {
   const prevKind = last?.kind, my = ++token, n = story.nodes[id], c = ctx(n), b = V.board(n, c), same = last && last.kind === n.kind && last.who === n.who && n.kind === 'cab';
+  // фон кабинета и персонаж показываются вместе: ждём, пока обе картинки загрузятся (не дольше 2 с)
+  { const bk = V.bg(n, st), w0 = n.kind === 'cab' || n.kind === 'gift' && n.who !== 'system' ? n.who : '';
+    if (!instant && (bk !== 'none' || w0)) { await Promise.race([Promise.all([bk !== 'none' && ready(img('bg-' + bk)), w0 && ready(img('npc-' + w0))]), new Promise(r => setTimeout(r, 2000))]); if (my !== token) return; } }
   stage.classList.remove('done'); stage.dataset.id = id; stage.dataset.kind = n.kind; stage.dataset.art = n.art || '';
-  music(/^d5\.26/.test(n.id) ? 'deep' : n.id === 'd5.27' ? 'off' : 'calm'); hush();
+  music(/^d5\.26/.test(n.id) ? 'deep' : n.id === 'd5.27' ? 'off' : n.scene >= 21 || /^9\.1[3-5]$/.test(n.id) ? 'day2' : 'calm'); hush();
   setBg(V.bg(n, st), n); const cab = n.kind === 'cab', npcW = cab || n.kind === 'gift' && n.who !== 'system' ? n.who : n.kind === 'holo' ? n.art.split(':')[1] || '' : n.kind === 'reward' && n.scene === 7 ? 'monica' : '';
   stage.classList.toggle('dim', !cab && !CALM.has(n.kind)); stage.classList.toggle('cabin', cab);
   const npc = $('#npc'); if (npc.dataset.who !== npcW) { npc.dataset.who = npcW; npc.innerHTML = npcW ? `<img src="${img('npc-' + npcW)}" alt="">` : ''; }
@@ -123,6 +127,7 @@ async function show(instant) {
   for (const x of n.buttons) { const t = story.nodes[x.to]; if (t) preload(t); }
   if (npcW) alive($('#npc img'), npcW); else if (n.who && !['system', 'team'].includes(n.who)) alive(body.querySelector('.talk .face img'), n.who); mouth('');
   if (!instant) await FX.enter(n, body, st, my); if (my !== token) return;
+  if (!instant && ['phone', 'holo', 'push'].includes(n.kind)) ding();
   if (!instant && U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 });
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
@@ -137,7 +142,7 @@ async function show(instant) {
 }
 // чат команды: сообщения приходят одно за другим сами
 async function chat(els, texts, instant, my) {
-  for (const [i, el] of els.entries()) { if (i && !instant) await wait(650); if (my !== token) return; const m = el.parentNode; els[i - 1]?.parentNode.classList.remove('now'); m.classList.add('now', 'on'); await type(el, texts[i], instant); if (my !== token) return; }
+  for (const [i, el] of els.entries()) { if (i && !instant) await wait(650); if (my !== token) return; if (!instant) ding(i > 0); const m = el.parentNode; els[i - 1]?.parentNode.classList.remove('now'); m.classList.add('now', 'on'); await type(el, texts[i], instant); if (my !== token) return; }
 }
 // телефон: экран остаётся на месте, новое сообщение приходит снизу, переписка едет вверх
 function phoneAdd(body, n, c) {
@@ -153,7 +158,7 @@ function phoneAdd(body, n, c) {
 }
 function names() { document.querySelectorAll('[data-name]').forEach(e => e.textContent = user.name); }
 const seen = new Set(); const pre = u => { if (!seen.has(u)) { seen.add(u); new Image().src = u; } };
-function preload(n) { if (V.bg(n, st) !== 'none') pre(img('bg-' + V.bg(n, st))); if (n.kind === 'cab') pre(img('npc-' + n.who)); const d = document.createElement('template'); d.innerHTML = (V.board(n, ctx(n))?.html || '') + V.body(n, ctx(n)); d.content.querySelectorAll('img').forEach(i => pre(i.getAttribute('src'))); if (n.kind === 'gift') { pre(img('hand-reach')); pre(img(n.art === 'key' ? 'bg-keyhold' : 'hand-' + n.art)); } }
+function preload(n) { if (V.bg(n, st) !== 'none') pre(img('bg-' + V.bg(n, st))); if (n.kind === 'cab') pre(img('npc-' + n.who)); const d = document.createElement('template'); d.innerHTML = (V.board(n, ctx(n))?.html || '') + V.body(n, ctx(n)); d.content.querySelectorAll('img').forEach(i => pre(i.getAttribute('src'))); if (n.kind === 'gift') { pre(img('hand-reach')); if (n.art !== 'key') pre(img('hand-' + n.art)); } }
 const SLOW = new Set(['girl', 'endcard', 'dawn', 'scene']), CUT = new Set(['lift', 'floors', 'holo', 'club']);
 function setBg(k, n) { const b = $('#bg'); if (b.dataset.k === k) return; b.dataset.k = k; if (k === 'none') { [...b.children].forEach(i => i.classList.remove('on')); return; } const i = document.createElement('img'); i.src = img('bg-' + k); i.alt = ''; i.className = 'b-' + k; b.classList.toggle('slow', SLOW.has(n.kind)); b.classList.toggle('cut', CUT.has(n.kind)); b.append(i); const go = () => { i.classList.add('on'); setTimeout(() => { while (b.children.length > 1 && b.firstChild !== i) b.firstChild.remove(); }, 2200 / speed); }; i.decode().then(go, go); }
 
@@ -222,7 +227,7 @@ async function press(i) {
   const [to, s2] = go(b, st), my = token;
   stage.classList.remove('done');
   if (n.kind === 'map') await wait(520);
-  if (n.kind === 'gift') { tabs(n, { ...s2, tab: [...new Set([...st.tab, 'inventory'])] }); await FX.gift(n, $('#body'), U); }
+  if (n.kind === 'gift') { if (n.art !== 'coffee' && n.art !== 'tea') tabs(n, { ...s2, tab: [...new Set([...st.tab, 'inventory'])] }); await FX.gift(n, $('#body'), U); }
   await FX.leave(n, i, $('#body'), U);
   if (n.scene >= 1 && (s2.me !== st.me || s2.oasis !== st.oasis)) { if (n.kind === 'reward') await FX.coins($('#body .rwd .coin'), $('[data-ac=me] .coin')); await Promise.all([money('oasis', s2.oasis, true), money('me', s2.me, true)]); }
   const oneway = b.do.some(e => /^(oasis|me|item|stage)/.test(e)) || b.pause || ['endcard', 'dawn', 'push'].includes(n.kind);
@@ -260,10 +265,21 @@ let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.classNam
 function haptic(k) { const h = window.Telegram?.WebApp?.HapticFeedback; try { k === 'success' ? h?.notificationOccurred('success') : k === 'heavy' ? h?.impactOccurred('heavy') : h?.impactOccurred(k === 'tap' ? 'medium' : 'light'); } catch {} }
 
 // ---------- нажатия ----------
+// отпечаток пальца у лифта: палец нужно подержать, пока идёт сканирование
+let scanT = 0;
+stage.addEventListener('pointerdown', e => { const b = e.target.closest('.scan'); if (!b || b.dataset.ok || !stage.classList.contains('done')) return;
+  b.classList.add('hold', 'go'); b.classList.remove('hint'); haptic('light'); const t0 = performance.now(), D = 1500, me = ++scanT;
+  const step = () => { if (me !== scanT) return; const p = Math.min(1, (performance.now() - t0) / D); b.style.setProperty('--p', (p * 100).toFixed(1));
+    if (p < 1) return requestAnimationFrame(step); b.dataset.ok = 1; b.classList.remove('hold'); haptic('success'); press(0); };
+  requestAnimationFrame(step); });
+const scanStop = () => { const b = $('#body .scan.hold'); if (!b || b.dataset.ok) return; scanT++; b.classList.remove('hold', 'go'); b.classList.add('hint'); b.style.setProperty('--p', 0); };
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(ev, scanStop);
 stage.addEventListener('click', e => {
   const t = e.target.closest('button,a,[data-toast]'), d = t?.dataset;
+  if (t?.classList.contains('scan') && !d.ok && !navigator.webdriver) return;
   if (d) {
-    if (d.item) return openCard(d.item); if ('uncard' in d) return closeCard();
+    if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } return; }
+    if (d.item && !e.target.closest('.gft')) return openCard(d.item); if ('uncard' in d) return closeCard();
     if ('back' in d) return back(); if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }
     if (d.tab) return openTab(d.tab); if (d.menu) return d.menu === 'oasis' ? 0 : toast(U.toast.menu); if (d.toast) return toast(U.toast[d.toast]);
     if ('snd' in d) { const on = toggle(); t.classList.toggle('off', !on); return toast(U.music[on ? 0 : 1]); }
@@ -300,7 +316,29 @@ function telegram() {
 fit(); addEventListener('resize', refit); $('#snd').classList.toggle('off', !musicOn());
 restore(); if (!telegram()) { let n = 0; const t = setInterval(() => (telegram() || ++n > 40) && clearInterval(t), 250); }
 shown.oasis = st.oasis; shown.me = st.me; opened = st.tab.slice();
-if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show();
+function resume() { if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show(); }
+// ---------- стартовое меню: видеоролик, продолжить, выбор дня ----------
+function menu() {
+  const M = U.menu, m = document.createElement('div'); m.id = 'menu'; const saved = id !== story.start;
+  m.innerHTML = `<div class="mbg"></div><div class="mbox"><div class="mbrand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h5 class="mtt">${M.title}</h5>
+    <button class="mv" data-m="video"><img src="assets/video/intro.jpg" alt=""><i>▶</i><span><b>${M.video[0]}</b><em>${M.video[1]}</em></span></button>
+    ${saved ? `<button class="mi cont" data-m="cont"><b>${M.cont[0]}</b><em>${M.cont[1]}</em></button>` : ''}
+    ${M.days.map((d, i) => `<button class="mi ${i > 1 ? 'mlock' : ''}" data-m="${i < 2 ? 'd' + (i + 1) : ''}" ${i > 1 ? 'disabled' : ''}><s>${i + 1}</s><b>${d[0]}</b><em>${d[1]}</em></button>`).join('')}</div>`;
+  stage.append(m); requestAnimationFrame(() => m.classList.add('on'));
+  m.addEventListener('click', e => { const b = e.target.closest('[data-m]'), k = b?.dataset.m; if (!k) return; haptic('tap');
+    if (k === 'video') return video();
+    m.classList.remove('on'); setTimeout(() => m.remove(), 400);
+    if (k === 'cont') return resume();
+    if (k === 'd1') return restart();
+    if (k === 'd2') { const p = pathTo('d1.1', story); opened = []; id = p.id; st = p.s; hist = p.hist; last = null; shown.oasis = st.oasis; shown.me = st.me; busy = true; closeOver(); show(); } });
+}
+function video() {
+  const v = document.createElement('div'); v.id = 'vid'; music('off');
+  v.innerHTML = `<video src="assets/video/intro.mp4" poster="assets/video/intro.jpg" playsinline controls autoplay preload="auto"></video><button class="vx">${U.menu.close} ✕</button>`;
+  stage.append(v); const el = v.querySelector('video'); el.play().catch(() => {});
+  const close = () => { el.pause(); v.remove(); music('calm'); }; v.querySelector('.vx').onclick = close; el.onended = close;
+}
+if (q.has('s') || q.has('new') || navigator.webdriver) resume(); else menu();
 // первые экраны (перелёт, телефон Генри) грузим сразу, пока игрок читает посадочный талон: без мигания при первом запуске
 if (story.order.indexOf(id) < 12) ['bg-takeoff', 'bg-fly', 'bg-land3', 'bg-land', 'henry'].forEach(k => pre(img(k)));
 window.__game = { get id() { return id; }, get st() { return st; }, story, press, snap, get done() { return stage.classList.contains('done') && !busy; } };

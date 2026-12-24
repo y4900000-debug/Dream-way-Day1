@@ -2,7 +2,7 @@
 // Начинается с первого касания (раньше телефон не разрешает), выбор игрока запоминается.
 // mode('calm' | 'deep' | 'off') — что должно играть сейчас; переходы плавные.
 const KEY = 'dreamway-music';
-const TR = { calm: { src: 'assets/audio/calm.mp3', pad: .5, len: 99.3103, level: .2 }, deep: { src: 'assets/audio/deep.mp3', pad: 0, len: 64, level: .34 } };
+const TR = { calm: { src: 'assets/audio/calm.mp3', pad: .5, len: 99.3103, level: .2 }, deep: { src: 'assets/audio/deep.mp3', pad: .025, len: 64, level: .34 }, day2: { src: 'assets/audio/day2.mp3', pad: .025, len: 96, level: .22 } };
 let ctx, on = true, want = 'calm', unlocked = false;
 const tracks = {};
 try { on = localStorage.getItem(KEY) !== 'off'; } catch {}
@@ -39,3 +39,10 @@ export function voice(text, o = {}) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; if (ru) u.voice = ru; u.rate = o.rate || .98; u.pitch = o.pitch || 1; u.volume = .9; speechSynthesis.speak(u); } catch {}
 }
 export function hush() { try { speechSynthesis.cancel(); } catch {} }
+
+// звук уведомления: «динь-динь», тихий колокольчик (только когда звук включён)
+export function ding(soft) {
+  if (!on || !unlocked) return; try { const c = audio(); if (c.state === 'suspended') c.resume(); const t = c.currentTime + .02, g0 = soft ? .07 : .12;
+    for (const [dt, f] of [[0, 1318.5], [.16, 1760]]) { for (const [h, k] of [[1, 1], [2.76, .18], [5.4, .06]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f * h; g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(g0 * k, t + dt + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dt + (h === 1 ? .9 : .35)); o.connect(g); g.connect(c.destination); o.start(t + dt); o.stop(t + dt + 1); } } } catch {}
+}

@@ -17,8 +17,7 @@ export async function enter(n, body, st, my) {
   const k = n.kind;
   if (k === 'girl') { await wait(3400); return; }
   if (k === 'lift' && n.art === 'liftnear') {   // двери открылись, входим, двери закрываются — темнота
-    haptic('heavy'); await wait(2300); if (!ok(my)) return;
-    body.querySelector('.lft').classList.add('shut'); haptic('light'); await wait(1300); return veil('#000', 350, 300);
+    haptic('heavy'); await wait(1800); if (!ok(my)) return; return veil('#000', 500, 300);
   }
   if (k === 'floors') return floors(body, my);
   if (k === 'holo') {
@@ -48,8 +47,13 @@ async function dawn(body, my) {
 // ---------- уход с экрана после нажатия ----------
 export async function leave(n, i, body, U) {
   const id = n.id;
+  if (id === '9.7' && body.querySelector('.scan').dataset.ok) { const s = body.querySelector('.scan'); s.classList.add('ok'); s.querySelector('span').textContent = U.lift.ok; await wait(900); return; }
   if (id === '9.7') { const s = body.querySelector('.scan'); s.classList.add('go'); s.querySelector('span').textContent = U.lift.scan; haptic('light'); await wait(1500); s.classList.add('ok'); s.querySelector('span').textContent = U.lift.ok; haptic('success'); await wait(900); return; }
   if (id === '9.8') return;
+  if (id === 'd5.5') { const m = S.querySelector('#npc')?.firstElementChild; [...body.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(400), fill: 'forwards' }));   // Майк уходит в сторону, а не исчезает
+    if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(90px,-8px) rotate(1deg)', offset: .2 }, { transform: 'translate(200px,0)', offset: .4 }, { transform: 'translate(320px,-8px) rotate(1deg)', offset: .6 }, { transform: 'translate(450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(600px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.style.opacity = 0; } return; }
+  if (id === '9.9d') { const d = body.querySelector('.pdoor'), bg = S.querySelector('#bg'); d.classList.add('open'); haptic('heavy');
+    anim(bg, [{ transform: 'none' }, { transform: 'scale(1.35)', transformOrigin: '56% 33%' }], { d: 1400, e: 'cubic-bezier(.5,0,.3,1)' }); await wait(900); return veil('#fff3d6', 500, 900); }
   if (id === '9.10') return veil('#000', 260, 420);
   if (id === '9.10b') return lightsOut(body);
   if (id === '9.15') return veil('#000', 700, 900);
@@ -89,7 +93,7 @@ async function curtains() {
 
 // ---------- подарок: рука тянется, берёт предмет и уносит в инвентарь ----------
 // где у картинки «рука держит» сам предмет (доля ширины и высоты) и какой ширины рисовать руку
-const HOLD = { chip: [.43, .15, 560], wallet: [.45, .19, 540], watch: [.5, .27, 600], wine: [.56, .26, 470], tablet: [.55, .21, 720] };
+const HOLD = { chip: [.43, .15, 560], wallet: [.45, .19, 540], watch: [.5, .27, 600], wine: [.56, .26, 470], tablet: [.55, .21, 720], coffee: [.36, .11, 560], tea: [.63, .17, 520] };
 export async function gift(n, body) {
   const g = body.querySelector('.gft'), box = g.querySelector('.gbox'), pic = g.querySelector('.gpic img'), item = n.art, P = at(pic, body);
   box.classList.add('lift'); haptic('light');
@@ -100,25 +104,28 @@ export async function gift(n, body) {
   const D = Math.round(P.h / 2 + 250);   // на сколько предмет опустится, чтобы лечь в ладонь
   hand.style.cssText = `left:${P.x - .6 * hw}px;top:${P.y + D + 30 - .3 * hh}px;width:${hw}px`; body.append(hand);
   await anim(hand, [{ transform: 'translate(300px,760px) rotate(14deg)' }, { transform: 'none' }], { d: 1000, e: 'cubic-bezier(.16,.9,.3,1)' }); haptic('light');
-  // предмет плывёт вниз и ложится на ладонь
-  await anim(pic, [{ transform: 'translateY(-26px) scale(1.06)' }, { transform: `translateY(${D}px) scale(.8)` }], { d: 700, e: 'cubic-bezier(.45,0,.35,1.15)' }); haptic('tap');
+  // предмет плывёт вниз и ложится на ладонь — поверх руки, а не за неё
+  const fly = pic.cloneNode(); fly.className = 'flyer'; fly.removeAttribute('style');
+  fly.style.cssText = `left:${P.x - P.w / 2}px;top:${P.y - P.h / 2}px;width:${P.w}px;height:${P.h}px;transform:translateY(-26px) scale(1.06)`; body.append(fly); pic.style.opacity = 0;
+  await anim(fly, [{ transform: 'translateY(-26px) scale(1.06)' }, { transform: `translateY(${D}px) scale(.8)` }], { d: 700, e: 'cubic-bezier(.45,0,.35,1.15)' }); fly.style.transform = `translateY(${D}px) scale(.8)`; haptic('tap');
   let hold;
-  if (item === 'key') {   // ключ: кадр целиком — рука держит ключ, потом убирает в карман
-    hold = document.createElement('div'); hold.className = 'keyshot'; hold.innerHTML = `<img src="${img('bg-keyhold')}" alt=""><img src="${img('bg-keypocket')}" alt="">`; S.querySelector('#bg').after(hold);
-    await Promise.all([anim(hold, [{ opacity: 0 }, { opacity: 1 }], { d: 600 }), anim(hand, [{ opacity: 1 }, { opacity: 0 }], { d: 600 }), anim(pic, [{ opacity: 1 }, { opacity: 0 }], { d: 500 })]);
-    await wait(1100); await anim(hold.children[1], [{ opacity: 0 }, { opacity: 1 }], { d: 900 }); await wait(700);
-    g.classList.add('done'); haptic('success'); await wait(1000);
-    anim(hold, [{ opacity: 1 }, { opacity: 0 }], { d: 700 }).then(() => hold.remove()); return wait(400);
+  if (item === 'key') {   // ключ: рука вышла, ключ упал в ладонь, рука с ключом уходит вниз
+    await wait(600);
+    await Promise.all([anim(hand, [{ transform: 'none' }, { transform: 'translate(-40px,30px) rotate(-3deg)', offset: .25 }, { transform: 'translate(140px,1100px) rotate(10deg)' }], { d: 1000, e: 'cubic-bezier(.55,0,.75,.4)' }),
+      anim(fly, [{ transform: `translateY(${D}px) scale(.8)` }, { transform: `translate(-40px,${D + 30}px) scale(.8) rotate(-3deg)`, offset: .25 }, { transform: `translate(140px,${D + 1100}px) scale(.8) rotate(10deg)` }], { d: 1000, e: 'cubic-bezier(.55,0,.75,.4)' })]);
+    hand.remove(); fly.remove(); g.classList.add('done'); const tb = S.querySelector('[data-tab=inventory]'); tb?.classList.remove('catch'); void tb?.offsetWidth; tb?.classList.add('catch'); haptic('success');
+    return wait(900);
   }
   const [fx, fy, w] = HOLD[item]; hold = new Image(); hold.src = img('hand-' + item); hold.className = 'hand';
   await hold.decode().catch(() => {}); const h = w * hold.naturalHeight / hold.naturalWidth;
   hold.style.cssText = `left:${P.x - fx * w}px;top:${P.y + D - fy * h}px;width:${w}px`; body.append(hold);
   // ладонь сжимается: открытая рука уходит, рука с предметом появляется
-  await Promise.all([anim(hold, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { d: 480 }), anim(hand, [{ opacity: 1 }, { opacity: 0 }], { d: 480 }), anim(pic, [{ opacity: 1 }, { opacity: 0 }], { d: 380 })]);
+  await Promise.all([anim(hold, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { d: 480 }), anim(hand, [{ opacity: 1 }, { opacity: 0 }], { d: 480 }), anim(fly, [{ opacity: 1 }, { opacity: 0 }], { d: 380 })]); fly.remove();
   haptic('light'); await wait(800);
-  // рука уходит вниз вместе с предметом
+  // рука уходит вниз вместе с предметом (чашку — плавно «на себя»: крупнее и вниз)
+  if (item === 'coffee' || item === 'tea') await anim(hold, [{ transform: 'none' }, { transform: 'translate(0,-30px) scale(1.08)', offset: .3 }, { transform: 'translate(40px,900px) scale(1.5)' }], { d: 1300, e: 'cubic-bezier(.5,0,.7,.5)' }); else
   await anim(hold, [{ transform: 'none' }, { transform: 'translate(-60px,40px) rotate(-3deg)', offset: .25 }, { transform: 'translate(140px,1100px) rotate(10deg)' }], { d: 1000, e: 'cubic-bezier(.55,0,.75,.4)' });
-  g.classList.add('done'); const tab = S.querySelector('[data-tab=inventory]'); tab?.classList.remove('catch'); void tab?.offsetWidth; tab?.classList.add('catch'); haptic('success');
+  g.classList.add('done'); if (item !== 'coffee' && item !== 'tea') { const tab = S.querySelector('[data-tab=inventory]'); tab?.classList.remove('catch'); void tab?.offsetWidth; tab?.classList.add('catch'); } haptic('success');
   await wait(1300);
 }
 
