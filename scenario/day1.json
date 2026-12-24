@@ -2251,7 +2251,7 @@
    "scene": 23,
    "kind": "cab",
    "who": "anna",
-   "art": "notice",
+   "art": null,
    "buttons": [
     {
      "to": "d3.2d",

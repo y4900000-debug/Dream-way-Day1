@@ -1,12 +1,12 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=b44e3eae';
-import { START, go, clock, pathTo } from './engine.js?v=b44e3eae';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=b44e3eae';
-import { alive, mouth, snap } from './puppet.js?v=b44e3eae';
-import { toggle, musicOn, mode as music, voice, hush, ding } from './music.js?v=b44e3eae';
-import * as FX from './fx.js?v=b44e3eae';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=616ff575';
+import { START, go, clock, pathTo } from './engine.js?v=616ff575';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=616ff575';
+import { alive, mouth, snap } from './puppet.js?v=616ff575';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack } from './music.js?v=616ff575';
+import * as FX from './fx.js?v=616ff575';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'b44e3eae'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '616ff575'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -116,18 +116,19 @@ async function show(instant) {
   { const bk = V.bg(n, st), w0 = n.kind === 'cab' || n.kind === 'gift' && n.who !== 'system' ? n.who : '';
     if (!instant && (bk !== 'none' || w0)) { await Promise.race([Promise.all([bk !== 'none' && ready(img('bg-' + bk)), w0 && ready(img('npc-' + w0))]), new Promise(r => setTimeout(r, 2000))]); if (my !== token) return; } }
   stage.classList.remove('done'); stage.dataset.id = id; stage.dataset.kind = n.kind; stage.dataset.art = n.art || '';
-  music(/^d5\.26/.test(n.id) ? 'deep' : n.id === 'd5.27' ? 'off' : n.scene >= 21 || /^9\.1[3-5]$/.test(n.id) ? 'day2' : 'calm'); hush();
+  music(/^d5\.26/.test(n.id) ? ['deep', 'deep2', 'deep3'][st.trk || 0] : n.id === 'd5.27' ? 'off' : n.scene >= 21 || /^9\.1[3-5]$/.test(n.id) ? 'day2' : 'calm'); hush();
   setBg(V.bg(n, st), n); const cab = n.kind === 'cab', npcW = cab || n.kind === 'gift' && n.who !== 'system' ? n.who : n.kind === 'holo' ? n.art.split(':')[1] || '' : n.kind === 'reward' && n.scene === 7 ? 'monica' : '';
   stage.classList.toggle('dim', !cab && !CALM.has(n.kind)); stage.classList.toggle('cabin', cab);
   const npc = $('#npc'); if (npc.dataset.who !== npcW) { npc.dataset.who = npcW; npc.innerHTML = npcW ? `<img src="${img('npc-' + npcW)}" alt="">` : ''; }
   npcBox(); $('#slot').className = cab ? 'on' : '';
   const body = $('#body'); if (!(n.kind === 'phone' && c.prev.at(-1) === last?.id && phoneAdd(body, n, c))) { body.innerHTML = V.body(n, c); body.className = 'k-' + n.kind + (same ? ' still' : ''); }
   if (n.kind === 'holo' && prevKind === 'holo') body.querySelector('.holo2').classList.add('keep', 'go');
-  head(n); if (n.id !== '0.5') { money('oasis', st.oasis); money('me', st.me); } tabs(n, st); boardIn(b); names(); last = n; save(); tgBack();
+  head(n); if (n.id !== '0.5') { money('oasis', st.oasis); money('me', st.me); } tabs(n, st); boardIn(b); names(); last = n; save(); tgBack(); $('[data-tab=inventory]')?.classList.toggle('glow', n.id === 'd5.19' || n.id === 'd5.20');
   for (const x of n.buttons) { const t = story.nodes[x.to]; if (t) preload(t); }
   if (npcW) alive($('#npc img'), npcW); else if (n.who && !['system', 'team'].includes(n.who)) alive(body.querySelector('.talk .face img'), n.who); mouth('');
   if (!instant) await FX.enter(n, body, st, my); if (my !== token) return;
   if (!instant && ['phone', 'holo', 'push'].includes(n.kind)) ding();
+  if (!instant && n.id === 'd5.22') { clack(); await new Promise(r => setTimeout(r, 450)); }
   if (!instant && U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 });
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
@@ -258,7 +259,7 @@ function restart() { opened = []; st = START(); id = story.start; hist = []; las
 // ---------- разделы ----------
 function openTab(k) { if (!$(`[data-tab=${k}]`).classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && st.fresh) { st = { ...st, fresh: 0 }; save(); $('[data-tab=inventory] q')?.classList.remove('new'); } const o = $('#over'); o.innerHTML = V.page(k, st); o.className = 'on'; tgBack(); }
 function closeOver() { $('#over').className = ''; tgBack(); }
-function openCard(k) { const o = $('#over'), d = document.createElement('div'); d.className = 'cardv'; d.innerHTML = V.itemCard(k, st); if (!o.classList.contains('on')) { o.innerHTML = ''; o.className = 'on solo'; } o.append(d); haptic('tap'); tgBack(); }
+function openCard(k) { const o = $('#over'), d = document.createElement('div'); d.className = 'cardv'; d.innerHTML = V.itemCard(k, st); if (k === 'key' && ['d5.19', 'd5.20'].includes(id) && !st.keyon) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn act" data-activate="key">${U.activate} ›</button>`), d.querySelector('[data-uncard]')?.classList.add('ghost'); if (!o.classList.contains('on')) { o.innerHTML = ''; o.className = 'on solo'; } o.append(d); haptic('tap'); tgBack(); }
 function closeCard() { const o = $('#over'), d = o.querySelector('.cardv'); d?.remove(); if (o.classList.contains('solo')) closeOver(); }
 const openTg = u => { const tg = tgApp(); tg?.initData ? tg.openTelegramLink(u) : window.open(u, '_blank'); };
 let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 1700); haptic('light'); }
@@ -278,6 +279,8 @@ stage.addEventListener('click', e => {
   const t = e.target.closest('button,a,[data-toast]'), d = t?.dataset;
   if (t?.classList.contains('scan') && !d.ok && !navigator.webdriver) return;
   if (d) {
+    if ('next' in d) { const k = ((st.trk || 0) + 1) % 3; st = { ...st, trk: k }; save(); music(['deep', 'deep2', 'deep3'][k]); const tk = $('#body .np .trk'); if (tk) tk.textContent = U.tracks[k]; haptic('tap'); return; }
+    if (d.activate === 'key') { closeCard(); closeOver(); haptic('success'); hist.push([id, st]); id = 'd5.21'; busy = true; return show(); }
     if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } return; }
     if (d.item && !e.target.closest('.gft')) return openCard(d.item); if ('uncard' in d) return closeCard();
     if ('back' in d) return back(); if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }

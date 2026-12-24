@@ -72,7 +72,8 @@ export function alive(el, who) {
   if (dead || !el || !RIG[who]) return;
   const go = im => {
     if (!el.isConnected || dead) return;
-    try { if (!gl) init(); if (dead) return; if (cv.width !== im.naturalWidth || cv.height !== im.naturalHeight) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; } texture(who, im); cur = who; paint((performance.now() - t0) / 1000); el.replaceWith(cv); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+    try { if (!gl) init(); if (dead) return; if (cv.width !== im.naturalWidth || cv.height !== im.naturalHeight) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; } texture(who, im); cur = who; cv.style.cssText = '';   // холст общий для всех: сбрасываем следы прошлых анимаций (например, ухода Майка)
+     paint((performance.now() - t0) / 1000); el.replaceWith(cv); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
     catch (e) { dead = true; console.warn('анимация персонажей выключена', e); }
   };
   if (src[who]) return go(src[who]);

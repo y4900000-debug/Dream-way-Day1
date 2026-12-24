@@ -421,3 +421,13 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 #vid .vx{position:absolute;right:20px;top:calc(20px + var(--t));z-index:2;padding:14px 22px;font:700 28px/1 Manrope;color:var(--cream);background:rgba(11,20,38,.8);border:1.5px solid var(--line)}
 .sh .nm{background:none!important;box-shadow:none!important;border:0!important;color:var(--cream)!important;font:700 23px/1.15 Manrope!important;padding:0 6px!important;border-radius:0!important;text-shadow:0 2px 8px #000}
 .sh span{text-align:center;font-size:23px;line-height:1.15}
+/* у тёмной виллы вкладка «Инвентарь» мигает: ключ там */
+.tb.glow{animation:tglow 1.3s ease-in-out infinite}.tb.glow svg{filter:drop-shadow(0 0 10px #e8c15a)}
+@keyframes tglow{0%,100%{color:var(--cream)}50%{color:var(--gold);background:rgba(232,193,90,.16)}}
+.np .nx{margin-left:8px;width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(232,193,90,.6);background:rgba(232,193,90,.12);color:var(--gold);font-size:26px;cursor:pointer;pointer-events:auto}
+.np{pointer-events:auto;z-index:5}
+/* первая ночь на вилле: рука с часами меньше и справа, матрас на полу виден */
+#bg img.b-nightbed{object-position:28% 82%}
+[data-art=nightbed] .wrist{width:430px;left:auto;right:-70px;bottom:190px}
+[data-art=nightbed] .hc{left:auto;right:30px;width:520px;bottom:700px;min-height:0;transform-origin:80% 120%}
+.short [data-art=nightbed] .hc{bottom:600px}
