@@ -5,7 +5,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICES = json.load(open(os.path.join(R, 'voice', 'voices.json')))
 MODEL = VOICES.pop('_model', 'eleven_multilingual_v2')
 d = json.load(open(os.path.join(R, 'scenario', 'day1.json'))); T = json.load(open(os.path.join(R, 'locales', 'ru.json'))); U = json.load(open(os.path.join(R, 'locales', 'ui.ru.json')))
-SKIP_KINDS = {'gift', 'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'flight', 'club', 'map', 'note', 'endcard', 'dawn', 'tour', 'villa', 'key', 'lift', 'door', 'floors'}
+SKIP_KINDS = {'gift', 'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'flight', 'club', 'map', 'note', 'endcard', 'dawn', 'tour', 'villa', 'key', 'lift', 'door', 'floors', 'reply'}
 STY = ['lagoon', 'flamingo', 'pearl', 'neon', 'graphite']
 def clean(t):
     t = re.sub(r'^(iМоника|Моника)\s*:\s*', '', t.strip()); t = t.replace('iМоник', 'Аймоник').replace('DMC', 'ди-эм-си').replace('GRAM', 'грам').replace('TON', 'тон')
@@ -30,6 +30,8 @@ for k, n in d['nodes'].items():
 for i, w in enumerate(U['work'][1:], 1): add(f'work-{i}', 'andre', w[3])
 for s in STY[1:]: add(f'work-2-{s}', 'andre', U['workAlt2'].replace('{style}', U['styles'][s][0]))
 for i, x in enumerate(U['stagesAlt'][1:], 1): add(f'stage-{i}', 'mike', x)
+for i, x in enumerate(U['plots']['list']):
+    if i != 2: add(f'plot-{i}', 'mike', x[0])
 for x in L: x['hash'] = hashlib.sha1((MODEL + x['voice'] + x['text']).encode()).hexdigest()[:10]
 os.makedirs(os.path.join(R, 'voice'), exist_ok=True)
 json.dump({'model': MODEL, 'lines': L}, open(os.path.join(R, 'voice', 'lines.json'), 'w'), ensure_ascii=False, indent=1)

@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=81e2b95a';
+import { COST } from './engine.js?v=9870f774';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -28,7 +28,9 @@ export const STYLES = ['flamingo', 'pearl', 'lagoon', 'neon', 'graphite'];
 export const stagePic = (st, i) => `b${i}-${st}`;
 export const tourPic = (st, i) => `tour${i + 1}-${st}`;
 export const projPic = st => 'b5-' + st;
-export const villaBg = st => st === 'lagoon' ? 'villaday' : 'villa-' + st;
+export const villaBg = st => 'loc-' + st;
+// стройка на участке №1: у лагуны 6 этапов, у остальных стилей 3 кадра (корпус, вилла, вилла с участком)
+export const sitePic = (st, i) => i ? `site${st === 'lagoon' ? i : Math.min(i, 3)}-${st}` : 'site0';
 
 export function make(U, T) {
   const sty = s => U.styles[s.style];
@@ -52,7 +54,7 @@ export function make(U, T) {
   const center = (n, cap, inner = '', cls = '') => `<div class="mid ${cls}"><div class="box">${cap ? `<h4>${esc(cap)}</h4>` : ''}${inner}${say}${acts(n)}</div></div>`;
   const mats = on => cells(U.mats, 'm-', m => m[2], on), stg = on => cells(U.stages, 's-', m => m[1], on);
   const panel = (n, c, k, o) => { const p = U.panel[k];
-    return sec(n, c, `${cardHead(p[0], p[1], o.ok)}<div class="pic ${o.cls || ''}"><img src="${img(o.img)}" alt="">${o.layer ? `<img class="lay" src="${img(o.layer)}" alt="">` : ''}${villaTag(c.s)}${o.pct !== undefined ? `<strong data-pct>${o.pct}%</strong>` : ''}${o.right || ''}${o.specs ? `<div class="specs">${U.specs.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>` : ''}</div>${o.cells}<p class="note">${esc(o.note ?? p[2])}</p>${acts(n)}`, U.coast); };
+    return sec(n, c, `${cardHead(p[0], p[1], o.ok)}<div class="pic ${o.cls || ''}"><img src="${img(o.img)}" alt="">${/sketch/.test(o.cls || '') ? `<img class="hf" src="${img(o.img.replace('b5-', 'b5hf-'))}" alt=""><img class="sk" src="${img(o.img.replace('b5-', 'b5sk-'))}" alt="">` : ''}${o.layer ? `<img class="lay" src="${img(o.layer)}" alt="">` : ''}${villaTag(c.s)}${o.pct !== undefined ? `<strong data-pct>${o.pct}%</strong>` : ''}${o.right || ''}${o.specs ? `<div class="specs">${U.specs.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>` : ''}</div>${o.cells}<p class="note">${esc(o.note ?? p[2])}</p>${acts(n)}`, U.coast); };
 
   // дела
   const dealCard = (k, s) => {
@@ -102,7 +104,7 @@ export function make(U, T) {
       const lift = n.art === 'lift' ? `<button class="liftc" data-b="0"><img src="${img('bg-liftfar')}" alt=""><span><small>${C.lift[0]}</small><b>${C.lift[1]}</b></span><i class="go">${esc(T(n.id + '.b0'))} ›</i></button>` : '';
       return `<div class="club ${n.art === 'lift' ? 'wl' : ''}"><h2>${C.title}</h2><p>${C.sub}</p>${lift}<div class="rows">${['monica', 'andre', 'anna', 'mike', 'kati'].map(w => { const on = w === t, kn = c.s.door.includes(w);
         return `<button class="row ${on ? 'on' : kn ? 'kn' : 'no'}" ${on ? 'data-b="0"' : 'data-toast="door"'}>${face(w)}<div><b>${U.who[w][0]}</b><span>${C.roles[w]}</span></div>${on ? `<i class="go">${label(n, 0)}</i>` : `<em>${kn ? C.known + ' ✓' : C.closed}</em>`}</button>`; }).join('')}</div></div>`; },
-    cab: (n, c) => `<div class="cab"><h4>${U.who[n.who].join(' · ').replace(/^[^·]+/, x => n.who === 'monica' ? 'iМОНИКА ' : x.toUpperCase())}</h4><div class="dlg">${say}</div>${pager(n, c)}${acts(n)}</div>`,
+    cab: (n, c) => `${n.art === '-@villa' ? `<div class="loct">${title(U.coast)}</div>` : ''}<div class="cab"><h4>${U.who[n.who].join(' · ').replace(/^[^·]+/, x => n.who === 'monica' ? 'iМОНИКА ' : x.toUpperCase())}</h4><div class="dlg">${say}</div>${pager(n, c)}${acts(n)}</div>`,
     deals: (n, c) => `<div class="sec">${title(U.tabs.deals)}<div class="card fit">${dealsBody({ ...c.s, task: c.s.task.length ? c.s.task : ['team'] }, 1)}${acts(n, n.buttons.length > 1 ? 'col' : '')}</div><div class="sp"></div>${talk(n, c)}</div>`,
     gift: n => { const [name] = U.items[n.art], tr = n.art === 'coffee' || n.art === 'tea';
       return `<div class="gft ${tr ? 'treat' : ''}" data-item="${n.art}"><div class="gbox"><h4>${tr ? U.treat : n.art === 'key' ? U.giftKey : U.gift}</h4><div class="gpic"><img src="${img('it-' + n.art)}" alt=""></div><h3>${name}</h3>${tr ? '' : `<em>${U.toInv}</em>`}${say}${acts(n)}</div><p class="got"><b>${name}</b><span>${tr ? U.treatGot : U.got}</span></p></div>`; },
@@ -137,12 +139,20 @@ export function make(U, T) {
     estimating: (n, c) => panel(n, c, 'est', { img: projPic(c.s.style), pct: 0, right: timer(U.left, '00:30', 1), cells: cells(U.mats, 'm-', m => m[1].replace('Эко-п', 'П'), 0) }),
     estimate: (n, c) => { const E = U.est; return sec(n, c, `<div class="ch"><h5>${E.cap}</h5><span class="chip ok">${E.st}</span></div><div class="ev"><img src="${img(projPic(c.s.style))}" alt=""><div><b>${U.villa}</b><em>${sty(c.s)[0]}</em><span>${E.units}</span></div></div>${U.mats.map(m => `<div class="er"><img src="${img('m-' + m[0])}" alt=""><b>${m[1]}</b><span>${m[2]} × ${m[3]}</span><b>${num(m[2] * m[3])}</b></div>`).join('')}<div class="et"><b>${E.total}</b>${sum(COST)}</div><div class="eo"><span>${E.rest}</span>${sum(c.s.oasis - COST)}</div>${acts(n)}`); },
     sent: (n, c) => sec(n, c, `<div class="snt"><u>✓</u><h3>${U.sent}</h3><em>${U.villa} · ${sty(c.s)[0]}</em><div class="way"><div>${face('anna')}<b>${U.who.anna[0]}</b></div><i>›››</i><div class="ms">${U.mats.map(m => `<img src="${img('m-' + m[0])}" alt="">`).join('')}</div><i>›››</i><div>${face('mike')}<b>${U.who.mike[0]}</b></div></div></div>${acts(n)}`),
-    buildstart: (n, c) => panel(n, c, 'start', { ok: 1, img: stagePic(c.s.style, 0), right: timer(U.takes, U.takesV), cells: mats(5) }),
+    buildstart: (n, c) => panel(n, c, 'start', { ok: 1, img: projPic(c.s.style), right: timer(U.takes, U.takesV), cells: mats(5) }),
     building: (n, c) => panel(n, c, 'build', { img: stagePic(c.s.style, 0), layer: stagePic(c.s.style, 1), cls: 'live', pct: 0, right: timer(U.left, '15:00', 1), cells: stg(0), note: U.panel.build[2].replace('{i}', 1).replace('{stage}', U.stages[0][1]) }),
     tour: (n, c) => `<div class="tour"><div class="tpic">${[0, 1, 2, 3].map(i => `<img class="${i ? '' : 'on'}" src="${img(tourPic(c.s.style, i))}" alt="">`).join('')}<span class="vt tn">1 / 4</span><button class="ar l" data-tour="-1">‹</button><button class="ar r" data-tour="1">›</button></div><div class="scene-p"><h4 class="tcap">${U.tour.cap[0]}</h4>${say}${acts(n)}</div></div>`,
     key: (n, c) => { const [a, b] = U.key[n.art];
-      return `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""></div><div class="kbox"><h4>${a}</h4><div class="kring"><img src="${img('it-key')}" alt=""></div><h3>${U.items.key[0]}</h3><em>${b}</em>${say}${acts(n)}</div></div>`; },
+      return `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('b5-' + c.s.style)}" alt=""></div><div class="kbox"><h4>${a}</h4><div class="kring"><img src="${img('it-key')}" alt=""></div><h3>${U.items.key[0]}</h3><em>${b}</em>${say}${acts(n)}</div></div>`; },
     villa: (n, c) => `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""><img class="lit" src="${img('nightlit-' + c.s.style)}" alt=""></div>${c.quiet && !U.cap[n.id] ? '' : `<div class="scene-p mid2">${U.cap[n.id] ? `<h4>${U.cap[n.id]}</h4>` : ''}${c.quiet ? '' : say}</div>`}${acts(n)}</div>`,
+    // «Золотой берег»: карта берега и листалка пяти участков (Майк говорит с дрона)
+    plots: (n, c) => { const P = U.plots, talk2 = `<div class="talk2">${face('mike')}<div><h4>${P.cap}</h4>${say}</div></div>`;
+      if (n.art === 'map') return `<div class="plt map"><div class="loct">${title(U.coast)}</div><div class="mcard"><img src="${img('mapcard')}" alt=""><i class="pin"></i><span class="pchip">${P.list[2][1]}</span></div>${talk2}${acts(n)}</div>`;
+      return `<div class="plt sw"><div class="trk" data-swipe style="transform:translateX(-1560px)">${[1, 2, 3, 4, 5].map(i => `<img src="${img('bg-plot' + i)}" alt="">`).join('')}</div><div class="loct">${title(U.coast)}</div><span class="pchip" data-pchip>${P.list[2][1]}</span><button class="swb l" data-plot="-1" aria-label="‹"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><button class="swb r" data-plot="1" aria-label="›"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>${talk2}<div class="acts"><button class="btn" data-b="0">${esc(label(n, 0))}</button><button class="btn alt" data-plot="home" hidden>${P.home} ›</button></div></div>`; },
+    site: (n, c) => { const i = +n.art, S = U.site, p0 = S.pct[Math.max(0, i - 1)];
+      return `<div class="ste s${i}"><div class="loct">${title(U.coast)}</div><span class="pchip">${S.chip}</span>${i <= 1 ? `<i class="scanl"></i><img class="drn d1" src="${img('drone')}" alt=""><img class="drn d2" src="${img('drone')}" alt="">` : ''}<div class="talk2">${face('mike')}<div><h4>${S.cap[i]}</h4><div class="pbar"><s><i style="--p0:${p0}%;--p:${S.pct[i]}%"></i></s><b>${S.pct[i]}%</b></div>${say}</div></div>${acts(n)}</div>`; },
+    reply: (n, c) => { const R = U.reply, a = n.art;
+      return `<div class="rpl"><div class="loct">${title(U.coast)}</div>${a === 't4' ? `<div class="rcard"><img src="${img('b5-' + c.s.style)}" alt=""></div>` : ''}<div class="rbox"><h4>${R.caps[a]}</h4><small>${R.you}</small><button class="btn ans" data-b="0">${esc(T(n.id + '.b0'))}</button><button class="btn" data-b="1">${esc(T(n.id + '.b1'))} ›</button></div></div>`; },
     scene: (n, c) => { const play = /^d5\.26/.test(n.id);
       return `<div class="scn s-${n.art} ${play ? 'play' : ''}">${live[n.art] ? live[n.art](play) : ''}${play ? `<div class="np"><span class="eq"><i></i><i></i><i></i><i></i></span><div><b>♪ ${U.nowplay[0]}</b><small class="trk">${U.tracks[c.s.trk || 0]}</small></div><button class="nx" data-next aria-label="${U.nextTrack}">⏭</button></div>` : ''}<div class="scene-p ${U.cap[n.id] ? '' : 'nocap'} ${c.quiet ? 'notext' : ''}">${U.cap[n.id] ? `<h4>${U.cap[n.id]}</h4>` : ''}${c.quiet ? '' : say}${acts(n)}</div></div>`; },
   };
@@ -165,7 +175,7 @@ export function make(U, T) {
     if (a === 'notice') { const x = U.notice[n.id]; return { key: n.id, html: `<div class="ntc"><img src="${img('holo-mini')}" alt=""><div><small>${x[0]}</small><b>${x[1]}</b><span>${x[2]}</span></div></div>` }; }
     if (a === 'watch') return { key: a, html: `<div class="wtc"><img src="${img('it-watch')}" alt=""></div>` };
     if (a === 'rew') return { key: a, html: `<div class="rsb"><img src="${img('oasis')}" alt=""><div><small>${U.rew74[0]}</small><b>${U.rew74[1]}</b>${sum(500, '+')}</div></div>` };
-    if (a === 'villa') return { key: a, tap: 1, html: `<button class="vtap" data-b="0"><img src="${img('coastday')}" alt=""><span>${U.tour.tap}</span></button>` };
+    if (a === 'villa') return { key: a, tap: 1, html: `<button class="vtap" data-b="0"><img src="${img('b5-' + c.s.style)}" alt=""><span>${U.tour.tap}</span></button>` };
     return { key: a, html: `<img src="${img(a)}" alt="">` };
   };
   const SC = { 3: 'andre', 4: 'anna', 5: 'mike', 6: 'kati', 7: 'monica' };
@@ -177,10 +187,15 @@ export function make(U, T) {
     if (k === 'holo') return a.split(':')[0];
     if (k === 'scene') return /^d5\.26/.test(n.id) ? a + '-e' : a;
     if (k === 'note' && a.startsWith('d-barge')) return 'barge';
+    if (k === 'note' && a.startsWith('d-')) return 'plotblur';
+    if (k === 'plots') return a === 'map' ? 'plotblur' : 'none';
+    if (k === 'site') return sitePic(s.style, +a);
+    if (k === 'reply') return { loc: 'loc-' + s.style, t1: sitePic(s.style, 6), t2: 't2-' + s.style, t3: 't3-' + s.style, t4: 'loc-' + s.style }[a];
     if (k === 'map') return 'map';
     if (['club', 'teamchat'].includes(k)) return 'club';
     if (k === 'push') return 'pent';
-    if (k === 'villa' || k === 'key') return 'none';
+    if (k === 'villa') return 'locnight-' + s.style;
+    if (k === 'key') return 'dusk-' + s.style;
     if (k === 'door') return 'pdoor';
     if (k === 'cab' && a.includes('@')) return a.split('@')[1];
     if (k === 'gift' || k === 'shelf') return n.scene === 25 ? 'villa' : SC[n.scene] || 'monica';
@@ -192,9 +207,9 @@ export function make(U, T) {
   };
   const bar = n => {
     const k = { styles: 'project', stylepick: 'project', launch: 'project', projectwork: 'project', projectready: 'project', slots: n.art === 'mats' ? 'build' : 'buy', estimating: 'buy', estimate: 'buy', sent: 'buy', buildstart: 'build', building: 'build' }[n.kind];
-    if (k) return steps(k);
+    if (k) return '';   // по макету: на экранах Андре, Анны и Майка без нижних вкладок «Проект / Закуп / Стройка»
     if (n.kind === 'map') return 'menu';
-    if (n.scene < 1 || ['club', 'teamchat', 'push', 'endcard', 'dawn', 'girl', 'lift', 'floors', 'door', 'tour'].includes(n.kind) || n.kind === 'holo' && n.art.startsWith('girl')) return '';
+    if (n.scene < 1 || ['club', 'teamchat', 'push', 'endcard', 'dawn', 'girl', 'lift', 'floors', 'door', 'tour', 'plots', 'site', 'reply'].includes(n.kind) || n.kind === 'holo' && n.art.startsWith('girl')) return '';
     return null; // обычные вкладки
   };
   const pages = { deals: s => [U.tabs.deals, dealsBody(s)], inventory: s => [U.shelf.cap, shelf(s)], finance: s => [U.fin.title, finBody(s)] };

@@ -33,6 +33,8 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
             await p.locator('#body .sty.on').click(); await p.wait_for_timeout(200)
             if pick.random() < .5: await p.locator('#body [data-pickst]').click(); await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000); continue
             await p.locator('#body [data-closest]').click(); await p.wait_for_timeout(500)
+        if kind == 'plots' and await p.locator('#body .swb.r').count():   # листаем участки и возвращаемся к №1
+            await p.locator('#body .swb.r').click(); await p.wait_for_timeout(300); await p.locator('#body [data-plot=home]').click(); await p.wait_for_timeout(300)
         if kind == 'tour':
             for _ in range(3): await p.locator('#body .ar.r').click(); await p.wait_for_timeout(150)
         if kind in ('cab', 'shelf') and pick.random() < .08 and await p.locator('[data-tab=inventory].op').count():

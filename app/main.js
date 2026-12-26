@@ -1,12 +1,12 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=81e2b95a';
-import { START, go, clock, pathTo } from './engine.js?v=81e2b95a';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=81e2b95a';
-import { alive, mouth, snap } from './puppet.js?v=81e2b95a';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=81e2b95a';
-import * as FX from './fx.js?v=81e2b95a';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=9870f774';
+import { START, go, clock, pathTo } from './engine.js?v=9870f774';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=9870f774';
+import { alive, mouth, snap } from './puppet.js?v=9870f774';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=9870f774';
+import * as FX from './fx.js?v=9870f774';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '81e2b95a'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '9870f774'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -71,6 +71,8 @@ function head(n) {
   if (!h.firstChild) h.innerHTML = `<div class="pl"><img alt=""><div><small>${U.status}</small><b></b></div></div><div class="ac" data-ac="oasis"><img src="${img('oasis')}" alt=""><b></b><img class="coin" src="${img('coin')}" alt=""><em>${U.dmc}</em></div><div class="ac" data-ac="me"><img src="${img('i-wallet')}" alt=""><b></b><img class="coin" src="${img('coin')}" alt=""><em>${U.dmc}</em></div>`;
   h.querySelector('.pl img').src = user.photo; h.querySelector('.pl b').textContent = '@' + user.name;
   h.className = on ? 'on' : n.id === '0.5' ? 'credit' : '';
+  // на «Золотом береге» виден только личный счёт
+  h.classList.toggle('solo', ['plots', 'site', 'reply', 'villa', 'key'].includes(n.kind) || n.scene === 25 && n.kind !== 'map');
   stage.classList.toggle('nohead', !on);
 }
 function money(k, v, anim) {
@@ -109,13 +111,14 @@ const ctx = n => { const ids = story.scenes.find(s => s.n === n.scene).nodes, i 
   return { s: st, H, sub, hl, quiet: !speak(n), canBack: hist.length > 0, pos: cabs.indexOf(n.id) + 1, len: cabs.length,
     prev: n.kind === 'phone' ? ids.slice(0, i).filter(x => story.nodes[x].kind === 'phone' && story.nodes[x].art === n.art).slice(-2) : [] }; };
 let last = null;   // предыдущий экран: если вид тот же, меняется только текст, без затемнения
-const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endcard', 'dawn', 'push', 'scene', 'villa', 'key', 'tour']);
+const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endcard', 'dawn', 'push', 'scene', 'villa', 'key', 'tour', 'plots', 'site', 'reply']);
 const ready = u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); };
 async function show(instant) {
   const prevKind = last?.kind, my = ++token, n = story.nodes[id], c = ctx(n), b = V.board(n, c), same = last && last.kind === n.kind && last.who === n.who && n.kind === 'cab';
   // фон кабинета и персонаж показываются вместе: ждём, пока обе картинки загрузятся (не дольше 2 с)
   { const bk = V.bg(n, st), w0 = n.kind === 'cab' || n.kind === 'gift' && n.who !== 'system' ? n.who : '';
     if (!instant && (bk !== 'none' || w0)) { await Promise.race([Promise.all([bk !== 'none' && ready(img('bg-' + bk)), w0 && ready(img('npc-' + w0))]), new Promise(r => setTimeout(r, 2000))]); if (my !== token) return; } }
+  if (n.kind === 'plots') plotAt = 2;
   stage.classList.remove('done'); stage.dataset.id = id; stage.dataset.kind = n.kind; stage.dataset.art = n.art || '';
   music(/^d5\.26/.test(n.id) ? ['deep', 'deep2', 'deep3'][st.trk || 0] : n.id === 'd5.27' ? 'off' : n.scene >= 21 || /^9\.1[3-5]$/.test(n.id) ? 'day2' : 'calm'); hush();
   setBg(V.bg(n, st), n); const cab = n.kind === 'cab', npcW = cab || n.kind === 'gift' && n.who !== 'system' ? n.who : n.kind === 'holo' ? n.art.split(':')[1] || '' : n.kind === 'reward' && n.scene === 7 ? 'monica' : '';
@@ -211,6 +214,17 @@ function reply(d) { rep = (rep + d + 3) % 3; styleShow(); speak2(`sty-${st.style
 function openStyle(j) { const f = $('#body .fullst'); if (+j !== STYLES.indexOf(st.style)) return style('=' + j); f.innerHTML = V.fullStyle(st.style); f.hidden = false; f.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 520 / speed, easing: 'cubic-bezier(.16,.9,.3,1)' }); haptic('tap'); }
 function closeStyle() { const f = $('#body .fullst'); f.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 360 / speed, easing: 'ease-in' }).finished.then(() => f.hidden = true); }
 
+// ---------- «Золотой берег»: листалка пяти участков ----------
+let plotAt = 2;
+function plot(v) {
+  const r = $('#body'); if (!r.querySelector('.plt.sw')) return;
+  const i = v === 'home' ? 2 : Math.max(0, Math.min(4, plotAt + +v)); if (i === plotAt) return; plotAt = i; const P = U.plots.list[i], mid = i === 2;
+  r.querySelector('.trk').style.transform = `translateX(${-i * 780}px)`; r.querySelector('[data-pchip]').textContent = P[1];
+  r.querySelector('.swb.l').disabled = i === 0; r.querySelector('.swb.r').disabled = i === 4;
+  r.querySelector('.acts [data-b="0"]').hidden = !mid; r.querySelector('[data-plot=home]').hidden = mid;
+  haptic('light'); speak2(mid ? id : 'plot-' + i); type(r.querySelector('.talk2 .say'), mid ? speak(story.nodes[id]) : P[0]);
+}
+
 // ---------- осмотр виллы ----------
 let tourAt = 0;
 function tour(d) {
@@ -293,12 +307,13 @@ stage.addEventListener('click', e => {
       if ('closest' in d) return closeStyle(); if (d.pickst) { if (typing) typing(); stage.classList.add('done'); return press(0); }
     }
     if (d.tour) return tour(+d.tour);
+    if (d.plot) return plot(d.plot);
     if (d.b !== undefined && (stage.classList.contains('done') || story.nodes[id]?.buttons[+d.b]?.to === 'LOCK')) return press(+d.b);
   }
   if (typing) typing();   // касание экрана показывает текст целиком
 });
 let x0 = null; stage.addEventListener('pointerdown', e => x0 = e.target.closest('[data-swipe],.tpic') ? e.clientX : null);
-addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { const d = e.clientX < x0 ? 1 : -1; stage.dataset.kind === 'styles' ? style(String(d)) : stage.dataset.kind === 'tour' && tour(d); } x0 = null; });
+addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { const d = e.clientX < x0 ? 1 : -1; stage.dataset.kind === 'styles' ? style(String(d)) : stage.dataset.kind === 'plots' ? plot(String(d)) : stage.dataset.kind === 'tour' && tour(d); } x0 = null; });
 
 // ---------- сохранение и Telegram ----------
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ v: 4, id, st, hist: hist.slice(-40) })); } catch {} }

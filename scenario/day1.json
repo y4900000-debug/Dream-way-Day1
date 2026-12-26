@@ -232,8 +232,10 @@
     "d4.2",
     "d4.3",
     "d4.4",
-    "d4.5",
-    "d4.6",
+    "d4.a0",
+    "d4.a1",
+    "d4.s0",
+    "d4.s1",
     "d4.7",
     "d4.8",
     "d4.9",
@@ -249,10 +251,18 @@
    "title": "Вилла построена",
    "nodes": [
     "d5.1",
+    "d5.s2",
+    "d5.s3",
+    "d5.s4",
+    "d5.s5",
+    "d5.s6",
     "d5.3",
-    "d5.4",
     "d5.5",
     "d5.5b",
+    "d5.t1",
+    "d5.t2",
+    "d5.t3",
+    "d5.t4",
     "d5.6",
     "d5.7",
     "d5.8",
@@ -2345,7 +2355,7 @@
    "scene": 23,
    "kind": "note",
    "who": "system",
-   "art": "d-barge2",
+   "art": "d-drone",
    "buttons": [
     {
      "to": "d3.6c",
@@ -2358,7 +2368,7 @@
    "scene": 23,
    "kind": "note",
    "who": "system",
-   "art": "d-barge3",
+   "art": "d-onsite",
    "buttons": [
     {
      "to": "d3.7",
@@ -2454,30 +2464,56 @@
    "art": null,
    "buttons": [
     {
-     "to": "d4.5",
+     "to": "d4.a0",
      "do": []
     }
    ]
   },
-  "d4.5": {
-   "id": "d4.5",
+  "d4.a0": {
+   "id": "d4.a0",
    "scene": 24,
-   "kind": "building",
+   "kind": "plots",
    "who": "mike",
-   "art": null,
+   "art": "map",
    "buttons": [
     {
-     "to": "d4.6",
+     "to": "d4.a1",
      "do": []
     }
    ]
   },
-  "d4.6": {
-   "id": "d4.6",
+  "d4.a1": {
+   "id": "d4.a1",
    "scene": 24,
-   "kind": "cab",
+   "kind": "plots",
    "who": "mike",
-   "art": null,
+   "art": "swipe",
+   "buttons": [
+    {
+     "to": "d4.s0",
+     "do": []
+    }
+   ]
+  },
+  "d4.s0": {
+   "id": "d4.s0",
+   "scene": 24,
+   "kind": "site",
+   "who": "mike",
+   "art": "0",
+   "buttons": [
+    {
+     "to": "d4.s1",
+     "do": []
+    }
+   ]
+  },
+  "d4.s1": {
+   "id": "d4.s1",
+   "scene": 24,
+   "kind": "site",
+   "who": "mike",
+   "art": "1",
    "buttons": [
     {
      "to": "d4.7",
@@ -2619,7 +2655,7 @@
      "do": []
     },
     {
-     "to": "d5.3",
+     "to": "d5.s2",
      "do": []
     },
     {
@@ -2628,31 +2664,83 @@
     }
    ]
   },
+  "d5.s2": {
+   "id": "d5.s2",
+   "scene": 25,
+   "kind": "site",
+   "who": "mike",
+   "art": "2",
+   "buttons": [
+    {
+     "to": "d5.s3",
+     "do": []
+    }
+   ]
+  },
+  "d5.s3": {
+   "id": "d5.s3",
+   "scene": 25,
+   "kind": "site",
+   "who": "mike",
+   "art": "3",
+   "buttons": [
+    {
+     "to": "d5.s4",
+     "do": []
+    }
+   ]
+  },
+  "d5.s4": {
+   "id": "d5.s4",
+   "scene": 25,
+   "kind": "site",
+   "who": "mike",
+   "art": "4",
+   "buttons": [
+    {
+     "to": "d5.s5",
+     "do": []
+    }
+   ]
+  },
+  "d5.s5": {
+   "id": "d5.s5",
+   "scene": 25,
+   "kind": "site",
+   "who": "mike",
+   "art": "5",
+   "buttons": [
+    {
+     "to": "d5.s6",
+     "do": []
+    }
+   ]
+  },
+  "d5.s6": {
+   "id": "d5.s6",
+   "scene": 25,
+   "kind": "site",
+   "who": "mike",
+   "art": "6",
+   "buttons": [
+    {
+     "to": "d5.3",
+     "do": [
+      "stage:4"
+     ]
+    }
+   ]
+  },
   "d5.3": {
    "id": "d5.3",
    "scene": 25,
    "kind": "cab",
    "who": "mike",
-   "art": "-@villa",
-   "buttons": [
-    {
-     "to": "d5.4",
-     "do": []
-    }
-   ]
-  },
-  "d5.4": {
-   "id": "d5.4",
-   "scene": 25,
-   "kind": "tour",
-   "who": "system",
-   "art": null,
+   "art": "villa@villa",
    "buttons": [
     {
      "to": "d5.5",
-     "do": [
-      "stage:4"
-     ]
+     "do": []
     }
    ]
   },
@@ -2672,10 +2760,82 @@
   "d5.5b": {
    "id": "d5.5b",
    "scene": 25,
-   "kind": "scene",
+   "kind": "reply",
    "who": "system",
-   "art": "villa",
+   "art": "loc",
    "buttons": [
+    {
+     "to": "d5.t1",
+     "do": []
+    },
+    {
+     "to": "d5.t1",
+     "do": []
+    }
+   ]
+  },
+  "d5.t1": {
+   "id": "d5.t1",
+   "scene": 25,
+   "kind": "reply",
+   "who": "system",
+   "art": "t1",
+   "buttons": [
+    {
+     "to": "d5.t2",
+     "do": []
+    },
+    {
+     "to": "d5.t2",
+     "do": []
+    }
+   ]
+  },
+  "d5.t2": {
+   "id": "d5.t2",
+   "scene": 25,
+   "kind": "reply",
+   "who": "system",
+   "art": "t2",
+   "buttons": [
+    {
+     "to": "d5.t3",
+     "do": []
+    },
+    {
+     "to": "d5.t3",
+     "do": []
+    }
+   ]
+  },
+  "d5.t3": {
+   "id": "d5.t3",
+   "scene": 25,
+   "kind": "reply",
+   "who": "system",
+   "art": "t3",
+   "buttons": [
+    {
+     "to": "d5.t4",
+     "do": []
+    },
+    {
+     "to": "d5.t4",
+     "do": []
+    }
+   ]
+  },
+  "d5.t4": {
+   "id": "d5.t4",
+   "scene": 25,
+   "kind": "reply",
+   "who": "system",
+   "art": "t4",
+   "buttons": [
+    {
+     "to": "d5.t1",
+     "do": []
+    },
     {
      "to": "d5.6",
      "do": []
@@ -3281,8 +3441,10 @@
   "d4.2",
   "d4.3",
   "d4.4",
-  "d4.5",
-  "d4.6",
+  "d4.a0",
+  "d4.a1",
+  "d4.s0",
+  "d4.s1",
   "d4.7",
   "d4.8",
   "d4.9",
@@ -3292,10 +3454,18 @@
   "d4.13",
   "d4.14",
   "d5.1",
+  "d5.s2",
+  "d5.s3",
+  "d5.s4",
+  "d5.s5",
+  "d5.s6",
   "d5.3",
-  "d5.4",
   "d5.5",
   "d5.5b",
+  "d5.t1",
+  "d5.t2",
+  "d5.t3",
+  "d5.t4",
   "d5.6",
   "d5.7",
   "d5.8",
