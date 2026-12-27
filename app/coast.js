@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=e3752537';
+import { initFX, motion } from './coastfx.js?v=a795e14a';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -22,7 +22,8 @@ export function initCoast(A) {
   const assets = () => D.villaCost + S().owned.map(it).filter(r => r && r.cur === 'D').reduce((a, r) => a + r.p, 0);
   const reqOk = r => !r.req || S().owned.some(i => it(i)?.grp === r.req || i === r.req);
   const reqName = r => it(r.req === 'pier' ? 'pier' : r.req)?.t || '';
-  const state = r => owned(r.id) ? 'ok' : inCart(r.id) ? 'in' : !reqOk(r) && !S().cart.some(i => it(i)?.grp === r.req) ? 'lock' : 'buy';
+  const blk = r => r.id === 'pier' && (owned('spier') || inCart('spier'));   // на стеклянный супер-пирс деревянную пристань не ставят
+  const state = r => owned(r.id) ? 'ok' : inCart(r.id) ? 'in' : blk(r) ? 'blk' : !reqOk(r) && !S().cart.some(i => it(i)?.grp === r.req || i === r.req) ? 'lock' : 'buy';
 
   async function load() { if (!D) D = await fetch('data/coast.json?v=' + A.ver).then(r => r.json()); }
   async function open(view0) {
@@ -132,7 +133,7 @@ export function initCoast(A) {
       const r = it(nav[nav.length - 1].id), s = state(r), ex = r.cur === 'S', rep = grpOwner(r.grp);
       const tiles = [[C.zone, r.zone], [C.slot, `${r.slot} ${C.of} ${D.slots}`], [C.statusB, '+' + num(r.pts)], [C.need, r.req ? reqName(r) : C.none]];
       const props = r.props.map(([a, b]) => `<span>${a}: <b>${b}</b></span>`).join('');
-      const act = s === 'ok' ? `<button class="co-btn ok" disabled>${C.isOk} ✓</button>` : s === 'in' ? `<button class="co-btn pulse" data-go="cart">${C.inCartGo} ›</button>` : s === 'lock' ? `<button class="co-btn alt" data-need="${r.req}">${C.first}: ${reqName(r)}</button>` : `<button class="co-btn ${ex ? 'gx' : ''}" data-add="${r.id}">${C.toCart}</button>`;
+      const act = s === 'ok' ? `<button class="co-btn ok" disabled>${C.isOk} ✓</button>` : s === 'in' ? `<button class="co-btn pulse" data-go="cart">${C.inCartGo} ›</button>` : s === 'blk' ? `<button class="co-btn alt off" disabled>${C.pierBlk}</button>` : s === 'lock' ? `<button class="co-btn alt" data-need="${r.req}">${C.first}: ${reqName(r)}</button>` : `<button class="co-btn ${ex ? 'gx' : ''}" data-add="${r.id}">${C.toCart}</button>`;
       return `<div class="co-page scroll">${head(C.cats[r.cat])}<div class="co-big ${ex ? 'ex' : ''}"><img src="${pic('card-' + r.id)}" alt="">${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}<button class="co-btn alt try" data-go="try" data-id="${r.id}">${C.tryOn}</button></div>
         <div class="co-it"><h3>${r.t}</h3><small>${C.cats[r.cat]} · ${C.styleOf}</small>${price(r, 'cbig')}<div class="co-tiles">${tiles.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
         ${rep && rep.id !== r.id ? `<p class="co-note">${C.replaces}: ${rep.t}</p>` : ''}<p class="co-desc">${r.desc}</p><div class="co-props">${props}</div></div><div class="pad"></div></div>
@@ -189,7 +190,7 @@ export function initCoast(A) {
   }
   function card(r, mode) {
     const s = state(r), ex = r.cur === 'S';
-    const btn = s === 'ok' ? `<i class="cb ok">${C.isOk}</i>` : s === 'in' ? `<i class="cb alt">${C.inCart} ✓</i>` : s === 'lock' ? `<i class="cb clk">${C.first}: ${reqName(r)}</i>` : `<i class="cb ${ex ? 'gx' : 'alt'}" data-add="${r.id}">${mode === 'feed' ? '+' : C.toCart}</i>`;
+    const btn = s === 'ok' ? `<i class="cb ok">${C.isOk}</i>` : s === 'in' ? `<i class="cb alt">${C.inCart} ✓</i>` : s === 'blk' ? `<i class="cb clk">${C.pierBlk}</i>` : s === 'lock' ? `<i class="cb clk">${C.first}: ${reqName(r)}</i>` : `<i class="cb ${ex ? 'gx' : 'alt'}" data-add="${r.id}">${mode === 'feed' ? '+' : C.toCart}</i>`;
     return `<button class="co-card m${mode} ${ex ? 'ex' : ''}" data-item="${r.id}"><span class="im"><img src="${pic('card-' + r.id)}" alt="">${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}${s === 'ok' ? '<span class="tick">✓</span>' : ''}</span><b class="co-nm">${r.t}</b>${mode === 2 ? `<span class="zn">${r.zone} · ${C.slot.toLowerCase()} ${r.slot}</span>` : ''}${price(r)}${btn}</button>`;
   }
   const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
@@ -203,7 +204,7 @@ export function initCoast(A) {
     if (keep === true) { const p = $('.co-page.scroll'); if (p) p.scrollTop = sc; }
     if (old) {   // соседний участок: та же карта едет вбок, ничего не перезагружается
       root.querySelector('.co-map').replaceWith(old); const w = old.querySelector('.co-world'), H = A.stage.offsetHeight, k = H / D.H;
-      old.classList.remove('zm'); w.style.transition = ''; w.style.transform = `translate(${Math.round(390 - D.plots[plotAt].cx * k)}px,0px) scale(${k})`; return; }
+      old.classList.remove('zm'); w.style.transition = 'none'; w.style.transform = `translate(${Math.round(390 - D.plots[plotAt].cx * k)}px,0px) scale(${k})`; return; }
     FX.stop(); if (root.querySelector('.co-trf')) traffic();
     if (v.v === 'home' || v.v === 'future') pinch(homeCfg()); else if (v.v === 'pano') pinch(panoCfg());
     const wl = root.querySelector('.co-map:not(.mini) .co-world');
@@ -214,6 +215,7 @@ export function initCoast(A) {
   // ---------- покупка и доставка ----------
   function add(id) {
     const r = it(id); if (!r || owned(id) || inCart(id)) return;
+    if (state(r) === 'blk') return A.toast(C.pierBlk);
     if (state(r) === 'lock') return A.toast(`${C.first}: ${reqName(r)}`);
     setC({ cart: [...S().cart, id] }); A.haptic('success'); A.toast(`${r.t} · ${C.added}`); render(true);
   }
