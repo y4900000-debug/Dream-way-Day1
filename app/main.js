@@ -1,12 +1,13 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=9870f774';
-import { START, go, clock, pathTo } from './engine.js?v=9870f774';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=9870f774';
-import { alive, mouth, snap } from './puppet.js?v=9870f774';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=9870f774';
-import * as FX from './fx.js?v=9870f774';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=1d474b96';
+import { START, go, clock, pathTo } from './engine.js?v=1d474b96';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=1d474b96';
+import { alive, mouth, snap } from './puppet.js?v=1d474b96';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=1d474b96';
+import { initCoast } from './coast.js?v=1d474b96';
+import * as FX from './fx.js?v=1d474b96';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '9870f774'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '1d474b96'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -26,7 +27,7 @@ function fit() {
   stage.style.cssText = `height:${all}px;--t:${t}px;--u:${top ? 82 : 0}px;transform:translate(${(w - 780 * k) / 2}px,${Math.max(0, (h - all * k) / 2)}px) scale(${k})`;
   stage.classList.toggle('short', H < 1500); stage.classList.toggle('full', !!top);
 }
-function refit() { const h = H; fit(); if (stage.dataset.kind === 'map' && h !== H && stage.classList.contains('done')) { last = null; show(true); } }
+function refit() { const h = H; fit(); coast?.refit(); if (stage.dataset.kind === 'map' && h !== H && stage.classList.contains('done')) { last = null; show(true); } }
 
 // ---------- текст ----------
 const vkey = n => n.kind === 'styles' ? `sty-${st.style}-${rep}` : n.id === 'd2.6' ? 'd2.6-' + st.style : n.id;
@@ -256,13 +257,14 @@ async function press(i) {
 }
 
 async function back() {
+  if (coast.isOpen()) { coast.back(); return tgBack(); }
   if ($('#over .cardv')) return closeCard();
   if ($('#over').classList.contains('on')) return closeOver();
   if (!hist.length || busy && !typing) return; token++; typing = null; busy = true; [id, st] = hist.pop(); last = null; await boardOut(V.board(story.nodes[id], ctx(story.nodes[id]))?.key); show(true);
 }
 function finish() {
-  id = 'END'; save(); token++; music('off'); const E = U.end; $('#tabs').className = ''; $('#head').className = ''; $('#board').innerHTML = ''; $('#npc').innerHTML = ''; $('#npc').dataset.who = ''; setBg('island', { kind: 'endcard' }); stage.dataset.kind = 'end'; stage.dataset.id = 'END';
-  $('#body').className = 'k-end'; $('#body').innerHTML = `<div class="endc fin"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h1>${E[0]}</h1><i class="ln"></i><p>${E[1]}</p><div class="fsum"><div><b>${st.item.length}</b><span>${U.shelf.cap}</span></div><div><b>${num(st.me)}</b><span>${U.fin.me}</span></div><div><b>${num(st.oasis)}</b><span>${U.fin.oasis}</span></div></div><div class="eacts"><button class="btn pill" data-new>${E[2]}</button></div></div>`;
+  id = 'END'; save(); token++; music('off'); FX.unveil(); const E = U.end; $('#tabs').className = ''; $('#head').className = ''; $('#board').innerHTML = ''; $('#npc').innerHTML = ''; $('#npc').dataset.who = ''; setBg('island', { kind: 'endcard' }); stage.dataset.kind = 'end'; stage.dataset.id = 'END';
+  $('#body').className = 'k-end'; $('#body').innerHTML = `<div class="endc fin"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h1>${E[0]}</h1><i class="ln"></i><p>${E[1]}</p><div class="fsum"><div><b>${st.item.length}</b><span>${U.shelf.cap}</span></div><div><b>${num(st.me)}</b><span>${U.fin.me}</span></div><div><b>${num(st.oasis)}</b><span>${U.fin.oasis}</span></div></div><div class="eacts">${st.stage >= 4 ? `<button class="btn" data-coast>${U.coast.enter[0]} ›</button>` : ''}<button class="btn pill" data-new>${E[2]}</button></div></div>`;
   stage.classList.add('done'); busy = false;
 }
 function pause() {
@@ -300,6 +302,7 @@ stage.addEventListener('click', e => {
     if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } return; }
     if (d.item && !e.target.closest('.gft')) return openCard(d.item); if ('uncard' in d) return closeCard();
     if ('back' in d) return back(); if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }
+    if ('coast' in d) return coast.open();
     if (d.tab) return openTab(d.tab); if (d.menu) return d.menu === 'oasis' ? 0 : toast(U.toast.menu); if (d.toast) return toast(U.toast[d.toast]);
     if ('snd' in d) { const k = toggle(); t.classList.toggle('off', k === 2); t.classList.toggle('half', k === 1); return toast(U.music[k]); }
     if (stage.dataset.kind === 'styles') {
@@ -322,7 +325,7 @@ function restore() {
   if (q.has('new') || q.has('s')) return;
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.v === 4 && (story.nodes[d.id] || d.id === 'END')) { id = d.id; st = { ...START(), ...d.st }; hist = d.hist || []; } } catch {}
 }
-function tgBack() { const b = window.Telegram?.WebApp?.BackButton; try { hist.length || $('#over').classList.contains('on') ? b?.show() : b?.hide(); } catch {} }
+function tgBack() { const b = window.Telegram?.WebApp?.BackButton; try { hist.length || $('#over').classList.contains('on') || coast.isOpen() ? b?.show() : b?.hide(); } catch {} }
 function telegram() {
   const tg = tgApp(); if (!tg) return false;
   try {
@@ -343,12 +346,14 @@ function menu() {
   m.innerHTML = `<div class="mbg"></div><div class="mbox"><div class="mbrand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h5 class="mtt">${M.title}</h5>
     <button class="mv" data-m="video"><img src="assets/video/intro.jpg" alt=""><i>▶</i><span><b>${M.video[0]}</b><em>${M.video[1]}</em></span></button>
     ${saved ? `<button class="mi cont" data-m="cont"><b>${M.cont[0]}</b><em>${M.cont[1]}</em></button>` : ''}
+    ${st.stage >= 4 ? `<button class="mi coast" data-m="coast"><s>◆</s><b>${U.coast.enter[0]}</b><em>${U.coast.enter[1]}</em></button>` : ''}
     ${M.days.map((d, i) => `<button class="mi ${i > 1 ? 'mlock' : ''}" data-m="${i < 2 ? 'd' + (i + 1) : ''}" ${i > 1 ? 'disabled' : ''}><s>${i + 1}</s><b>${d[0]}</b><em>${d[1]}</em></button>`).join('')}</div>`;
   stage.append(m); requestAnimationFrame(() => m.classList.add('on'));
   m.addEventListener('click', e => { const b = e.target.closest('[data-m]'), k = b?.dataset.m; if (!k) return; haptic('tap');
     if (k === 'video') return video();
     m.classList.remove('on'); setTimeout(() => m.remove(), 400);
     if (k === 'cont') return resume();
+    if (k === 'coast') { fromMenu = true; return coast.open(); }
     if (k === 'd1') return restart();
     if (k === 'd2') { const p = pathTo('d1.1', story); opened = []; id = p.id; st = p.s; hist = p.hist; last = null; shown.oasis = st.oasis; shown.me = st.me; busy = true; closeOver(); show(); } });
 }
@@ -358,7 +363,13 @@ function video() {
   stage.append(v); const el = v.querySelector('video'); el.play().catch(() => {});
   const close = () => { el.pause(); v.remove(); music('calm'); }; v.querySelector('.vx').onclick = close; el.onended = close;
 }
-if (q.has('s') || q.has('new') || navigator.webdriver) resume(); else menu();
+// «Золотой берег»: резиденция, соседи, паспорт и магазин (отдельный раздел поверх игры)
+let fromMenu = false;
+var coast = initCoast({ stage, U, ver: VER, img, num, get st() { return st; }, set: v => { st = v; }, save, toast, haptic, user: () => user,
+  money: () => { shown.me = st.me; }, onOpen: () => { stage.classList.add('coast'); tgBack(); }, onClose: () => { stage.classList.remove('coast'); tgBack(); if (fromMenu) { fromMenu = false; resume(); } } });
+if (q.has('money')) st = { ...st, me: +q.get('money') || 0 };   // для проверки покупок: ?money=50000
+if (q.has('coast')) { st = st.stage >= 4 ? st : { ...st, stage: 4 }; fromMenu = true; coast.open(); }
+else if (q.has('s') || q.has('new') || navigator.webdriver) resume(); else menu();
 // первые экраны (перелёт, телефон Генри) грузим сразу, пока игрок читает посадочный талон: без мигания при первом запуске
 if (story.order.indexOf(id) < 12) ['bg-takeoff', 'bg-fly', 'bg-land3', 'bg-land', 'henry'].forEach(k => pre(img(k)));
 window.__game = { get id() { return id; }, get st() { return st; }, story, press, snap, get done() { return stage.classList.contains('done') && !busy; } };
