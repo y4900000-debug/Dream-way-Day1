@@ -561,3 +561,13 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 .co-world .flagc{animation:coflag2 2.4s linear infinite!important}@keyframes coflag2{0%,100%{transform:skewY(-3deg) scaleX(.98)}25%{transform:skewY(0) scaleX(1.01)}50%{transform:skewY(3deg) scaleX(.98)}75%{transform:skewY(0) scaleX(1.01)}}
 .co-trf .mv{transform-origin:50% 50%}.co-trf svg.mv{width:auto;height:auto}
 .co-bar>.co-btn:only-child{flex:1}
+/* живые предметы (перенесено из магазина резиденций) */
+.co-world .co-pup,.co-world .co-fxc{position:absolute;pointer-events:none}.co-world .co-fxc{z-index:150}
+.co-world img.itl.pz{visibility:hidden}
+.co-world .mv-fly{animation:cofly 12s ease-in-out infinite alternate}@keyframes cofly{to{transform:translateY(-60%)}}
+.co-world .mv-fly2{animation:cofly2 12s ease-in-out infinite alternate}@keyframes cofly2{to{transform:translateY(-50%)}}
+.co-world .mv-sail{animation:cosail 4.6s ease-in-out infinite alternate;transform-origin:50% 82%}@keyframes cosail{from{transform:translateY(-.9%) rotate(-.75deg)}to{transform:translateY(1.1%) rotate(.75deg)}}
+.co-world .mv-bob{animation:cobob2 5.2s ease-in-out infinite;transform-origin:50% 88%}@keyframes cobob2{0%,100%{transform:translate(-1.2%,0) rotate(-3.4deg)}25%{transform:translate(0,-3.4%) rotate(0)}50%{transform:translate(1.2%,.6%) rotate(3.4deg)}75%{transform:translate(0,3%) rotate(0)}}
+.co-world .b-balloon{animation:none}
+.co-spot{animation:none!important;background:rgba(232,193,90,.06)!important;opacity:.75!important}
+.co-pw .co-map{touch-action:none}

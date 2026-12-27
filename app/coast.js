@@ -1,6 +1,8 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
+import { initFX, motion } from './coastfx.js?v=e2fcda4a';
 export function initCoast(A) {
+  const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
   const C = A.U.coast, $ = s => root.querySelector(s), num = A.num, img = A.img;
   const pic = k => `assets/coast/${k}.webp?v=${A.ver}`;
@@ -27,13 +29,13 @@ export function initCoast(A) {
     await load(); if (!root) { root = document.createElement('div'); root.id = 'coast'; A.stage.append(root); root.addEventListener('click', click); swipe(); }
     nav = [view0 || { v: 'home' }]; plotAt = 2; view = null; root.className = 'on'; A.onOpen?.(); render();
   }
-  function close() { clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(); }
+  function close() { FX.stop(); panoV = null; clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(); }
   const isOpen = () => !!root && root.classList.contains('on');
   function go(v) { nav.push(v); render(); A.haptic('tap'); }
   function back() { if (dlv) return; if (nav.length > 1) { nav.pop(); render(); } else close(); return true; }
 
   // ---------- карта ----------
-  let view = null;   // приближение на своём участке: {z, vx, vy}
+  let view = null, shownList = [];   // приближение на своём участке: {z, vx, vy}
   function mapHTML(list, hi, o = {}) {   // o.w — мини-карта шириной o.w, сверху o.y0; o.f — приблизить к точке; o.pano — весь берег
     const H = A.stage.offsetHeight, p = o.w ? D.plots[2] : D.plots[plotAt];
     let k, tx, ty;
@@ -44,11 +46,12 @@ export function initCoast(A) {
     const tiles = D.tiles.map(([x, w], i) => `<img src="${pic('base' + i)}" style="left:${x}px;top:0;width:${w + 1}px;height:${D.H}px" alt="">`).join('');
     const vil = D.plots.filter(q => built(q.style)).map(q => { const v = D.villas[q.style]; return `<img class="vl" src="${pic('villa-' + q.style)}" style="left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px" alt="">`; }).join('');
     const its = list.map(r => r.grp === 'flag' ? `<img class="itl pole" src="${pic('it-pole')}" style="left:${D.pole.x}px;top:${D.pole.y}px;width:${D.pole.w}px;height:${D.pole.h}px;z-index:108" alt=""><img class="itl flagc${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:109" alt="">`
-      : `<img class="itl b-${r.id}${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
+      : `<img class="itl ${motion(r.id)}${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
     const sx = Math.max(0, p.cx - 2600), sw = Math.min(D.W, p.cx + 2600) - sx, sy = 3150, sh = D.H - sy;
-    const msk = n => `width:${sw}px;height:${sh}px;left:${sx}px;top:${sy}px;--m:url(${pic('x').replace('x.webp', n)});--mp:-${sx}px -${sy}px;--ms:${D.W}px ${D.H}px`;
+    const msk = n => `width:${sw}px;height:${sh}px;left:${sx}px;top:${sy}px;--m:url(${new URL(pic('x').replace('x.webp', n), location.href).href});--mp:-${sx}px -${sy}px;--ms:${D.W}px ${D.H}px`;
     const fx = o.w || o.pano ? '' : `<div class="co-sea" style="${msk('sea-mask.png')}"><i></i></div><div class="co-foam" style="${msk('foam-mask.png')}"><i></i></div>`
-      + (built('lagoon') ? `<div class="co-fall" style="left:${D.fx.fall[0]}px;top:${D.fx.fall[1]}px;width:${D.fx.fall[2]}px;height:${D.fx.fall[3]}px"><i></i></div>` : '') + '<div class="co-trf"></div>';
+      + '<div class="co-trf"></div>';
+    if (!o.w) shownList = list;
     return `<div class="co-map${o.w ? ' mini' : ''}${o.pano ? ' pano' : ''}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${fx}${vil}${its}</div></div>`;
   }
   // движение на дороге: машины по двум полосам и велосипедист по велодорожке
@@ -196,7 +199,10 @@ export function initCoast(A) {
     if (!root) return; const v = nav[nav.length - 1]; const sc = $('.co-page.scroll')?.scrollTop || 0;
     root.dataset.v = v.v; root.innerHTML = V[v.v]();
     if (keep) { const p = $('.co-page.scroll'); if (p) p.scrollTop = sc; }
-    if (root.querySelector('.co-trf')) traffic(); if (v.v === 'home' || v.v === 'future') pinch();
+    FX.stop(); if (root.querySelector('.co-trf')) traffic();
+    if (v.v === 'home' || v.v === 'future') pinch(homeCfg()); else if (v.v === 'pano') pinch(panoCfg());
+    const wl = root.querySelector('.co-map:not(.mini) .co-world');
+    if (wl && built('lagoon') && (v.v !== 'home' || plotAt === 2 || v.v === 'pano')) { const ids = new Set(shownList.map(r => r.id)); FX.mount(wl, 'lagoon', id => id === 'villa' ? true : ids.has(id), id => pic('it-' + id)); }
     const s = $('[data-search]'); if (s) { s.addEventListener('input', () => { v.q = s.value; render(true); const n = $('[data-search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }
   }
 
@@ -264,26 +270,32 @@ export function initCoast(A) {
   }
   function swipe() {}
   // два пальца — приблизить, один палец при приближении — двигать; при обычном масштабе листание к соседям
-  function pinch() {
-    const m = root.querySelector('.co-map'), w = root.querySelector('.co-world'); if (!m || !w) return;
-    const H = A.stage.offsetHeight, k0 = H / D.H, sc = () => A.stage.getBoundingClientRect().width / 780 || 1, P = new Map();
+  // приближение двумя пальцами и перетаскивание одним; на своём участке и на всём берегу
+  function homeCfg() { const H = A.stage.offsetHeight, cx = D.plots[plotAt].cx;
+    return { VW: 780, VH: H, k0: H / D.H, loc: (x, y) => [x, y], dl: (dx, dy) => [dx, dy], get: () => view || { z: 1, vx: cx, vy: D.H / 2 }, set: v => { view = v.z > 1.01 ? v : null; }, bx: k => [cx - 1500, cx + 1500], swipe: 1 }; }
+  function panoCfg() { const H = A.stage.offsetHeight;
+    return { VW: H, VH: 780, k0: H / D.W, loc: (x, y) => [y, 780 - x], dl: (dx, dy) => [dy, -dx], get: () => panoV || { z: 1, vx: D.W / 2, vy: D.H / 2 }, set: v => { panoV = v.z > 1.01 ? v : null; }, bx: k => [H / 2 / k, D.W - H / 2 / k] }; }
+  function pinch(C) {
+    const m = root.querySelector('.co-map:not(.mini)'), w = m?.querySelector('.co-world'); if (!m || !w) return;
+    const { VW, VH, k0 } = C, sc = () => A.stage.getBoundingClientRect().width / 780 || 1, P = new Map();
     let g = null;
-    const toSt = (x, y) => { const r = A.stage.getBoundingClientRect(), s1 = sc(); return [(x - r.left) / s1, (y - r.top) / s1]; };
-    const cur = () => view || { z: 1, vx: D.plots[plotAt].cx, vy: D.H / 2 };
-    const apply = v => { const k = k0 * v.z; v.vx = Math.max(D.plots[plotAt].cx - 1500, Math.min(D.plots[plotAt].cx + 1500, v.vx)); v.vy = Math.max(H / 2 / k, Math.min(D.H - H / 2 / k, v.vy));
-      w.style.transition = 'none'; w.style.transform = `translate(${Math.round(390 - v.vx * k)}px,${Math.round(H / 2 - v.vy * k)}px) scale(${k})`; view = v.z > 1.01 ? v : null; m.classList.toggle('zm', v.z > 1.6); };
-    m.classList.toggle('zm', cur().z > 1.6);
-    m.addEventListener('wheel', e => { e.preventDefault(); const v = { ...cur() }; v.z = Math.max(1, Math.min(3.5, v.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); apply(v); }, { passive: false });
+    const toL = (x, y) => { const r = A.stage.getBoundingClientRect(), s1 = sc(); return C.loc((x - r.left) / s1, (y - r.top) / s1); };
+    const cur = () => C.get();
+    const apply = v => { const k = k0 * v.z, [x0, x1] = C.bx(k); v.vx = Math.max(x0, Math.min(x1, v.vx));
+      v.vy = D.H * k <= VH ? D.H / 2 : Math.max(VH / 2 / k, Math.min(D.H - VH / 2 / k, v.vy));
+      w.style.transition = 'none'; w.style.transform = `translate(${Math.round(VW / 2 - v.vx * k)}px,${Math.round(VH / 2 - v.vy * k)}px) scale(${k})`; C.set(v); m.classList.toggle('zm', v.z > 1.6); };
+    if (cur().z > 1.01) apply({ ...cur() });
+    m.addEventListener('wheel', e => { e.preventDefault(); const v = { ...cur() }; v.z = Math.max(1, Math.min(4, v.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); apply(v); }, { passive: false });
     m.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     m.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]); m.setPointerCapture?.(e.pointerId);
-      const v = { ...cur() }; if (P.size === 2) { const [a, b] = [...P.values()], [sx, sy] = toSt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = k0 * v.z; g = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v, fx: v.vx + (sx - 390) / k, fy: v.vy + (sy - H / 2) / k }; } else g = { x: e.clientX, y: e.clientY, v, t: performance.now() }; });
+      const v = { ...cur() }; if (P.size === 2) { const [a, b] = [...P.values()], [lx, ly] = toL((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = k0 * v.z; g = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v, fx: v.vx + (lx - VW / 2) / k, fy: v.vy + (ly - VH / 2) / k }; } else g = { x: e.clientX, y: e.clientY, v, t: performance.now() }; });
     m.addEventListener('pointermove', e => { if (!P.has(e.pointerId) || !g) return; P.set(e.pointerId, [e.clientX, e.clientY]);
-      if (P.size >= 2 && g.d) { const [a, b] = [...P.values()]; const z = Math.max(1, Math.min(3.5, g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d)); const k = k0 * z, s1 = sc();
-        const [sx, sy] = toSt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); void s1; apply({ z, vx: g.fx - (sx - 390) / k, vy: g.fy - (sy - H / 2) / k }); }
-      else if (P.size === 1 && g.v.z > 1.01) { const k = k0 * g.v.z, s1 = sc(); apply({ z: g.v.z, vx: g.v.vx - (e.clientX - g.x) / s1 / k, vy: g.v.vy - (e.clientY - g.y) / s1 / k }); } });
+      if (P.size >= 2 && g.d) { const [a, b] = [...P.values()]; const z = Math.max(1, Math.min(4, g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d)), k = k0 * z;
+        const [lx, ly] = toL((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); apply({ z, vx: g.fx - (lx - VW / 2) / k, vy: g.fy - (ly - VH / 2) / k }); }
+      else if (P.size === 1 && g.v.z > 1.01) { const k = k0 * g.v.z, s1 = sc(), [dx, dy] = C.dl((e.clientX - g.x) / s1, (e.clientY - g.y) / s1); apply({ z: g.v.z, vx: g.v.vx - dx / k, vy: g.v.vy - dy / k }); } });
     const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
-      if (P.size === 0 && g && !g.d && g.v.z <= 1.01 && root.dataset.v === 'home') { const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); view = null; A.haptic('light'); render(); return; } }
-      if (P.size === 0 && g && !g.d && performance.now() - g.t < 260 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) { if (m._tap && performance.now() - m._tap < 320) { view = null; render(); return; } m._tap = performance.now(); }
+      if (C.swipe && P.size === 0 && g && !g.d && g.v.z <= 1.01 && root.dataset.v === 'home') { const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); view = null; A.haptic('light'); render(); return; } }
+      if (P.size === 0 && g && !g.d && performance.now() - g.t < 260 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) { if (m._tap && performance.now() - m._tap < 320) { C.set({ z: 1 }); render(); return; } m._tap = performance.now(); }
       if (P.size === 0) g = null; else { const [a] = [...P.values()]; g = { x: a[0], y: a[1], v: { ...cur() }, t: 0 }; } };
     m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
   }
