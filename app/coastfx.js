@@ -78,7 +78,7 @@ const FXK = {
   ring(x, e, t) { for (let k = 0; k < 2; k++) { const u = fr(t / 2.4 + k / 2); x.globalAlpha = .55 * (1 - u); x.strokeStyle = water; x.lineWidth = 1.1; x.beginPath(); x.ellipse(e.p[0], e.p[1], 3 + e.w * u, (3 + e.w * u) * .4, 0, 0, 6.3); x.stroke(); } },
   prop(x, e, t) { const A = [(e.b[0] - e.a[0]) / 2, (e.b[1] - e.a[1]) / 2], B = [-A[1] * .5, A[0] * .5], [X, Y] = e.p, pt = a => [X + A[0] * Math.cos(a) + B[0] * Math.sin(a), Y + A[1] * Math.cos(a) + B[1] * Math.sin(a)];
     x.beginPath(); for (let k = 0; k <= 24; k++) { const p = pt(k / 24 * 6.283); k ? x.lineTo(...p) : x.moveTo(...p); } x.globalAlpha = 1; x.fillStyle = 'rgba(235,240,245,.2)'; x.fill(); x.strokeStyle = 'rgba(235,240,245,.35)'; x.lineWidth = .8; x.stroke();
-    const a = t * 17; for (let k = 0; k < 7; k++) { x.globalAlpha = .5 - .065 * k; x.strokeStyle = '#4b4a4c'; x.lineWidth = 2; const p = pt(a - k * .11), q = pt(a - k * .11 + 3.1416); x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.stroke(); }
+    const a = t * 2.6; for (let k = 0; k < 3; k++) { x.globalAlpha = .85 - .3 * k; x.strokeStyle = '#4b4a4c'; x.lineWidth = 2; const p = pt(a - k * .11), q = pt(a - k * .11 + 3.1416); x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.stroke(); }
     x.globalAlpha = 1; x.fillStyle = '#8d9298'; x.beginPath(); x.arc(X, Y, 2.4, 0, 6.3); x.fill(); },
 };
 

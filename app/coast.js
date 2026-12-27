@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=00366dfd';
+import { initFX, motion } from './coastfx.js?v=e3752537';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -27,6 +27,7 @@ export function initCoast(A) {
   async function load() { if (!D) D = await fetch('data/coast.json?v=' + A.ver).then(r => r.json()); }
   async function open(view0) {
     await load(); if (!root) { root = document.createElement('div'); root.id = 'coast'; A.stage.append(root); root.addEventListener('click', click); swipe(); }
+    if (!S().m1) setC({ owned: S().owned.filter(i => i !== 'serpent'), m1: 1 });   // разово: змей снят, чтобы купить заново
     nav = [view0 || { v: 'home' }]; plotAt = 2; view = null; root.className = 'on'; A.onOpen?.(); render();
   }
   function close() { FX.stop(); panoV = null; clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(); }
@@ -194,9 +195,15 @@ export function initCoast(A) {
   const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
 
   function render(keep) {
-    if (!root) return; const v = nav[nav.length - 1]; const sc = $('.co-page.scroll')?.scrollTop || 0;
+    if (!root) return; const v = nav[nav.length - 1]; const sc = $('.co-page.scroll')?.scrollTop || 0, prev = root.dataset.v;
+    const strips = '.co-tabs,.co-cats,.co-feed,.co-fl', hs = prev === v.v ? [...root.querySelectorAll(strips)].map(e => e.scrollLeft) : [];
+    const old = keep === 'pan' && prev === 'home' && v.v === 'home' ? root.querySelector('.co-map:not(.mini)') : null;
     root.dataset.v = v.v; root.innerHTML = V[v.v]();
-    if (keep) { const p = $('.co-page.scroll'); if (p) p.scrollTop = sc; }
+    root.querySelectorAll(strips).forEach((e, i) => { if (hs[i]) e.scrollLeft = hs[i]; });
+    if (keep === true) { const p = $('.co-page.scroll'); if (p) p.scrollTop = sc; }
+    if (old) {   // соседний участок: та же карта едет вбок, ничего не перезагружается
+      root.querySelector('.co-map').replaceWith(old); const w = old.querySelector('.co-world'), H = A.stage.offsetHeight, k = H / D.H;
+      old.classList.remove('zm'); w.style.transition = ''; w.style.transform = `translate(${Math.round(390 - D.plots[plotAt].cx * k)}px,0px) scale(${k})`; return; }
     FX.stop(); if (root.querySelector('.co-trf')) traffic();
     if (v.v === 'home' || v.v === 'future') pinch(homeCfg()); else if (v.v === 'pano') pinch(panoCfg());
     const wl = root.querySelector('.co-map:not(.mini) .co-world');
@@ -228,7 +235,7 @@ export function initCoast(A) {
       if (idx >= dlv.items.length) { clearInterval(timer); dlv = null; A.haptic('success'); if (place()) render(); else if (nav[nav.length - 1].v === 'track') { nav[nav.length - 1] = { v: 'deliver' }; render(); } return; }
       dlv.phase = loc > per * .55 ? 'in' : 'fly'; dlv.left = dlv.items.slice(idx); if (dlv.left[0] !== cur) { cur = dlv.left[0]; el = null; if (place()) render(); }
       const tm = root.querySelectorAll('[data-tm]'); tm.forEach(e => e.textContent = mmss(dlv.rest)); root.querySelectorAll('.co-ban u,.co-step u').forEach(u => u.style.width = dlv.pct + '%');
-      const bt = $('.co-ban b'); if (bt) bt.textContent = dlv.phase === 'in' ? C.installing : `${C.orderN} №${dlv.n} · ${C.flying}`;
+      const bt = $('.co-ban b'); if (bt) bt.textContent = cur === 'serpent' ? C.rise : dlv.phase === 'in' ? C.installing : `${C.orderN} №${dlv.n} · ${C.flying}`;
       if (place()) { if (!el) el = rig(it(cur)); move(el, it(cur), loc / per); }
     }, 50);
   }
@@ -242,7 +249,10 @@ export function initCoast(A) {
     if (!g) return; const it_ = g.querySelector('.cit'), dr = g.querySelector('.cdr'); const ease = x => 1 - (1 - x) ** 3;
     let lift, dx = 0, drop = false;
     if (p < .45) lift = 1700 - ease(p / .45) * 1150; else if (p < .8) lift = 550 - ease((p - .45) / .35) * 550; else { lift = 0; drop = true; }
-    g.style.left = r.x + 'px'; g.style.top = r.y + 'px'; g.style.zIndex = 60;
+    g.style.left = r.x + 'px'; g.style.top = r.y + 'px'; g.style.zIndex = 400;
+    if (r.id === 'serpent') {   // морской змей не летит, а поднимается из-под воды
+      g.style.zIndex = 10 + r.z; g.style.width = r.w + 'px'; g.style.height = r.h + 'px'; g.classList.add('rise'); dr.style.display = 'none';
+      const u = Math.min(1, p / .75), e = 1 - (1 - u) ** 2; it_.style.transform = `translateY(${Math.round((1 - e) * r.h * .95)}px)`; it_.style.opacity = String(Math.min(1, u * 3)); return; }
     it_.style.transform = `translateY(${-lift}px)`;
     if (drop) { const q = (p - .8) / .2; dr.style.transform = `translate(${q * 900}px,${-q * 1400}px)`; dr.style.opacity = String(1 - q * .6); } else dr.style.transform = `translateY(${-lift}px)`;
   }
@@ -251,7 +261,7 @@ export function initCoast(A) {
   function click(e) {
     e.stopPropagation(); const t = e.target.closest('button,[data-add],[data-item]'); if (!t) return; const d = t.dataset;
     if ('add' in d && d.add) { e.stopPropagation(); return add(d.add); }
-    if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); view = null; A.haptic('light'); return render(); }
+    if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); view = null; A.haptic('light'); return render('pan'); }
     if (d.nb) return A.haptic('light');
     if (d.toast) return A.toast(C.toasts[d.toast]);
     if ('back' in d) return back();
@@ -270,8 +280,8 @@ export function initCoast(A) {
   function swipe() {}
   // два пальца — приблизить, один палец при приближении — двигать; при обычном масштабе листание к соседям
   // приближение двумя пальцами и перетаскивание одним; на своём участке и на всём берегу
-  function homeCfg() { const H = A.stage.offsetHeight, cx = D.plots[plotAt].cx;
-    return { VW: 780, VH: H, k0: H / D.H, loc: (x, y) => [x, y], dl: (dx, dy) => [dx, dy], get: () => view || { z: 1, vx: cx, vy: D.H / 2 }, set: v => { view = v.z > 1.01 ? v : null; }, bx: k => [cx - 1500, cx + 1500], swipe: 1 }; }
+  function homeCfg() { const H = A.stage.offsetHeight, cx = () => D.plots[plotAt].cx;
+    return { VW: 780, VH: H, k0: H / D.H, loc: (x, y) => [x, y], dl: (dx, dy) => [dx, dy], get: () => view || { z: 1, vx: cx(), vy: D.H / 2 }, set: v => { view = v.z > 1.01 ? v : null; }, bx: k => [cx() - 1500, cx() + 1500], swipe: 1 }; }
   function panoCfg() { const H = A.stage.offsetHeight;
     return { VW: H, VH: 780, k0: H / D.W, loc: (x, y) => [y, 780 - x], dl: (dx, dy) => [dy, -dx], get: () => panoV || { z: 1, vx: D.W / 2, vy: D.H / 2 }, set: v => { panoV = v.z > 1.01 ? v : null; }, bx: k => [H / 2 / k, D.W - H / 2 / k] }; }
   function pinch(C) {
@@ -293,7 +303,7 @@ export function initCoast(A) {
         const [lx, ly] = toL((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); apply({ z, vx: g.fx - (lx - VW / 2) / k, vy: g.fy - (ly - VH / 2) / k }); }
       else if (P.size === 1 && g.v.z > 1.01) { const k = k0 * g.v.z, s1 = sc(), [dx, dy] = C.dl((e.clientX - g.x) / s1, (e.clientY - g.y) / s1); apply({ z: g.v.z, vx: g.v.vx - dx / k, vy: g.v.vy - dy / k }); } });
     const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
-      if (C.swipe && P.size === 0 && g && !g.d && g.v.z <= 1.01 && root.dataset.v === 'home') { const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); view = null; A.haptic('light'); render(); return; } }
+      if (C.swipe && P.size === 0 && g && !g.d && g.v.z <= 1.01 && root.dataset.v === 'home') { const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); view = null; A.haptic('light'); render('pan'); return; } }
       if (P.size === 0 && g && !g.d && performance.now() - g.t < 260 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) { if (m._tap && performance.now() - m._tap < 320) { C.set({ z: 1 }); render(); return; } m._tap = performance.now(); }
       if (P.size === 0) g = null; else { const [a] = [...P.values()]; g = { x: a[0], y: a[1], v: { ...cur() }, t: 0 }; } };
     m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);

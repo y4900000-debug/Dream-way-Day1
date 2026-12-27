@@ -578,3 +578,10 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 .co-world .mv-fly,.co-world .mv-fly2,.co-world .mv-sail,.co-world .mv-bob{will-change:transform;backface-visibility:hidden}
 .co-world .mv-fly{animation:cofly3 9s ease-in-out infinite alternate}@keyframes cofly3{from{transform:translateY(0)}to{transform:translateY(-18%)}}
 .co-world .mv-fly2{animation:cofly3 11s ease-in-out infinite alternate}
+/* 27.12 20:20: змей из воды, эксклюзив не закрывает картинку */
+.co-rig.rise{overflow:hidden}
+.co-card .co-badge{font:800 22px/1 Manrope!important;padding:5px 10px!important;left:8px;top:8px;z-index:2}
+.co-card.ex .im>img,.co-card .co-badge~img{top:20%;bottom:3%;height:auto;inset:20% 6% 3%}
+.co-grid.g3 .co-card .co-badge{font-size:19px!important;padding:4px 7px!important;left:6px;top:6px}
+.co-grid.g3 .co-card.ex .im>img{inset:24% 5% 3%}
+.co-card .tick{font-size:40px!important;right:8px;bottom:4px}
