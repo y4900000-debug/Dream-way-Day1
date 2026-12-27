@@ -45,26 +45,31 @@ export function initCoast(A) {
     const vil = D.plots.filter(q => built(q.style)).map(q => { const v = D.villas[q.style]; return `<img class="vl" src="${pic('villa-' + q.style)}" style="left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px" alt="">`; }).join('');
     const its = list.map(r => r.grp === 'flag' ? `<img class="itl pole" src="${pic('it-pole')}" style="left:${D.pole.x}px;top:${D.pole.y}px;width:${D.pole.w}px;height:${D.pole.h}px;z-index:108" alt=""><img class="itl flagc${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:109" alt="">`
       : `<img class="itl b-${r.id}${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
-    const fx = o.w ? '' : `<div class="co-sea" style="width:${D.W}px;height:${D.H}px;--m:url(${pic('x').replace('x.webp', 'sea-mask.png')})"><i></i><i class="b"></i></div><div class="co-foam" style="width:${D.W}px;height:${D.H}px;--m:url(${pic('x').replace('x.webp', 'foam-mask.png')})"><i></i></div>`
-      + (built('lagoon') ? `<div class="co-fall" style="left:${D.fx.fall[0]}px;top:${D.fx.fall[1]}px;width:${D.fx.fall[2]}px;height:${D.fx.fall[3]}px"></div>` : '') + '<div class="co-trf"></div>';
+    const sx = Math.max(0, p.cx - 2600), sw = Math.min(D.W, p.cx + 2600) - sx, sy = 3150, sh = D.H - sy;
+    const msk = n => `width:${sw}px;height:${sh}px;left:${sx}px;top:${sy}px;--m:url(${pic('x').replace('x.webp', n)});--mp:-${sx}px -${sy}px;--ms:${D.W}px ${D.H}px`;
+    const fx = o.w || o.pano ? '' : `<div class="co-sea" style="${msk('sea-mask.png')}"><i></i></div><div class="co-foam" style="${msk('foam-mask.png')}"><i></i></div>`
+      + (built('lagoon') ? `<div class="co-fall" style="left:${D.fx.fall[0]}px;top:${D.fx.fall[1]}px;width:${D.fx.fall[2]}px;height:${D.fx.fall[3]}px"><i></i></div>` : '') + '<div class="co-trf"></div>';
     return `<div class="co-map${o.w ? ' mini' : ''}${o.pano ? ' pano' : ''}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${fx}${vil}${its}</div></div>`;
   }
   // движение на дороге: машины по двум полосам и велосипедист по велодорожке
   let trfRaf = 0;
   function polyLen(P) { let L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return L; }
-  function at(P, L, d, off) { d = ((d % L.at(-1)) + L.at(-1)) % L.at(-1); let i = 1; while (L[i] < d) i++; const a = P[i - 1], b = P[i], t = (d - L[i - 1]) / (L[i] - L[i - 1]); const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy); return [a[0] + dx * t - dy / n * off, a[1] + dy * t + dx / n * off, dx]; }
+  function at(P, L, d, off) { d = ((d % L.at(-1)) + L.at(-1)) % L.at(-1); let i = 1; while (L[i] < d) i++; const a = P[i - 1], b = P[i], t = (d - L[i - 1]) / (L[i] - L[i - 1]); const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy); return [a[0] + dx * t - dy / n * off, a[1] + dy * t + dx / n * off, Math.atan2(dy, dx)]; }
+  const carSVG = c => `<svg class="mv" viewBox="0 0 170 76" width="170" height="76"><rect x="4" y="9" width="12" height="9" rx="2" fill="#111"/><rect x="4" y="58" width="12" height="9" rx="2" fill="#111"/><rect x="128" y="9" width="14" height="9" rx="2" fill="#111"/><rect x="128" y="58" width="14" height="9" rx="2" fill="#111"/><rect x="2" y="13" width="164" height="50" rx="20" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="M104 19h20q10 19 0 38h-20q6-19 0-38z" fill="#1d2a3a"/><path d="M30 21h16q-5 17 0 34h-16q-5-17 0-34z" fill="#1d2a3a"/><rect x="50" y="20" width="50" height="36" rx="8" fill="${c}" style="filter:brightness(.88)"/><rect x="158" y="18" width="6" height="10" rx="2" fill="#fff6c8"/><rect x="158" y="48" width="6" height="10" rx="2" fill="#fff6c8"/><rect x="2" y="18" width="4" height="9" fill="#d23"/><rect x="2" y="49" width="4" height="9" fill="#d23"/></svg>`;
+  const bikeSVG = `<svg class="mv cyc" viewBox="0 0 120 50" width="120" height="50"><rect x="2" y="22" width="40" height="6" rx="3" fill="#222"/><rect x="78" y="22" width="40" height="6" rx="3" fill="#222"/><rect x="30" y="23" width="60" height="4" fill="#555"/><rect x="84" y="10" width="4" height="30" rx="2" fill="#333"/><ellipse cx="58" cy="25" rx="17" ry="19" fill="#ff5a1f"/><circle cx="72" cy="25" r="10" fill="#ffd400" stroke="#222" stroke-width="2"/><path d="M60 9l22 4M60 41l22-4" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/></svg>`;
   function traffic() {
     cancelAnimationFrame(trfRaf); const box = root.querySelector('.co-trf'); if (!box) return;
     const R = D.fx.road, B = D.fx.bike, LR = polyLen(R), LB = polyLen(B);
-    const movers = [{ k: 'car3', P: R, L: LR, v: 210, off: 26, d: 1400 }, { k: 'car5', P: R, L: LR, v: -260, off: -26, d: 6200 }, { k: 'car2', P: R, L: LR, v: 240, off: 26, d: 8800 }, { bike: 1, P: B, L: LB, v: 70, off: 0, d: 3900 }];
-    box.innerHTML = movers.map(m => m.bike ? `<svg class="mv bk" viewBox="0 0 60 60" width="60" height="60"><circle cx="14" cy="44" r="11" fill="none" stroke="#222" stroke-width="4"/><circle cx="46" cy="44" r="11" fill="none" stroke="#222" stroke-width="4"/><path d="M14 44l12-20h14l6 20M26 24l-4-8h8" stroke="#e8c15a" stroke-width="4" fill="none"/><circle cx="34" cy="10" r="6" fill="#f2c9a0"/><path d="M33 16l-5 12 10 6" stroke="#2b6cb0" stroke-width="6" fill="none" stroke-linecap="round"/></svg>` : `<img class="mv" src="${pic('it-' + m.k)}" alt="">`).join('');
-    const els = [...box.children]; let t0 = performance.now();
+    const movers = [{ c: '#f4f4f2', P: R, L: LR, v: 260, off: 30, d: 4300 }, { c: '#c8202c', P: R, L: LR, v: -230, off: -30, d: 6600 }, { c: '#1b1f27', P: R, L: LR, v: 300, off: 30, d: 1200 }, { bike: 1, P: B, L: LB, v: 90, off: 0, d: 4500 }];
+    box.innerHTML = movers.map(m => m.bike ? bikeSVG : carSVG(m.c)).join('');
+    const els = [...box.children], t0 = performance.now();
     const step = now => { if (!box.isConnected) return; const t = (now - t0) / 1000;
-      movers.forEach((m, i) => { const [x, y, dx] = at(m.P, m.L, m.d + m.v * t, m.off); const e = els[i]; const w = m.bike ? 60 : 120; const flip = (m.v > 0) === (dx > 0) ? 1 : -1;
-        const h = e.offsetHeight || 60; e.style.transform = `translate(${x - w / 2}px,${y - (m.bike ? h * .9 : h / 2)}px) scaleX(${m.bike ? flip : -flip})`; });
+      movers.forEach((m, i) => { const [x, y, ang] = at(m.P, m.L, m.d + m.v * t, m.off), w = m.bike ? 120 : 170, h = m.bike ? 50 : 76;
+        els[i].style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${ang + (m.v < 0 ? Math.PI : 0)}rad)`; });
       trfRaf = requestAnimationFrame(step); };
     trfRaf = requestAnimationFrame(step);
   }
+
   const mine = () => S().owned.map(it).filter(Boolean).filter(r => !dlv || !dlv.left.includes(r.id));
   const fullList = () => { const g = {}; D.items.forEach(r => g[r.grp] = r); return Object.values(g); };
   const top = (loc) => `<div class="co-top"><div class="co-pl"><img src="${A.user().photo}" alt=""><div><small>${C.role}</small><b>@${esc(A.user().name)}</b></div></div>${loc ? `<div class="co-loc">◆  ${loc}  ◆</div>` : ''}</div>`;
@@ -78,14 +83,14 @@ export function initCoast(A) {
   const V = {
     home() {   // участок игрока и соседи
       const p = D.plots[plotAt], me = p.style === 'lagoon', b = built(p.style), name = C.styles[p.style];
-      const loc = b ? `${name} · ${C.plot} №${p.n}` : `${C.plot} №${p.n} · ${C.free}`;
+      const loc = b ? `${name} · ${C.plot} №${p.n}` : `${C.plot} №${p.n}`;
       const arrows = `<button class="co-sw l" data-plot="-1" ${plotAt === 0 ? 'disabled' : ''}>‹</button><button class="co-sw r" data-plot="1" ${plotAt === 4 ? 'disabled' : ''}>›</button>`;
       let bar;
       if (me && b) bar = `<div class="co-bar">${acc()}<button class="co-btn alt" data-go="stat">${C.statusB}</button><button class="co-btn" data-go="shop">${C.shop}</button></div>`;
-      else if (!b) bar = `<div class="co-bar"><div class="co-free"><b>${C.plot} №${p.n} · ${C.free}</b><span>${C.side[plotAt]}</span></div><button class="co-btn" data-toast="build">${C.build} ›</button></div>`;
+      else if (!b) bar = `<div class="co-bar"><button class="co-btn" data-toast="build">${C.build} ›</button></div>`;
       else bar = `<div class="co-bar"><div class="co-free"><b>${name}</b><span>${C.soonNb}</span></div></div>`;
-      const spot = !b ? `<div class="co-spot"><i>+</i><span>${C.willStand}<br>«${name}»</span></div>` : '';
-      const tools = `<button class="co-exit" data-exit="1">‹ ${C.exit}</button><button class="co-rot" data-go="pano" aria-label="${C.pano}"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" fill="none" stroke="#e8c15a" stroke-width="3.5"/><path d="M14 8a16 16 0 0 1 24 4M38 4v8h-8M34 40a16 16 0 0 1-24-4M10 44v-8h8" fill="none" stroke="#e8c15a" stroke-width="3.5"/></svg></button>`;
+      const spot = !b ? `<div class="co-spot"><i>+</i></div>` : '';
+      const tools = `<button class="co-exit" data-exit="1">‹ ${C.exit}</button>${me ? `<button class="co-rot" data-go="pano" aria-label="${C.pano}"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" fill="none" stroke="#e8c15a" stroke-width="3.5"/><path d="M14 8a16 16 0 0 1 24 4M38 4v8h-8M34 40a16 16 0 0 1-24-4M10 44v-8h8" fill="none" stroke="#e8c15a" stroke-width="3.5"/></svg></button>` : ''}`;
       return mapHTML(mine(), null, { live: 1 }) + top(loc) + arrows + spot + tools + bar;
     },
     stat() {
@@ -263,14 +268,18 @@ export function initCoast(A) {
     const m = root.querySelector('.co-map'), w = root.querySelector('.co-world'); if (!m || !w) return;
     const H = A.stage.offsetHeight, k0 = H / D.H, sc = () => A.stage.getBoundingClientRect().width / 780 || 1, P = new Map();
     let g = null;
+    const toSt = (x, y) => { const r = A.stage.getBoundingClientRect(), s1 = sc(); return [(x - r.left) / s1, (y - r.top) / s1]; };
     const cur = () => view || { z: 1, vx: D.plots[plotAt].cx, vy: D.H / 2 };
     const apply = v => { const k = k0 * v.z; v.vx = Math.max(D.plots[plotAt].cx - 1500, Math.min(D.plots[plotAt].cx + 1500, v.vx)); v.vy = Math.max(H / 2 / k, Math.min(D.H - H / 2 / k, v.vy));
-      w.style.transition = 'none'; w.style.transform = `translate(${Math.round(390 - v.vx * k)}px,${Math.round(H / 2 - v.vy * k)}px) scale(${k})`; view = v.z > 1.01 ? v : null; };
+      w.style.transition = 'none'; w.style.transform = `translate(${Math.round(390 - v.vx * k)}px,${Math.round(H / 2 - v.vy * k)}px) scale(${k})`; view = v.z > 1.01 ? v : null; m.classList.toggle('zm', v.z > 1.6); };
+    m.classList.toggle('zm', cur().z > 1.6);
+    m.addEventListener('wheel', e => { e.preventDefault(); const v = { ...cur() }; v.z = Math.max(1, Math.min(3.5, v.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); apply(v); }, { passive: false });
+    m.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     m.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]); m.setPointerCapture?.(e.pointerId);
-      const v = { ...cur() }; if (P.size === 2) { const [a, b] = [...P.values()]; g = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; } else g = { x: e.clientX, y: e.clientY, v, t: performance.now() }; });
+      const v = { ...cur() }; if (P.size === 2) { const [a, b] = [...P.values()], [sx, sy] = toSt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = k0 * v.z; g = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v, fx: v.vx + (sx - 390) / k, fy: v.vy + (sy - H / 2) / k }; } else g = { x: e.clientX, y: e.clientY, v, t: performance.now() }; });
     m.addEventListener('pointermove', e => { if (!P.has(e.pointerId) || !g) return; P.set(e.pointerId, [e.clientX, e.clientY]);
       if (P.size >= 2 && g.d) { const [a, b] = [...P.values()]; const z = Math.max(1, Math.min(3.5, g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d)); const k = k0 * z, s1 = sc();
-        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; apply({ z, vx: g.v.vx - (mx - g.mx) / s1 / k, vy: g.v.vy - (my - g.my) / s1 / k }); }
+        const [sx, sy] = toSt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); void s1; apply({ z, vx: g.fx - (sx - 390) / k, vy: g.fy - (sy - H / 2) / k }); }
       else if (P.size === 1 && g.v.z > 1.01) { const k = k0 * g.v.z, s1 = sc(); apply({ z: g.v.z, vx: g.v.vx - (e.clientX - g.x) / s1 / k, vy: g.v.vy - (e.clientY - g.y) / s1 / k }); } });
     const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
       if (P.size === 0 && g && !g.d && g.v.z <= 1.01 && root.dataset.v === 'home') { const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); view = null; A.haptic('light'); render(); return; } }

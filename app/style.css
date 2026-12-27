@@ -533,7 +533,7 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 .co-sea i.b{background-size:340px 130px,340px 130px;animation-duration:11s;animation-direction:reverse;opacity:.4}@keyframes cosea{to{transform:translate(240px,96px)}}
 .co-foam i{position:absolute;inset:-40px 0 0;background:rgba(255,255,255,.95);animation:cofoam 3.4s ease-in-out infinite}@keyframes cofoam{0%{opacity:.08;transform:translateY(28px)}45%{opacity:.85;transform:translateY(-6px)}100%{opacity:.08;transform:translateY(28px)}}
 .co-fall{position:absolute;z-index:9;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 10px,rgba(255,255,255,.75) 14px,rgba(255,255,255,0) 22px);background-size:100% 44px;animation:cofall .45s linear infinite;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);opacity:.7}@keyframes cofall{to{background-position:0 44px}}
-.co-trf{position:absolute;left:0;top:0;z-index:7;pointer-events:none}.co-trf .mv{position:absolute;left:0;top:0;width:120px;height:auto;will-change:transform}.co-trf .bk{width:60px;height:60px}
+.co-trf{position:absolute;left:0;top:0;z-index:7;pointer-events:none}.co-trf .mv{position:absolute;left:0;top:0;width:120px;height:auto;will-change:transform}
 .co-world .b-balloon{animation:cobob 4.5s ease-in-out infinite alternate}@keyframes cobob{to{transform:translateY(-60px)}}
 .co-world .b-dance{animation:codisco 1.1s steps(2) infinite}@keyframes codisco{50%{filter:brightness(1.35) saturate(1.5) hue-rotate(40deg)}}
 .co-world .b-fount,.co-world .b-lotus,.co-world .b-pool,.co-world .b-water{animation:coshim 1.8s ease-in-out infinite alternate}@keyframes coshim{to{filter:brightness(1.12) contrast(1.05)}}
@@ -550,3 +550,14 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 .co-pt{position:absolute;left:0;right:0;top:20px;text-align:center;font:800 30px/1.2 Manrope;color:var(--gd);z-index:3;text-shadow:0 2px 8px rgba(0,0,0,.7)}.co-pb{position:absolute!important;right:24px;bottom:24px;z-index:3;min-height:80px!important;flex:none!important;width:240px}
 .co-pay .chg{font:600 28px/1.2 Inter;color:#ff9b7a!important}.co-pay .co-pr{font-size:34px}
 .co-tag small{font:400 28px/1.3 Inter;color:var(--gd)}
+/* правки 27.12 вечер: жесты, спокойные анимации */
+#coast .co-map{touch-action:none}
+.co-sea,.co-foam{-webkit-mask:var(--m) var(--mp)/var(--ms) no-repeat!important;mask:var(--m) var(--mp)/var(--ms) no-repeat!important}
+.co-sea i{inset:-100px -240px!important;background:radial-gradient(ellipse 70px 12px at 50% 50%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%) 0 0/240px 96px,radial-gradient(ellipse 46px 9px at 50% 50%,rgba(210,255,250,.4),rgba(255,255,255,0) 70%) 120px 48px/240px 96px!important;animation:cosea 9s linear infinite!important;opacity:.5}
+.co-map.zm .co-sea i,.co-map.zm .co-foam i{animation-play-state:paused!important}
+.co-foam i{animation:cofoam 4.2s ease-in-out infinite!important}@keyframes cofoam{0%,100%{opacity:.15;transform:translateY(24px)}50%{opacity:.75;transform:translateY(-4px)}}
+.co-fall{overflow:hidden;background:none!important;animation:none!important;opacity:.6}.co-fall i{position:absolute;left:0;right:0;top:-100%;height:200%;background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 12px,rgba(255,255,255,.7) 18px,rgba(255,255,255,0) 30px);animation:cofall2 1.4s linear infinite}@keyframes cofall2{to{transform:translateY(50%)}}
+.co-world .b-dance,.co-world .b-fount,.co-world .b-lotus,.co-world .b-pool,.co-world .b-water{animation:none!important}
+.co-world .flagc{animation:coflag2 2.4s linear infinite!important}@keyframes coflag2{0%,100%{transform:skewY(-3deg) scaleX(.98)}25%{transform:skewY(0) scaleX(1.01)}50%{transform:skewY(3deg) scaleX(.98)}75%{transform:skewY(0) scaleX(1.01)}}
+.co-trf .mv{transform-origin:50% 50%}.co-trf svg.mv{width:auto;height:auto}
+.co-bar>.co-btn:only-child{flex:1}
