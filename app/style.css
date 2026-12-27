@@ -571,3 +571,10 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 .co-world .b-balloon{animation:none}
 .co-spot{animation:none!important;background:rgba(232,193,90,.06)!important;opacity:.75!important}
 .co-pw .co-map{touch-action:none}
+/* 27.12 вечер: пена без маски, шар без мигания */
+.co-world .co-foam2{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:.35;animation:cofoam3 4.2s ease-in-out infinite;will-change:opacity,transform;backface-visibility:hidden}
+@keyframes cofoam3{0%,100%{opacity:.2;transform:translateY(14px)}50%{opacity:.75;transform:translateY(0)}}
+.co-map.zm .co-foam2{animation-play-state:paused}
+.co-world .mv-fly,.co-world .mv-fly2,.co-world .mv-sail,.co-world .mv-bob{will-change:transform;backface-visibility:hidden}
+.co-world .mv-fly{animation:cofly3 9s ease-in-out infinite alternate}@keyframes cofly3{from{transform:translateY(0)}to{transform:translateY(-18%)}}
+.co-world .mv-fly2{animation:cofly3 11s ease-in-out infinite alternate}

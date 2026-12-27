@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=e2fcda4a';
+import { initFX, motion } from './coastfx.js?v=00366dfd';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -47,9 +47,7 @@ export function initCoast(A) {
     const vil = D.plots.filter(q => built(q.style)).map(q => { const v = D.villas[q.style]; return `<img class="vl" src="${pic('villa-' + q.style)}" style="left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px" alt="">`; }).join('');
     const its = list.map(r => r.grp === 'flag' ? `<img class="itl pole" src="${pic('it-pole')}" style="left:${D.pole.x}px;top:${D.pole.y}px;width:${D.pole.w}px;height:${D.pole.h}px;z-index:108" alt=""><img class="itl flagc${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:109" alt="">`
       : `<img class="itl ${motion(r.id)}${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
-    const sx = Math.max(0, p.cx - 2600), sw = Math.min(D.W, p.cx + 2600) - sx, sy = 3150, sh = D.H - sy;
-    const msk = n => `width:${sw}px;height:${sh}px;left:${sx}px;top:${sy}px;--m:url(${new URL(pic('x').replace('x.webp', n), location.href).href});--mp:-${sx}px -${sy}px;--ms:${D.W}px ${D.H}px`;
-    const fx = o.w || o.pano ? '' : `<div class="co-sea" style="${msk('sea-mask.png')}"><i></i></div><div class="co-foam" style="${msk('foam-mask.png')}"><i></i></div>`
+    const fx = o.w || o.pano ? '' : `<img class="co-foam2" src="${pic('foam')}" style="width:${D.W}px;height:${D.H}px" alt="">`
       + '<div class="co-trf"></div>';
     if (!o.w) shownList = list;
     return `<div class="co-map${o.w ? ' mini' : ''}${o.pano ? ' pano' : ''}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${fx}${vil}${its}</div></div>`;
@@ -90,7 +88,7 @@ export function initCoast(A) {
       const arrows = `<button class="co-sw l" data-plot="-1" ${plotAt === 0 ? 'disabled' : ''}>‹</button><button class="co-sw r" data-plot="1" ${plotAt === 4 ? 'disabled' : ''}>›</button>`;
       let bar;
       if (me && b) bar = `<div class="co-bar">${acc()}<button class="co-btn alt" data-go="stat">${C.statusB}</button><button class="co-btn" data-go="shop">${C.shop}</button></div>`;
-      else if (!b) bar = `<div class="co-bar"><button class="co-btn" data-toast="build">${C.build} ›</button></div>`;
+      else if (!b) bar = `<div class="co-bar"><button class="co-btn" data-nb="1">${C.build} ›</button></div>`;
       else bar = `<div class="co-bar"><div class="co-free"><b>${name}</b><span>${C.soonNb}</span></div></div>`;
       const spot = !b ? `<div class="co-spot"><i>+</i></div>` : '';
       const tools = `<button class="co-exit" data-exit="1">‹ ${C.exit}</button>${me ? `<button class="co-rot" data-go="pano" aria-label="${C.pano}"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" fill="none" stroke="#e8c15a" stroke-width="3.5"/><path d="M14 8a16 16 0 0 1 24 4M38 4v8h-8M34 40a16 16 0 0 1-24-4M10 44v-8h8" fill="none" stroke="#e8c15a" stroke-width="3.5"/></svg></button>` : ''}`;
@@ -254,6 +252,7 @@ export function initCoast(A) {
     e.stopPropagation(); const t = e.target.closest('button,[data-add],[data-item]'); if (!t) return; const d = t.dataset;
     if ('add' in d && d.add) { e.stopPropagation(); return add(d.add); }
     if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); view = null; A.haptic('light'); return render(); }
+    if (d.nb) return A.haptic('light');
     if (d.toast) return A.toast(C.toasts[d.toast]);
     if ('back' in d) return back();
     if (d.exit) return close();
