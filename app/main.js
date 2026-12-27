@@ -1,13 +1,13 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=1d474b96';
-import { START, go, clock, pathTo } from './engine.js?v=1d474b96';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=1d474b96';
-import { alive, mouth, snap } from './puppet.js?v=1d474b96';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=1d474b96';
-import { initCoast } from './coast.js?v=1d474b96';
-import * as FX from './fx.js?v=1d474b96';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=1557d276';
+import { START, go, clock, pathTo } from './engine.js?v=1557d276';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=1557d276';
+import { alive, mouth, snap } from './puppet.js?v=1557d276';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=1557d276';
+import { initCoast } from './coast.js?v=1557d276';
+import * as FX from './fx.js?v=1557d276';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '1d474b96'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '1557d276'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));

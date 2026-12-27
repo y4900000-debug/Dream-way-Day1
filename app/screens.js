@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=1d474b96';
+import { COST } from './engine.js?v=1557d276';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;

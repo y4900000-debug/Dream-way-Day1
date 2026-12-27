@@ -23,9 +23,9 @@ export function initCoast(A) {
   const state = r => owned(r.id) ? 'ok' : inCart(r.id) ? 'in' : !reqOk(r) && !S().cart.some(i => it(i)?.grp === r.req) ? 'lock' : 'buy';
 
   async function load() { if (!D) D = await fetch('data/coast.json?v=' + A.ver).then(r => r.json()); }
-  async function open(view) {
+  async function open(view0) {
     await load(); if (!root) { root = document.createElement('div'); root.id = 'coast'; A.stage.append(root); root.addEventListener('click', click); swipe(); }
-    nav = [view || { v: 'home' }]; plotAt = 2; root.className = 'on'; A.onOpen?.(); render();
+    nav = [view0 || { v: 'home' }]; plotAt = 2; view = null; root.className = 'on'; A.onOpen?.(); render();
   }
   function close() { clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(); }
   const isOpen = () => !!root && root.classList.contains('on');
@@ -33,22 +33,46 @@ export function initCoast(A) {
   function back() { if (dlv) return; if (nav.length > 1) { nav.pop(); render(); } else close(); return true; }
 
   // ---------- карта ----------
-  function mapHTML(list, hi, o) {   // o: мини-карта {w, y0} — окно шириной в участок, сверху y0
-    const p = o && o.w ? D.plots[2] : D.plots[plotAt], H = A.stage.offsetHeight, z = o?.zoom || 1, k = o && o.w ? o.w / 2160 : H / D.H * z;
-    let tx = (o && o.w ? o.w / 2 : 390) - p.cx * k, ty = o && o.w ? -o.y0 * k : 0;
-    if (o?.f) { tx = 390 - o.f.x * k; ty = Math.min(0, Math.max(H - D.H * k, H * .5 - o.f.y * k)); }
+  let view = null;   // приближение на своём участке: {z, vx, vy}
+  function mapHTML(list, hi, o = {}) {   // o.w — мини-карта шириной o.w, сверху o.y0; o.f — приблизить к точке; o.pano — весь берег
+    const H = A.stage.offsetHeight, p = o.w ? D.plots[2] : D.plots[plotAt];
+    let k, tx, ty;
+    if (o.pano) { k = H / D.W; tx = 0; ty = Math.round((780 - D.H * k) / 2); }
+    else if (o.w) { k = o.w / 2160; tx = o.w / 2 - p.cx * k; ty = -o.y0 * k; }
+    else { const z = o.zoom || (o.live && view ? view.z : 1); k = H / D.H * z; const f = o.f || (o.live && view ? { x: view.vx, y: view.vy } : null);
+      tx = 390 - (f ? f.x : p.cx) * k; ty = f ? Math.min(0, Math.max(H - D.H * k, H * .5 - f.y * k)) : 0; }
     const tiles = D.tiles.map(([x, w], i) => `<img src="${pic('base' + i)}" style="left:${x}px;top:0;width:${w + 1}px;height:${D.H}px" alt="">`).join('');
     const vil = D.plots.filter(q => built(q.style)).map(q => { const v = D.villas[q.style]; return `<img class="vl" src="${pic('villa-' + q.style)}" style="left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px" alt="">`; }).join('');
-    const its = list.map(r => `<img class="itl${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
-    return `<div class="co-map${o && o.w ? " mini" : ""}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${vil}${its}</div></div>`;
+    const its = list.map(r => r.grp === 'flag' ? `<img class="itl pole" src="${pic('it-pole')}" style="left:${D.pole.x}px;top:${D.pole.y}px;width:${D.pole.w}px;height:${D.pole.h}px;z-index:108" alt=""><img class="itl flagc${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:109" alt="">`
+      : `<img class="itl b-${r.id}${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
+    const fx = o.w ? '' : `<div class="co-sea" style="width:${D.W}px;height:${D.H}px;--m:url(${pic('x').replace('x.webp', 'sea-mask.png')})"><i></i><i class="b"></i></div><div class="co-foam" style="width:${D.W}px;height:${D.H}px;--m:url(${pic('x').replace('x.webp', 'foam-mask.png')})"><i></i></div>`
+      + (built('lagoon') ? `<div class="co-fall" style="left:${D.fx.fall[0]}px;top:${D.fx.fall[1]}px;width:${D.fx.fall[2]}px;height:${D.fx.fall[3]}px"></div>` : '') + '<div class="co-trf"></div>';
+    return `<div class="co-map${o.w ? ' mini' : ''}${o.pano ? ' pano' : ''}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${fx}${vil}${its}</div></div>`;
+  }
+  // движение на дороге: машины по двум полосам и велосипедист по велодорожке
+  let trfRaf = 0;
+  function polyLen(P) { let L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return L; }
+  function at(P, L, d, off) { d = ((d % L.at(-1)) + L.at(-1)) % L.at(-1); let i = 1; while (L[i] < d) i++; const a = P[i - 1], b = P[i], t = (d - L[i - 1]) / (L[i] - L[i - 1]); const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy); return [a[0] + dx * t - dy / n * off, a[1] + dy * t + dx / n * off, dx]; }
+  function traffic() {
+    cancelAnimationFrame(trfRaf); const box = root.querySelector('.co-trf'); if (!box) return;
+    const R = D.fx.road, B = D.fx.bike, LR = polyLen(R), LB = polyLen(B);
+    const movers = [{ k: 'car3', P: R, L: LR, v: 210, off: 26, d: 1400 }, { k: 'car5', P: R, L: LR, v: -260, off: -26, d: 6200 }, { k: 'car2', P: R, L: LR, v: 240, off: 26, d: 8800 }, { bike: 1, P: B, L: LB, v: 70, off: 0, d: 3900 }];
+    box.innerHTML = movers.map(m => m.bike ? `<svg class="mv bk" viewBox="0 0 60 60" width="60" height="60"><circle cx="14" cy="44" r="11" fill="none" stroke="#222" stroke-width="4"/><circle cx="46" cy="44" r="11" fill="none" stroke="#222" stroke-width="4"/><path d="M14 44l12-20h14l6 20M26 24l-4-8h8" stroke="#e8c15a" stroke-width="4" fill="none"/><circle cx="34" cy="10" r="6" fill="#f2c9a0"/><path d="M33 16l-5 12 10 6" stroke="#2b6cb0" stroke-width="6" fill="none" stroke-linecap="round"/></svg>` : `<img class="mv" src="${pic('it-' + m.k)}" alt="">`).join('');
+    const els = [...box.children]; let t0 = performance.now();
+    const step = now => { if (!box.isConnected) return; const t = (now - t0) / 1000;
+      movers.forEach((m, i) => { const [x, y, dx] = at(m.P, m.L, m.d + m.v * t, m.off); const e = els[i]; const w = m.bike ? 60 : 120; const flip = (m.v > 0) === (dx > 0) ? 1 : -1;
+        const h = e.offsetHeight || 60; e.style.transform = `translate(${x - w / 2}px,${y - (m.bike ? h * .9 : h / 2)}px) scaleX(${m.bike ? flip : -flip})`; });
+      trfRaf = requestAnimationFrame(step); };
+    trfRaf = requestAnimationFrame(step);
   }
   const mine = () => S().owned.map(it).filter(Boolean).filter(r => !dlv || !dlv.left.includes(r.id));
   const fullList = () => { const g = {}; D.items.forEach(r => g[r.grp] = r); return Object.values(g); };
-  function pan() { const w = $('.co-world'); if (!w) return; const k = A.stage.offsetHeight / D.H; w.style.transform = `translateX(${Math.round(390 - D.plots[plotAt].cx * k)}px) scale(${k})`; }
   const top = (loc) => `<div class="co-top"><div class="co-pl"><img src="${A.user().photo}" alt=""><div><small>${C.role}</small><b>@${esc(A.user().name)}</b></div></div>${loc ? `<div class="co-loc">◆  ${loc}  ◆</div>` : ''}</div>`;
   const head = t => `<div class="co-head"><h2>${t}</h2></div>`;
   const acc = () => `<div class="co-acc"><img src="${img('i-wallet')}" alt=""><b>${num(A.st.me)}</b><img class="coin" src="${img('coin')}" alt=""><em>DMC</em></div>`;
-  const cartBtn = () => `<button class="co-btn" data-go="cart">${C.cart}<q>${S().cart.length}</q></button>`;
+  const cartBtn = () => `<button class="co-btn${S().cart.length ? ' pulse' : ''}" data-go="cart">${C.cart}<q>${S().cart.length}</q></button>`;
+  const pts = () => S().owned.map(it).filter(Boolean).reduce((a, r) => a + r.pts, 0);
+  const level = () => { const L = C.levels, p = pts(); let i = 0; while (i + 1 < L.length && p >= L[i + 1][1]) i++; return { i, name: L[i][0], p, next: L[i + 1] }; };
 
   // ---------- экраны ----------
   const V = {
@@ -57,16 +81,25 @@ export function initCoast(A) {
       const loc = b ? `${name} · ${C.plot} №${p.n}` : `${C.plot} №${p.n} · ${C.free}`;
       const arrows = `<button class="co-sw l" data-plot="-1" ${plotAt === 0 ? 'disabled' : ''}>‹</button><button class="co-sw r" data-plot="1" ${plotAt === 4 ? 'disabled' : ''}>›</button>`;
       let bar;
-      if (me && b) bar = `<div class="co-bar">${acc()}<button class="co-btn alt" data-go="pass">${C.passport}</button><button class="co-btn" data-go="shop">${C.shop}</button></div>`;
+      if (me && b) bar = `<div class="co-bar">${acc()}<button class="co-btn alt" data-go="stat">${C.statusB}</button><button class="co-btn" data-go="shop">${C.shop}</button></div>`;
       else if (!b) bar = `<div class="co-bar"><div class="co-free"><b>${C.plot} №${p.n} · ${C.free}</b><span>${C.side[plotAt]}</span></div><button class="co-btn" data-toast="build">${C.build} ›</button></div>`;
       else bar = `<div class="co-bar"><div class="co-free"><b>${name}</b><span>${C.soonNb}</span></div></div>`;
       const spot = !b ? `<div class="co-spot"><i>+</i><span>${C.willStand}<br>«${name}»</span></div>` : '';
-      return mapHTML(me ? mine() : mine()) + top(loc) + arrows + spot + bar;
+      const tools = `<button class="co-exit" data-exit="1">‹ ${C.exit}</button><button class="co-rot" data-go="pano" aria-label="${C.pano}"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" fill="none" stroke="#e8c15a" stroke-width="3.5"/><path d="M14 8a16 16 0 0 1 24 4M38 4v8h-8M34 40a16 16 0 0 1-24-4M10 44v-8h8" fill="none" stroke="#e8c15a" stroke-width="3.5"/></svg></button>`;
+      return mapHTML(mine(), null, { live: 1 }) + top(loc) + arrows + spot + tools + bar;
     },
-    pass() {
-      const f = fill();
-      const rows = [[C.owner, `<span class="own"><img src="${A.user().photo}" alt="">@${esc(A.user().name)}</span>`], [C.status, C.role1], [C.biz, '0'], [C.assets, priceS(assets())], [C.fill, `<span class="fl"><s><i style="width:${f}%"></i></s><b>${f}%</b></span>`], [C.rating, `<b class="g">${C.rank}</b>`]];
-      return `<div class="co-page">${head(C.passTitle)}<div class="co-pimg">${mapHTML(mine(), null, { w: 732, y0: 1480 })}</div><div class="co-ph"><b>${C.styles.lagoon}</b><span class="day">${C.day}</span><small>${C.villa1}</small></div><div class="co-tbl">${rows.map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join('')}</div></div><div class="co-bar">${acc()}<button class="co-btn" data-go="shop">${C.shop}</button></div>`;
+    stat() {
+      const f = fill(), L = level(), lv = C.levels;
+      const nxt = L.next ? `${num(L.p)} / ${num(L.next[1])}` : num(L.p), pr = L.next ? Math.round((L.p - lv[L.i][1]) / (L.next[1] - lv[L.i][1]) * 100) : 100;
+      const scale = lv.map(([n, v], i) => `<div class="${i < L.i ? 'ok' : i === L.i ? 'on' : ''}"><i>${i < L.i ? '✓' : i}</i><b>${n}</b><span>${i ? num(v) + ' ' + C.ptsU : C.start}</span></div>`).join('');
+      const rows = [[C.owner, `<span class="own"><img src="${A.user().photo}" alt="">@${esc(A.user().name)}</span>`], [C.status, C.role1], [C.biz, '0'], [C.assets, priceS(assets())], [C.fill, `<span class="fl"><s><i style="width:${f}%"></i></s><b>${f}%</b></span>`], [C.rating, `<b class="g">${L.name} · 99</b>`]];
+      return `<div class="co-page scroll">${head(C.statusT)}<div class="co-lvl"><small>${C.statusS}</small><b>${L.name}</b><span>${C.lvl} ${L.i} ${C.of} ${lv.length - 1}</span><div class="bar"><s><i style="width:${pr}%"></i></s><em>${nxt} ${C.ptsU}</em></div>${L.next ? `<p>${C.toNext}: «${L.next[0]}»</p>` : ''}</div>
+        <div class="co-scale">${scale}</div><p class="co-desc">${C.ptsNote}</p>
+        <div class="co-h3"><b>${C.passTitle}</b></div><div class="co-pimg">${mapHTML(mine(), null, { w: 732, y0: 1480 })}</div><div class="co-ph"><b>${C.styles.lagoon}</b><span class="day">${C.day}</span><small>${C.villa1}</small></div><div class="co-tbl">${rows.map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join('')}</div><div class="pad"></div></div>
+        <div class="co-bar">${acc()}<button class="co-btn" data-go="shop">${C.shop}</button></div>`;
+    },
+    pano() {   // весь берег: экран поворачивается, видно все пять участков
+      return `<div class="co-pano"><div class="co-pw" style="width:${A.stage.offsetHeight}px">${mapHTML(mine(), null, { pano: 1 })}<div class="co-pt">◆  ${C.coast}  ◆</div><button class="co-btn co-pb" data-back>${C.panoBack}</button></div></div>`;
     },
     shop() {
       const q = nav[nav.length - 1].q || '';
@@ -90,21 +123,22 @@ export function initCoast(A) {
     },
     item() {
       const r = it(nav[nav.length - 1].id), s = state(r), ex = r.cur === 'S', rep = grpOwner(r.grp);
-      const tiles = [[C.zone, r.zone], [C.slot, `${r.slot} ${C.of} ${D.slots}`], [C.fill, '+' + Math.max(1, Math.round(100 / D.slots)) + '%'], [C.need, r.req ? reqName(r) : C.none]];
+      const tiles = [[C.zone, r.zone], [C.slot, `${r.slot} ${C.of} ${D.slots}`], [C.statusB, '+' + num(r.pts)], [C.need, r.req ? reqName(r) : C.none]];
       const props = r.props.map(([a, b]) => `<span>${a}: <b>${b}</b></span>`).join('');
-      const act = s === 'ok' ? `<button class="co-btn ok" disabled>${C.isOk} ✓</button>` : s === 'in' ? `<button class="co-btn alt" data-go="cart">${C.inCart} ✓</button>` : s === 'lock' ? `<button class="co-btn alt" data-need="${r.req}">${C.first}: ${reqName(r)}</button>` : `<button class="co-btn ${ex ? 'gx' : ''}" data-add="${r.id}">${C.toCart}</button>`;
+      const act = s === 'ok' ? `<button class="co-btn ok" disabled>${C.isOk} ✓</button>` : s === 'in' ? `<button class="co-btn pulse" data-go="cart">${C.inCartGo} ›</button>` : s === 'lock' ? `<button class="co-btn alt" data-need="${r.req}">${C.first}: ${reqName(r)}</button>` : `<button class="co-btn ${ex ? 'gx' : ''}" data-add="${r.id}">${C.toCart}</button>`;
       return `<div class="co-page scroll">${head(C.cats[r.cat])}<div class="co-big ${ex ? 'ex' : ''}"><img src="${pic('card-' + r.id)}" alt="">${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}<button class="co-btn alt try" data-go="try" data-id="${r.id}">${C.tryOn}</button></div>
         <div class="co-it"><h3>${r.t}</h3><small>${C.cats[r.cat]} · ${C.styleOf}</small>${price(r, 'cbig')}<div class="co-tiles">${tiles.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
         ${rep && rep.id !== r.id ? `<p class="co-note">${C.replaces}: ${rep.t}</p>` : ''}<p class="co-desc">${r.desc}</p><div class="co-props">${props}</div></div><div class="pad"></div></div>
         <div class="co-bar">${price(r, 'cbr')}${act}</div>`;
     },
     try() {   // примерка: предмет на своём месте, без дрона
-      const r = it(nav[nav.length - 1].id), list = mine().filter(x => x.grp !== r.grp).concat([r]);
-      return mapHTML(list, r.id, { zoom: 1.9, f: { x: r.x + r.w / 2, y: r.y + r.h / 2 } }) + top(`${C.tryT}`) + `<div class="co-tag">${r.t} · ${r.zone}</div><div class="co-bar"><button class="co-btn alt" data-back>${C.backItem}</button>${state(r) === 'buy' ? `<button class="co-btn ${r.cur === 'S' ? 'gx' : ''}" data-add="${r.id}">${C.toCart}</button>` : ''}</div>`;
+      const r = it(nav[nav.length - 1].id), need = r.req && !reqOk(r) ? D.items.find(x => x.grp === r.req || x.id === r.req) : null;
+      const list = mine().filter(x => x.grp !== r.grp).concat(need ? [need] : [], [r]);
+      return mapHTML(list, r.id, { zoom: 1.9, f: { x: r.x + r.w / 2, y: r.y + r.h / 2 } }) + top(`${C.tryT}`) + `<div class="co-tag">${r.t} · ${r.zone}${need ? `<br><small>${C.withReq}: ${need.t}</small>` : ''}</div><div class="co-bar"><button class="co-btn alt" data-back>${C.backItem}</button>${state(r) === 'buy' ? `<button class="co-btn ${r.cur === 'S' ? 'gx' : ''}" data-add="${r.id}">${C.toCart}</button>` : state(r) === 'in' ? `<button class="co-btn pulse" data-go="cart">${C.inCartGo} ›</button>` : ''}</div>`;
     },
     future() {
       const fut = nav[nav.length - 1].now ? mine() : fullList();
-      return mapHTML(fut) + top(`${C.styles.lagoon} · ${C.plot} №1`) + `<div class="co-tag">${C.futT}</div><div class="co-bar three"><button class="co-btn" data-now="1">${C.now}</button><button class="co-btn blk" data-now="0">${C.future}</button><button class="co-btn" data-go="shop" data-rep="1">${C.toShop}</button></div>`;
+      return mapHTML(fut, null, { live: 1 }) + top(`${C.styles.lagoon} · ${C.plot} №1`) + `<div class="co-tag">${C.futT}</div><div class="co-bar three"><button class="co-btn" data-now="1">${C.now}</button><button class="co-btn blk" data-now="0">${C.future}</button><button class="co-btn" data-go="shop" data-rep="1">${C.toShop}</button></div>`;
     },
     cart() {
       const list = S().cart.map(it).filter(Boolean), dm = list.filter(r => r.cur === 'D'), sx = list.filter(r => r.cur === 'S');
@@ -121,8 +155,8 @@ export function initCoast(A) {
       const list = S().cart.map(it).filter(Boolean), sd = list.filter(r => r.cur === 'D').reduce((a, r) => a + r.p, 0), ss = list.filter(r => r.cur === 'S').reduce((a, r) => a + r.p, 0), n = String(142 + S().orders).padStart(4, '0');
       return `<div class="co-page scroll">${head(C.checkout)}<div class="co-adr"><b>${C.orderN} №${n}</b><span>${list.length} ${C.pcs} · ${C.oneDel}</span></div>
         <div class="co-h3"><b>${C.where}</b></div>${list.map(r => `<div class="co-place ${r.cur === 'S' ? 'ex' : ''}"><img src="${pic('card-' + r.id)}" alt=""><div><b>${r.t}</b><span>→ ${r.zone}, ${C.slot.toLowerCase()} ${r.slot}</span></div></div>`).join('')}
-        <div class="co-h3"><b>${C.payT}</b></div>${sd ? `<div class="co-pay on"><i>✓</i><img src="${img('i-wallet')}" alt=""><div><b>${C.payMe}</b><span>${C.have} ${num(A.st.me)}</span></div>${priceS(sd)}</div>` : ''}
-        ${ss ? `<div class="co-pay on ex"><i>✓</i>${STAR(52)}<div><b>Telegram Stars</b><span>${C.starsTest}</span></div>${priceS(ss, 1)}</div>` : ''}<p class="co-desc">${C.payNote}</p><div class="pad"></div></div>
+        <div class="co-h3"><b>${C.payT}</b></div>${sd ? `<div class="co-pay on"><i>✓</i><img src="${img('i-wallet')}" alt=""><div>${priceS(A.st.me)}<span class="chg">${C.charge} −${num(sd)} DMC</span></div></div>` : ''}
+        ${ss ? `<div class="co-pay on ex"><i>✓</i>${STAR(52)}<div><b>Telegram Stars</b><span>${C.starsTest}</span></div>${priceS(ss, 1)}</div>` : ''}<p class="co-desc">${C.delTime}: ≈ ${mmss(list.length * C.secs)}</p><div class="pad"></div></div>
         <div class="co-bar"><button class="co-btn" data-pay="1">${C.pay} ${sd ? num(sd) + ' DMC' : num(ss) + ' Stars'} ›</button></div>`;
     },
     track() {
@@ -157,6 +191,7 @@ export function initCoast(A) {
     if (!root) return; const v = nav[nav.length - 1]; const sc = $('.co-page.scroll')?.scrollTop || 0;
     root.dataset.v = v.v; root.innerHTML = V[v.v]();
     if (keep) { const p = $('.co-page.scroll'); if (p) p.scrollTop = sc; }
+    if (root.querySelector('.co-trf')) traffic(); if (v.v === 'home' || v.v === 'future') pinch();
     const s = $('[data-search]'); if (s) { s.addEventListener('input', () => { v.q = s.value; render(true); const n = $('[data-search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }
   }
 
@@ -207,9 +242,10 @@ export function initCoast(A) {
   function click(e) {
     e.stopPropagation(); const t = e.target.closest('button,[data-add],[data-item]'); if (!t) return; const d = t.dataset;
     if ('add' in d && d.add) { e.stopPropagation(); return add(d.add); }
-    if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); A.haptic('light'); return render(); }
+    if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); view = null; A.haptic('light'); return render(); }
     if (d.toast) return A.toast(C.toasts[d.toast]);
     if ('back' in d) return back();
+    if (d.exit) return close();
     if (d.home) { nav = [{ v: 'home' }]; plotAt = 2; return render(); }
     if (d.need) return go({ v: 'item', id: d.need === 'pier' ? 'pier' : d.need });
     if (d.go) { if (d.rep) { const i = nav.map(x => x.v).lastIndexOf(d.go); if (i >= 0) { nav = nav.slice(0, i + 1); return render(); } } return go({ v: d.go, id: d.id }); }
@@ -221,10 +257,26 @@ export function initCoast(A) {
     if (d.del) { setC({ cart: S().cart.filter(i => i !== d.del) }); return render(true); }
     if (d.pay) return pay();
   }
-  function swipe() {
-    let x0 = null;
-    root.addEventListener('pointerdown', e => { x0 = root.dataset.v === 'home' && e.target.closest('.co-map') ? e.clientX : null; });
-    root.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) < 40) return; plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); A.haptic('light'); render(); });
+  function swipe() {}
+  // два пальца — приблизить, один палец при приближении — двигать; при обычном масштабе листание к соседям
+  function pinch() {
+    const m = root.querySelector('.co-map'), w = root.querySelector('.co-world'); if (!m || !w) return;
+    const H = A.stage.offsetHeight, k0 = H / D.H, sc = () => A.stage.getBoundingClientRect().width / 780 || 1, P = new Map();
+    let g = null;
+    const cur = () => view || { z: 1, vx: D.plots[plotAt].cx, vy: D.H / 2 };
+    const apply = v => { const k = k0 * v.z; v.vx = Math.max(D.plots[plotAt].cx - 1500, Math.min(D.plots[plotAt].cx + 1500, v.vx)); v.vy = Math.max(H / 2 / k, Math.min(D.H - H / 2 / k, v.vy));
+      w.style.transition = 'none'; w.style.transform = `translate(${Math.round(390 - v.vx * k)}px,${Math.round(H / 2 - v.vy * k)}px) scale(${k})`; view = v.z > 1.01 ? v : null; };
+    m.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]); m.setPointerCapture?.(e.pointerId);
+      const v = { ...cur() }; if (P.size === 2) { const [a, b] = [...P.values()]; g = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; } else g = { x: e.clientX, y: e.clientY, v, t: performance.now() }; });
+    m.addEventListener('pointermove', e => { if (!P.has(e.pointerId) || !g) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size >= 2 && g.d) { const [a, b] = [...P.values()]; const z = Math.max(1, Math.min(3.5, g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d)); const k = k0 * z, s1 = sc();
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; apply({ z, vx: g.v.vx - (mx - g.mx) / s1 / k, vy: g.v.vy - (my - g.my) / s1 / k }); }
+      else if (P.size === 1 && g.v.z > 1.01) { const k = k0 * g.v.z, s1 = sc(); apply({ z: g.v.z, vx: g.v.vx - (e.clientX - g.x) / s1 / k, vy: g.v.vy - (e.clientY - g.y) / s1 / k }); } });
+    const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+      if (P.size === 0 && g && !g.d && g.v.z <= 1.01 && root.dataset.v === 'home') { const dx = e.clientX - g.x; if (Math.abs(dx) > 40) { plotAt = Math.max(0, Math.min(4, plotAt + (dx < 0 ? 1 : -1))); view = null; A.haptic('light'); render(); return; } }
+      if (P.size === 0 && g && !g.d && performance.now() - g.t < 260 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) { if (m._tap && performance.now() - m._tap < 320) { view = null; render(); return; } m._tap = performance.now(); }
+      if (P.size === 0) g = null; else { const [a] = [...P.values()]; g = { x: a[0], y: a[1], v: { ...cur() }, t: 0 }; } };
+    m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
   }
   return { open, close, back, isOpen, refit: () => isOpen() && render(true) };
 }
