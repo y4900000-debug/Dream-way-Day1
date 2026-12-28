@@ -24,7 +24,7 @@ const shown = new Set(), ends = [], seen = new Set(), stack = [[story.start, STA
 let states = 0;
 while (stack.length) {
   const [id, s, depth] = stack.pop(); const k = id + '#' + stamp(s); if (seen.has(k)) continue; seen.add(k); states++;
-  if (id === 'END') { ends.push(s); continue; }
+  if (id === 'END' || id === 'D3') { ends.push(s); continue; }
   const n = N[id]; need(n, 'нет экрана ' + id); shown.add(id);
   need(s.oasis >= 0 && s.me >= 0, 'минус на счёте: ' + id);
   if (n.kind === 'shelf') need(s.item.includes(n.art), 'полка без нового предмета: ' + id);

@@ -7,9 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def parse():
+def parse(src="day1"):
     scenes, nodes, order, ru = [], {}, [], {}
-    for n, raw in enumerate((ROOT / "scenario/day1.src.txt").read_text("utf-8").splitlines(), 1):
+    for n, raw in enumerate((ROOT / f"scenario/{src}.src.txt").read_text("utf-8").splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -47,7 +47,7 @@ def parse():
             btn["to"] = btn["to"] or b
     for n in nodes.values():
         for btn in n["buttons"]:
-            if btn["to"] not in nodes and btn["to"] not in ("END", "LOCK"):
+            if btn["to"] not in nodes and btn["to"] not in ("END", "LOCK", "D3") and btn["to"][0] != "@":
                 sys.exit(f"экран {n['id']}: нет цели {btn['to']}")
     return scenes, nodes, order, ru
 
@@ -56,11 +56,14 @@ scenes, nodes, order, ru = parse()
 (ROOT / "locales").mkdir(exist_ok=True)
 (ROOT / "locales/ru.json").write_text(json.dumps(ru, ensure_ascii=False, indent=1), "utf-8")
 (ROOT / "scenario/day1.json").write_text(json.dumps({"start": order[0], "scenes": scenes, "nodes": nodes, "order": order}, ensure_ascii=False, indent=1), "utf-8")
+s3, n3, o3, r3 = parse("day3")
+(ROOT / "locales/day3.ru.json").write_text(json.dumps(r3, ensure_ascii=False, indent=1), "utf-8")
+(ROOT / "scenario/day3.json").write_text(json.dumps({"start": o3[0], "scenes": s3, "nodes": n3, "order": o3}, ensure_ascii=False, indent=1), "utf-8")
 # метка версии в адресах файлов: Telegram и браузер сразу берут новую сборку, а не старую из памяти
 import hashlib
-JS = [ROOT / "app" / f for f in ("config.js", "engine.js", "screens.js", "puppet.js", "music.js", "fx.js", "coastfx.js", "coast.js", "main.js")]
+JS = [ROOT / "app" / f for f in ("config.js", "engine.js", "screens.js", "puppet.js", "music.js", "fx.js", "coastfx.js", "coast.js", "villafx.js", "day3.js", "main.js")]
 strip = lambda t: re.sub(r"VER = '\w*'", "VER = ''", re.sub(r"\?v=\w+", "", t))
-body = "".join(strip(f.read_text("utf-8")) for f in [*JS, ROOT / "app/style.css", ROOT / "locales/ru.json", ROOT / "locales/ui.ru.json", ROOT / "scenario/day1.json", ROOT / "data/coast.json", ROOT / "data/move-lagoon.json"])
+body = "".join(strip(f.read_text("utf-8")) for f in [*JS, ROOT / "app/style.css", ROOT / "locales/ru.json", ROOT / "locales/ui.ru.json", ROOT / "scenario/day1.json", ROOT / "data/coast.json", ROOT / "data/move-lagoon.json", ROOT / "locales/day3.ru.json", ROOT / "locales/day3.ui.ru.json", ROOT / "scenario/day3.json", ROOT / "data/res.json"])
 ver = hashlib.sha1(body.encode()).hexdigest()[:8]
 for f in JS:
     t = re.sub(r"(from '\./\w+\.js)'", rf"\1?v={ver}'", strip(f.read_text("utf-8")))
@@ -68,4 +71,4 @@ for f in JS:
 html = ROOT / "index.html"
 html.write_text(re.sub(r'(app/(?:style\.css|main\.js))"', rf'\1?v={ver}"', strip(html.read_text("utf-8"))), "utf-8")
 subprocess.run([sys.executable, str(ROOT / "tools/voices.py")], check=True)
-sys.exit(subprocess.run(["node", str(ROOT / "tools/check.mjs")]).returncode)
+sys.exit(subprocess.run(["node", str(ROOT / "tools/check.mjs")]).returncode or subprocess.run(["node", str(ROOT / "tools/check3.mjs")]).returncode)

@@ -1,13 +1,14 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=a795e14a';
-import { START, go, clock, pathTo } from './engine.js?v=a795e14a';
-import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=a795e14a';
-import { alive, mouth, snap } from './puppet.js?v=a795e14a';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=a795e14a';
-import { initCoast } from './coast.js?v=a795e14a';
-import * as FX from './fx.js?v=a795e14a';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=2508305b';
+import { START, go, clock, pathTo } from './engine.js?v=2508305b';
+import { make, img, num, ICON, STYLES, stagePic, tourPic } from './screens.js?v=2508305b';
+import { alive, mouth, snap } from './puppet.js?v=2508305b';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=2508305b';
+import { initCoast } from './coast.js?v=2508305b';
+import * as FX from './fx.js?v=2508305b';
+import { initDay3 } from './day3.js?v=2508305b';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'a795e14a'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '2508305b'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -19,6 +20,7 @@ FX.init({ stage, wait, speed: () => speed, img, haptic, alive: my => my === toke
 try { localStorage.removeItem('dreamway-day1'); } catch {}
 
 // ---------- размеры: макет 780 точек в ширину, высота подстраивается под телефон ----------
+let d3 = null;   // день третий, см. day3.js
 const tgApp = () => window.Telegram?.WebApp;
 function fit() {
   const tg = tgApp(), w = innerWidth, h = innerHeight, full = tg?.isFullscreen, top = full ? (tg.safeAreaInset?.top || 0) + (tg.contentSafeAreaInset?.top || 0) : 0;
@@ -27,7 +29,7 @@ function fit() {
   stage.style.cssText = `height:${all}px;--t:${t}px;--u:${top ? 82 : 0}px;transform:translate(${(w - 780 * k) / 2}px,${Math.max(0, (h - all * k) / 2)}px) scale(${k})`;
   stage.classList.toggle('short', H < 1500); stage.classList.toggle('full', !!top);
 }
-function refit() { const h = H; fit(); coast?.refit(); if (stage.dataset.kind === 'map' && h !== H && stage.classList.contains('done')) { last = null; show(true); } }
+function refit() { const h = H; fit(); coast?.refit(); if (d3?.on) return d3.refit(); if (stage.dataset.kind === 'map' && h !== H && stage.classList.contains('done')) { last = null; show(true); } }
 
 // ---------- текст ----------
 const vkey = n => n.kind === 'styles' ? `sty-${st.style}-${rep}` : n.id === 'd2.6' ? 'd2.6-' + st.style : n.id;
@@ -235,6 +237,7 @@ function tour(d) {
 }
 
 async function press(i) {
+  if (d3?.on) return;
   const n = story.nodes[id], b = n.buttons[i];
   if (!b) return;
   if (n.kind === 'map') FX.flash(i);
@@ -253,18 +256,21 @@ async function press(i) {
   if (b.pause) { id = to; save(); return pause(); }
   const nx = story.nodes[to]; await boardOut(nx ? V.board(nx, ctx(nx))?.key : null);
   if (to === 'END') return finish();
+  if (to === 'D3') { await FX.veil('#000', 500, 900); FX.unveil(); return toDay3(); }
   id = to; if (my === token) show();
 }
 
 async function back() {
+  if (d3?.over) { d3.back(); return tgBack(); }
   if (coast.isOpen()) { coast.back(); return tgBack(); }
+  if (d3?.on) { d3.back(); return tgBack(); }
   if ($('#over .cardv')) return closeCard();
   if ($('#over').classList.contains('on')) return closeOver();
   if (!hist.length || busy && !typing) return; token++; typing = null; busy = true; [id, st] = hist.pop(); last = null; await boardOut(V.board(story.nodes[id], ctx(story.nodes[id]))?.key); show(true);
 }
 function finish() {
   id = 'END'; save(); token++; music('off'); FX.unveil(); const E = U.end; $('#tabs').className = ''; $('#head').className = ''; $('#board').innerHTML = ''; $('#npc').innerHTML = ''; $('#npc').dataset.who = ''; setBg('island', { kind: 'endcard' }); stage.dataset.kind = 'end'; stage.dataset.id = 'END';
-  $('#body').className = 'k-end'; $('#body').innerHTML = `<div class="endc fin"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h1>${E[0]}</h1><i class="ln"></i><p>${E[1]}</p><div class="fsum"><div><b>${st.item.length}</b><span>${U.shelf.cap}</span></div><div><b>${num(st.me)}</b><span>${U.fin.me}</span></div><div><b>${num(st.oasis)}</b><span>${U.fin.oasis}</span></div></div><div class="eacts">${st.stage >= 4 ? `<button class="btn" data-coast>${U.coast.enter[0]} ›</button>` : ''}<button class="btn pill" data-new>${E[2]}</button></div></div>`;
+  $('#body').className = 'k-end'; $('#body').innerHTML = `<div class="endc fin"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h1>${E[0]}</h1><i class="ln"></i><p>${E[1]}</p><div class="fsum"><div><b>${st.item.length}</b><span>${U.shelf.cap}</span></div><div><b>${num(st.me)}</b><span>${U.fin.me}</span></div><div><b>${num(st.oasis)}</b><span>${U.fin.oasis}</span></div></div><div class="eacts"><button class="btn" data-day3>${U.menu.days[2][0]} ›</button>${st.stage >= 4 ? `<button class="btn" data-coast>${U.coast.enter[0]} ›</button>` : ''}<button class="btn pill" data-new>${E[2]}</button></div></div>`;
   stage.classList.add('done'); busy = false;
 }
 function pause() {
@@ -295,6 +301,8 @@ const scanStop = () => { const b = $('#body .scan.hold'); if (!b || b.dataset.ok
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(ev, scanStop);
 stage.addEventListener('click', e => {
   const t = e.target.closest('button,a,[data-toast]'), d = t?.dataset;
+  if (d3?.on && !e.target.closest('#menu,#vid,#snd')) return d3.click(e);
+  if (d && 'day3' in d) return toDay3();
   if (t?.classList.contains('scan') && !d.ok && !navigator.webdriver) return;
   if (d) {
     if ('next' in d) { const k = ((st.trk || 0) + 1) % 3; st = { ...st, trk: k }; save(); music(['deep', 'deep2', 'deep3'][k]); const tk = $('#body .np .trk'); if (tk) tk.textContent = U.tracks[k]; haptic('tap'); return; }
@@ -315,17 +323,17 @@ stage.addEventListener('click', e => {
   }
   if (typing) typing();   // касание экрана показывает текст целиком
 });
-let x0 = null; stage.addEventListener('pointerdown', e => x0 = e.target.closest('[data-swipe],.tpic') ? e.clientX : null);
-addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { const d = e.clientX < x0 ? 1 : -1; stage.dataset.kind === 'styles' ? style(String(d)) : stage.dataset.kind === 'plots' ? plot(String(d)) : stage.dataset.kind === 'tour' && tour(d); } x0 = null; });
+let x0 = null; stage.addEventListener('pointerdown', e => x0 = e.target.closest('[data-swipe],[data-swipe3],.tpic') ? e.clientX : null);
+addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { const d = e.clientX < x0 ? 1 : -1; if (d3?.on) { x0 = null; return d3.swipe(d); } stage.dataset.kind === 'styles' ? style(String(d)) : stage.dataset.kind === 'plots' ? plot(String(d)) : stage.dataset.kind === 'tour' && tour(d); } x0 = null; });
 
 // ---------- сохранение и Telegram ----------
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ v: 4, id, st, hist: hist.slice(-40) })); } catch {} }
 function restore() {
-  if (q.has('s')) { const p = pathTo(q.get('s'), story); if (p) { id = p.id; st = p.s; hist = p.hist; if (STYLES.includes(q.get('style'))) st = { ...st, style: q.get('style') }; return; } }
+  if (q.has('s') && !/^[ab@]/.test(q.get('s'))) { const p = pathTo(q.get('s'), story); if (p) { id = p.id; st = p.s; hist = p.hist; if (STYLES.includes(q.get('style'))) st = { ...st, style: q.get('style') }; return; } }
   if (q.has('new') || q.has('s')) return;
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.v === 4 && (story.nodes[d.id] || d.id === 'END')) { id = d.id; st = { ...START(), ...d.st }; hist = d.hist || []; } } catch {}
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.v === 4 && (story.nodes[d.id] || d.id === 'END' || d.id === 'D3' && d.st?.d3)) { id = d.id; st = { ...START(), ...d.st }; hist = d.hist || []; } } catch {}
 }
-function tgBack() { const b = window.Telegram?.WebApp?.BackButton; try { hist.length || $('#over').classList.contains('on') || coast.isOpen() ? b?.show() : b?.hide(); } catch {} }
+function tgBack() { const b = window.Telegram?.WebApp?.BackButton; try { (d3?.on ? d3.canBack : hist.length) || $('#over').classList.contains('on') || coast.isOpen() ? b?.show() : b?.hide(); } catch {} }
 function telegram() {
   const tg = tgApp(); if (!tg) return false;
   try {
@@ -339,7 +347,12 @@ function telegram() {
 fit(); addEventListener('resize', refit); $('#snd').classList.toggle('off', soundState() === 2); $('#snd').classList.toggle('half', soundState() === 1);
 restore(); if (!telegram()) { let n = 0; const t = setInterval(() => (telegram() || ++n > 40) && clearInterval(t), 250); }
 shown.oasis = st.oasis; shown.me = st.me; opened = st.tab.slice();
-function resume() { if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show(); }
+// день третий живёт в своём модуле: id = 'D3', место внутри дня — в st.d3
+async function toDay3(fresh, at) {
+  if (st.stage < 4) { const p = pathTo('d5.27', story); st = { ...p.s, me: 850, keyon: true }; }
+  token++; typing = null; id = 'D3'; hist = []; last = null; busy = false; closeOver(); await boardOut(null); shown.oasis = st.oasis; shown.me = st.me; save(); await d3.start({ fresh, at });
+}
+function resume() { if (id === 'D3') return toDay3(false); if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show(); }
 // ---------- стартовое меню: видеоролик, продолжить, выбор дня ----------
 function menu() {
   const M = U.menu, m = document.createElement('div'); m.id = 'menu'; const saved = id !== story.start;
@@ -347,11 +360,11 @@ function menu() {
     <button class="mv" data-m="video"><img src="assets/video/intro.jpg" alt=""><i>▶</i><span><b>${M.video[0]}</b><em>${M.video[1]}</em></span></button>
     ${saved ? `<button class="mi cont" data-m="cont"><b>${M.cont[0]}</b><em>${M.cont[1]}</em></button>` : ''}
     ${st.stage >= 4 ? `<button class="mi coast" data-m="coast"><s>◆</s><b>${U.coast.enter[0]}</b><em>${U.coast.enter[1]}</em></button>` : ''}
-    ${M.days.map((d, i) => `<button class="mi ${i > 1 ? 'mlock' : ''}" data-m="${i < 2 ? 'd' + (i + 1) : ''}" ${i > 1 ? 'disabled' : ''}><s>${i + 1}</s><b>${d[0]}</b><em>${d[1]}</em></button>`).join('')}</div>`;
+    ${M.days.map((d, i) => `<button class="mi ${i > 2 ? 'mlock' : ''}" data-m="${i < 3 ? 'd' + (i + 1) : ''}" ${i > 2 ? 'disabled' : ''}><s>${i + 1}</s><b>${d[0]}</b><em>${d[1]}</em></button>`).join('')}</div>`;
   stage.append(m); requestAnimationFrame(() => m.classList.add('on'));
   m.addEventListener('click', e => { const b = e.target.closest('[data-m]'), k = b?.dataset.m; if (!k) return; haptic('tap');
     if (k === 'video') return video();
-    m.classList.remove('on'); setTimeout(() => m.remove(), 400);
+    m.classList.remove('on'); setTimeout(() => m.remove(), 400); if (k === 'd3') return toDay3(true); if (k !== 'cont' && k !== 'coast' && d3?.on) d3.stop();
     if (k === 'cont') return resume();
     if (k === 'coast') { fromMenu = true; return coast.open(); }
     if (k === 'd1') return restart();
@@ -366,10 +379,14 @@ function video() {
 // «Золотой берег»: резиденция, соседи, паспорт и магазин (отдельный раздел поверх игры)
 let fromMenu = false;
 var coast = initCoast({ stage, U, ver: VER, img, num, get st() { return st; }, set: v => { st = v; }, save, toast, haptic, user: () => user,
-  money: () => { shown.me = st.me; }, onOpen: () => { stage.classList.add('coast'); tgBack(); }, onClose: () => { stage.classList.remove('coast'); tgBack(); if (fromMenu) { fromMenu = false; resume(); } } });
+  money: () => { shown.me = st.me; }, onBuild: s => d3.pick(s), onOpen: () => { stage.classList.add('coast'); tgBack(); }, onClose: quiet => { stage.classList.remove('coast'); tgBack(); if (d3?.on) return quiet ? 0 : d3.shopClosed(); if (fromMenu) { fromMenu = false; resume(); } } });
+d3 = initDay3({ stage, $, img, num, ver: VER, lang: LANG, speed: () => speed, wait, haptic, toast, type, mouth, alive, names, npcBox, tgBack, save, ding, hush, music, pre, openTg,
+  user: () => user, who: U.who, roles: U.club.roles, H: () => H, get coast() { return coast; }, get st() { return st; }, set st(v) { st = v; }, skip: () => { if (typing) typing(); },
+  board: boardIn, boardOut, headUser: () => { const h = $('#head'); if (!h.firstChild) head({ kind: 'cab', id: '', scene: 2, art: '' }); h.querySelector('.pl img').src = user.photo; h.querySelector('.pl b').textContent = '@' + user.name; },
+  money: () => { if (!$('#head').firstChild) head({ kind: 'cab', id: '', scene: 2, art: '' }); money('oasis', st.oasis); money('me', st.me); }, count: (k, v) => money(k, v, true), coins: FX.coins, menu: () => { d3.stop(); menu(); } });
 if (q.has('money')) st = { ...st, me: +q.get('money') || 0 };   // для проверки покупок: ?money=50000
 if (q.has('coast')) { st = st.stage >= 4 ? st : { ...st, stage: 4 }; fromMenu = true; coast.open(); }
-else if (q.has('s') || q.has('new') || navigator.webdriver) resume(); else menu();
+else if (/^[ab@]/.test(q.get('s') || '')) toDay3(true, q.get('s')); else if (q.has('s') || q.has('new') || navigator.webdriver) resume(); else menu();
 // первые экраны (перелёт, телефон Генри) грузим сразу, пока игрок читает посадочный талон: без мигания при первом запуске
 if (story.order.indexOf(id) < 12) ['bg-takeoff', 'bg-fly', 'bg-land3', 'bg-land', 'henry'].forEach(k => pre(img(k)));
-window.__game = { get id() { return id; }, get st() { return st; }, story, press, snap, get done() { return stage.classList.contains('done') && !busy; } };
+window.__game = { get d3() { return d3; }, get coast() { return coast; }, get id() { return id; }, get st() { return st; }, story, press, snap, get done() { return stage.classList.contains('done') && !busy; } };

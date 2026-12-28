@@ -22,7 +22,7 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         try: await p.wait_for_function('window.__game&&__game.done', timeout=30000)
         except Exception: print('   завис на экране', await p.evaluate('__game.id')); await p.screenshot(path='/tmp/hang.png'); raise
         i = await p.evaluate('__game.id')
-        if i == 'END': break
+        if i in ('END', 'D3'): break   # день 3 обходит walk3.py
         seen.append(i)
         over = await p.evaluate(LAYOUT)
         if over: errs.append(f'{i}: {over}')
@@ -51,7 +51,7 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         except Exception: errs.append(f'{i}: не ушли дальше'); break
         if await p.locator('#over.on [data-cont]').count(): await p.locator('#over [data-cont]').click()
     st = await p.evaluate('__game.st'); last = await p.evaluate('__game.id')
-    if last != 'END': errs.append(f'не дошли до конца: {last}')
+    if last not in ('END', 'D3'): errs.append(f'не дошли до конца: {last}')
     if st['oasis'] != 20220 or st['me'] not in (350, 850) or len(st['item']) != 6: errs.append(f'итог не сходится: {st["oasis"]} {st["me"]} {st["item"]}')
     if tg:
         tgl = await p.evaluate('__tg')

@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=a795e14a';
+import { initFX, motion } from './coastfx.js?v=2508305b';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -31,7 +31,7 @@ export function initCoast(A) {
     if (!S().m1) setC({ owned: S().owned.filter(i => i !== 'serpent'), m1: 1 });   // разово: змей снят, чтобы купить заново
     nav = [view0 || { v: 'home' }]; plotAt = 2; view = null; root.className = 'on'; A.onOpen?.(); render();
   }
-  function close() { FX.stop(); panoV = null; clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(); }
+  function close(quiet) { FX.stop(); panoV = null; clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(quiet === true); }
   const isOpen = () => !!root && root.classList.contains('on');
   function go(v) { nav.push(v); render(); A.haptic('tap'); }
   function back() { if (dlv) return; if (nav.length > 1) { nav.pop(); render(); } else close(); return true; }
@@ -264,7 +264,7 @@ export function initCoast(A) {
     e.stopPropagation(); const t = e.target.closest('button,[data-add],[data-item]'); if (!t) return; const d = t.dataset;
     if ('add' in d && d.add) { e.stopPropagation(); return add(d.add); }
     if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); view = null; A.haptic('light'); return render('pan'); }
-    if (d.nb) return A.haptic('light');
+    if (d.nb) { A.haptic('light'); return A.onBuild?.(D.plots[plotAt].style) || A.toast(C.toasts.build); }
     if (d.toast) return A.toast(C.toasts[d.toast]);
     if ('back' in d) return back();
     if (d.exit) return close();
@@ -310,5 +310,5 @@ export function initCoast(A) {
       if (P.size === 0) g = null; else { const [a] = [...P.values()]; g = { x: a[0], y: a[1], v: { ...cur() }, t: 0 }; } };
     m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
   }
-  return { open, close, back, isOpen, refit: () => isOpen() && render(true) };
+  return { open, close, back, isOpen, busy: () => !!dlv || ['deliver', 'track', 'checkout', 'pano'].includes(nav[nav.length - 1]?.v), fill: () => D ? fill() : 0, refit: () => isOpen() && render(true) };
 }

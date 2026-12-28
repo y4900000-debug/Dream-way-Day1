@@ -244,4 +244,4 @@ d5.26a | scene | system | glasswine | - | Завершить день > d5.27
 d5.24b | scene | system | robottea | - | Взять чашку
 d5.25b | scene | system | cuptea | Включить музыку? | Да, включить > d5.26b ! music
 d5.26b | scene | system | cuptea | - | Завершить день > d5.27
-d5.27 | endcard | system | island | Построена вилла №1, ключи у вас, вещи уже на новом месте | Продолжу позже > END || Завершить день > END
+d5.27 | endcard | system | island | Построена вилла №1, ключи у вас, вещи уже на новом месте | Продолжу позже > END || Завершить день > D3
