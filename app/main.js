@@ -1,14 +1,14 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=5312a493';
-import { START, go, clock, pathTo } from './engine.js?v=5312a493';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=5312a493';
-import { alive, mouth, snap } from './puppet.js?v=5312a493';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=5312a493';
-import { initCoast } from './coast.js?v=5312a493';
-import * as FX from './fx.js?v=5312a493';
-import { initDay3 } from './day3.js?v=5312a493';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=53e6b758';
+import { START, go, clock, pathTo } from './engine.js?v=53e6b758';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=53e6b758';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=53e6b758';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=53e6b758';
+import { initCoast } from './coast.js?v=53e6b758';
+import * as FX from './fx.js?v=53e6b758';
+import { initDay3 } from './day3.js?v=53e6b758';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '5312a493'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '53e6b758'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -394,7 +394,7 @@ function video() {
 let fromMenu = false;
 var coast = initCoast({ stage, U, ver: VER, img, num, get st() { return st; }, set: v => { st = v; }, save, toast, haptic, user: () => user,
   money: () => { shown.me = st.me; }, onBuild: s => d3.pick(s), day: () => d3?.on ? d3.shore : null, onEnter: () => d3.enter(), onAccept: s => d3.fromShore('@acc:' + s), onSite: s => d3.fromShore('@site:' + s), inTg: () => !!tgApp()?.initData, onOpen: () => { stage.classList.add('coast'); if (d3?.on) d3.hide(); tgBack(); }, onClose: quiet => { stage.classList.remove('coast'); tgBack(); if (d3?.on) return quiet ? 0 : d3.shopClosed(); if (fromMenu) { fromMenu = false; resume(); } } });
-d3 = initDay3({ stage, $, img, num, ver: VER, lang: LANG, speed: () => speed, wait, haptic, toast, type, mouth, alive, names, npcBox, tgBack, save, ding, hush, music, pre, openTg,
+d3 = initDay3({ scene, unscene, stage, $, img, num, ver: VER, lang: LANG, speed: () => speed, wait, haptic, toast, type, mouth, alive, names, npcBox, tgBack, save, ding, hush, music, pre, openTg,
   user: () => user, who: U.who, roles: U.club.roles, H: () => H, get coast() { return coast; }, get st() { return st; }, set st(v) { st = v; }, skip: () => { if (typing) typing(); },
   board: boardIn, boardOut, inTg: () => !!tgApp()?.initData, npc: setNpc, body: (n, c) => V.body(n, { H, sub, hl, quiet: false, canBack: false, pos: 1, len: 1, prev: [], ...c }), cells: V.cells, work, text: (k, v) => { text[k] = v; }, mats: U.mats, styles: U.styles,
   air: AIR, fly: FLY, cabTabs: () => tabs({ kind: 'cab', scene: 2, art: '' }, st), closeOver, headUser: () => { const h = $('#head'); if (!h.firstChild) head({ kind: 'cab', id: '', scene: 2, art: '' }); h.querySelector('.pl img').src = user.photo; h.querySelector('.pl b').textContent = '@' + user.name; },
@@ -406,4 +406,4 @@ else if (/^[ab@]/.test(q.get('s') || '')) toDay3(true, q.get('s')); else if (q.h
 if (story.order.indexOf(id) < 12) ['bg-takeoff', 'bg-fly', 'bg-land3', 'bg-land', 'henry'].forEach(k => pre(img(k)));
 // картинка не загрузилась (связь моргнула) — пробуем ещё два раза
 stage.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.getAttribute('src')) return; const n = +(i.dataset.rt || 0); if (n > 2) return; i.dataset.rt = n + 1; setTimeout(() => { if (i.isConnected) i.src = i.getAttribute('src').replace(/[?&]rt=\d+/, '') + (i.getAttribute('src').includes('?') ? '&' : '?') + 'rt=' + (n + 1); }, 700 * (n + 1)); }, true);
-window.__game = { get d3() { return d3; }, get coast() { return coast; }, get id() { return id; }, get st() { return st; }, story, press, snap, get done() { return stage.classList.contains('done') && !busy; } };
+window.__game = { get d3() { return d3; }, get coast() { return coast; }, get id() { return id; }, get st() { return st; }, story, press, snap, snapScene, get done() { return stage.classList.contains('done') && !busy; } };

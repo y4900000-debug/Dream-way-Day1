@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=5312a493';
+import { initFX, motion } from './coastfx.js?v=53e6b758';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -9,8 +9,13 @@ export function initCoast(A) {
   let D = null, root = null, nav = [], plotAt = 2, cartView = 3, timer = 0, dlv = null;
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const dmc = n => `<span class="co-pr"><b>${num(n)}</b><img src="${img('coin')}" alt=""><em>DMC</em></span>`;
-  // маленькие картинки — с одного листа cards.webp (tools/atlas.py): телефону не нужно держать в памяти 77 отдельных картинок
-  const th = (id, cls = '') => { const i = D.items.findIndex(r => r.id === id), rows = Math.ceil(D.items.length / 9) - 1; return `<i class="cim ${cls}" style="background-image:url(${pic('cards')});background-position:${(i % 9) / 8 * 100}% ${Math.floor(i / 9) / rows * 100}%;background-size:900% ${(rows + 1) * 100}%"></i>`; };
+  // маленькие картинки предметов: отдельные лёгкие файлы с точным размером в пикселях, чтобы любой телефон показал их сразу
+  const th = (id, cls = '') => `<img class="cim ${cls}" src="${pic('th-' + id)}" width="360" height="240" alt="" decoding="async">`;
+  let warmed = false;
+  // заранее, пока игрок занят другим: сначала витрина, потом остальные предметы, по три картинки за раз
+  async function warm() {
+    if (warmed) return; warmed = true; await load(); const first = [...new Set([...D.items.map((r, i, a) => a.find(x => x.cat === r.cat).id), ...C.catPic.filter(it), ...C.hits, ...D.items.filter(r => r.cur === 'S').map(r => r.id)])], l = [...new Set([...first, ...D.items.map(r => r.id)])].filter(it), one = async () => { while (l.length) { const i = new Image(); i.src = pic('th-' + l.shift()); await new Promise(r => { i.onload = i.onerror = r; }); } }; one(); one(); one();
+  }
   const day = () => A.day?.() || null;   // день третий: стройка на соседних участках и вид «через камеру» с планшета
   const S = () => A.st.coast || { owned: [], cart: [], orders: 0 };
   const setC = c => { A.set({ ...A.st, coast: { ...S(), ...c } }); A.save(); };
@@ -81,7 +86,7 @@ export function initCoast(A) {
 
   const mine = () => S().owned.map(it).filter(Boolean).filter(r => !dlv || !dlv.left.includes(r.id));
   const fullList = () => { const g = {}; D.items.forEach(r => g[r.grp] = r); return Object.values(g); };
-  const top = (loc) => `<div class="co-top"><div class="co-pl"><img src="${A.user().photo}" alt=""><div><small>${A.U.status}</small><b>@${esc(A.user().name)}</b></div></div>${loc ? `<div class="co-loc">◆  ${loc}  ◆</div>` : ''}</div>`;
+  const top = (loc) => `<div class="co-top">${day()?.cam ? '' : `<div class="co-pl"><img src="${A.user().photo}" alt=""><div><small>${A.U.status}</small><b>@${esc(A.user().name)}</b></div></div>`}${loc ? `<div class="co-loc">◆  ${loc}  ◆</div>` : ''}</div>`;
   const head = t => `<div class="co-head"><h2>${t}</h2></div>`;
   const acc = () => `<div class="co-acc"><img src="${img('i-wallet')}" alt=""><b>${num(A.st.me)}</b><img class="coin" src="${img('coin')}" alt=""><em>DMC</em></div>`;
   const cartBtn = () => `<button class="co-btn${S().cart.length ? ' pulse' : ''}" data-go="cart">${C.cart}<q>${S().cart.length}</q></button>`;
@@ -123,15 +128,12 @@ export function initCoast(A) {
       return `<div class="co-pano"><div class="co-pw" style="width:${A.stage.offsetHeight}px">${mapHTML(mine(), null, { pano: 1 })}<div class="co-pt">◆  ${C.coast}  ◆</div><button class="co-btn co-pb" data-back>${C.panoBack}</button></div></div>`;
     },
     shop() {
-      const q = nav[nav.length - 1].q || '';
-      const ql = q.trim().toLowerCase(), res = ql ? D.items.filter(r => r.t.toLowerCase().split(/[\s«»"-]+/).some(w => w.startsWith(ql)) || r.t.toLowerCase().startsWith(ql)) : null;
       const cats = C.cats.map((n, i) => { const r = D.items.find(x => x.cat === i); return `<button class="co-cat ${r ? '' : 'off'}" ${r ? `data-cat="${i}"` : 'data-toast="soon"'}><span class="im">${r ? th(it(C.catPic[i]) ? C.catPic[i] : r.id) : ''}</span><b>${n}</b></button>`; }).join('');
       const hits = C.hits.map(it).filter(Boolean), ex = D.items.filter(r => r.cur === 'S');
       const feed = (list, cls) => `<div class="co-feed ${cls || ''}">${list.map(r => card(r, 'feed')).join('')}</div>`;
-      const body = res ? `<div class="co-sub">${C.found}: ${res.length}</div><div class="co-grid g2">${res.map(r => card(r, 2)).join('')}</div>` :
-        `<div class="co-cats">${cats}</div><button class="co-hero" data-go="future"><img class="hrp" src="${pic('hero')}" alt=""><div class="co-htx"><b>${C.heroT}</b><span>${C.heroS}</span><i class="co-btn">${C.look} ›</i></div></button>
+      const body = `<div class="co-cats">${cats}</div><button class="co-hero" data-go="future"><img class="hrp" src="${pic('hero')}" alt=""><div class="co-htx"><b>${C.heroT}</b><span>${C.heroS}</span><i class="co-btn">${C.look} ›</i></div></button>
         <div class="co-h3"><b>${C.hitsT}</b></div>${feed(hits)}<div class="co-h3 ex">${STAR(40)}<b>${C.exT}</b></div>${feed(ex, 'ex')}`;
-      return `<div class="co-page scroll">${head(C.shop)}<div class="co-search"><input type="search" placeholder="${C.search}" value="${esc(q)}" data-search></div>${body}<div class="pad"></div></div><div class="co-bar">${acc()}${cartBtn()}</div>`;
+      return `<div class="co-page scroll">${head(C.shop)}${body}<div class="pad"></div></div><div class="co-bar">${acc()}${cartBtn()}</div>`;
     },
     cat() {
       const v = nav[nav.length - 1], f = v.f || 'all';
@@ -222,7 +224,6 @@ export function initCoast(A) {
     if (v.v === 'home' || v.v === 'future') pinch(homeCfg()); else if (v.v === 'pano') pinch(panoCfg());
     const wl = root.querySelector('.co-map:not(.mini) .co-world');
     if (wl && built('lagoon') && (v.v !== 'home' || plotAt === 2 || v.v === 'pano')) { const ids = new Set(shownList.map(r => r.id)); FX.mount(wl, 'lagoon', id => id === 'villa' ? true : ids.has(id), id => pic('it-' + id)); }
-    const s = $('[data-search]'); if (s) { s.addEventListener('input', () => { v.q = s.value; render(true); const n = $('[data-search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }
   }
 
   // ---------- покупка и доставка ----------
@@ -325,5 +326,5 @@ export function initCoast(A) {
       if (P.size === 0) g = null; else { const [a] = [...P.values()]; g = { x: a[0], y: a[1], v: { ...cur() }, t: 0 }; } };
     m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
   }
-  return { open, close, load, thumb: th, item: id => D && it(id), back, isOpen, busy: () => !!dlv || ['deliver', 'track', 'checkout', 'pano'].includes(nav[nav.length - 1]?.v), fill: () => D ? fill() : 0, refit: () => isOpen() && render(true), at: () => nav[nav.length - 1]?.v, plot: s => { const i = D?.plots.findIndex(p => p.style === s); if (i >= 0) plotAt = i; } };
+  return { open, close, load, warm, thumb: th, item: id => D && it(id), back, isOpen, busy: () => !!dlv || ['deliver', 'track', 'checkout', 'pano'].includes(nav[nav.length - 1]?.v), fill: () => D ? fill() : 0, refit: () => isOpen() && render(true), at: () => nav[nav.length - 1]?.v, plot: s => { const i = D?.plots.findIndex(p => p.style === s); if (i >= 0) plotAt = i; } };
 }
