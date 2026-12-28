@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=53e6b758';
+import { initFX, motion } from './coastfx.js?v=d1dd5494';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -205,8 +205,8 @@ export function initCoast(A) {
   }
   function card(r, mode) {
     const s = state(r), ex = r.cur === 'S';
-    const btn = s === 'ok' ? `<i class="cb ok">${C.isOk}</i>` : s === 'in' ? `<i class="cb alt">${C.inCart} ✓</i>` : s === 'blk' ? `<i class="cb clk">${C.pierBlk}</i>` : s === 'lock' ? `<i class="cb clk">${C.first}: ${reqName(r)}</i>` : `<i class="cb ${ex ? 'gx' : 'alt'}" data-add="${r.id}">${mode === 'feed' ? '+' : C.toCart}</i>`;
-    return `<button class="co-card m${mode} ${ex ? 'ex' : ''}" data-item="${r.id}"><span class="im">${th(r.id)}${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}${s === 'ok' ? '<span class="tick">✓</span>' : ''}</span><b class="co-nm">${r.t}</b>${mode === 2 ? `<span class="zn">${r.zone} · ${C.slot.toLowerCase()} ${r.slot}</span>` : ''}${price(r)}${btn}</button>`;
+    const btn = s === 'ok' ? `<i class="cb ok">${C.isOk}</i>` : s === 'in' ? `<i class="cb alt">${C.inCart} ✓</i>` : s === 'blk' ? `<i class="cb clk">${C.pierBlk}</i>` : s === 'lock' ? `<i class="cb clk">${C.first}: ${reqName(r)}</i>` : '';
+    return `<button class="co-card m${mode} ${ex ? 'ex' : ''}" data-item="${r.id}"><span class="im">${th(r.id)}${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}${s === 'ok' ? '<span class="tick">✓</span>' : ''}</span><b class="co-nm">${r.t}</b>${mode === 2 ? `<span class="zn">${r.zone} · ${C.slot.toLowerCase()} ${r.slot}</span>` : ''}${s === 'buy' ? `<span class="prow">${price(r)}<i class="cb plus ${ex ? 'gx' : ''}" data-add="${r.id}" aria-label="${C.toCart}">+</i></span>` : price(r) + btn}</button>`;
   }
   const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
 

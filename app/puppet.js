@@ -1,7 +1,7 @@
 // Живые персонажи: картинка остаётся той же, шейдер чуть сдвигает её точки — дыхание, голова, веки и губы под текст.
 // Координаты — в точках картинки npc-*.webp. mouth: центр и полуширина рта, curve — насколько уголки выше середины, tilt — наклон, chin — низ подбородка, open — раскрытие.
 const RIG = {
-  monica: { mouth: [237, 163.5, 13], curve: 1, tilt: .12, chin: 179, open: 6, eyes: [226, 133, 10, 5.5, 252, 137, 7, 5], neck: [214, 188], head: [226, 110, 62], arm: 0, hair: 0, gap: 3.5, glow: 1, tap: [334, 332, 20, 2.6] },
+  monica: { mouth: [209, 158, 13.5], curve: 2, tilt: .11, chin: 179, open: 5.6, eyes: [193.5, 119.5, 11, 5.2, 228, 124, 7.5, 4.6], neck: [196, 190], head: [205, 115, 62], arm: 0, hair: 0, gap: 3.2, glow: 1, tap: [0, 0, 0, 0] },
   andre: { mouth: [285, 149.5, 17], curve: 4, tilt: 0, chin: 173, open: 6.2, eyes: [268, 113, 10, 4.5, 299, 113, 8, 4.5], neck: [272, 178], head: [278, 115, 66], arm: 7, hair: 0, gap: 1.5, glow: 0 },
   anna: { mouth: [265, 171.3, 13], curve: 1, tilt: .03, chin: 194, open: 6.5, eyes: [250, 139, 10, 4.5, 281, 139, 8, 4.5], neck: [246, 202], head: [250, 135, 70], arm: 0, hair: 2.5, gap: 3.2, glow: .5 },
   mike: { mouth: [226, 168, 17.5], curve: 7, tilt: .02, chin: 190, open: 6, eyes: [0, 0, 0, 0, 0, 0, 0, 0], neck: [222, 198], head: [222, 125, 68], arm: 0, hair: 0, gap: 3, glow: 0 },
@@ -10,7 +10,7 @@ const RIG = {
 // образы на другие дни: лицо чуть иначе стоит в кадре, поэтому у них свои точки
 const M2 = { ...RIG.monica, mouth: [239, 167, 11.6], curve: 4, tilt: .1, chin: 184, eyes: [226, 133, 8.5, 4.5, 253, 135.5, 6, 4.5], glow: .3, tap: [0, 0, 0, 0] };
 RIG['monica-2'] = { ...M2, tap: [294, 284, 14, 2] }; RIG['monica-3'] = RIG['monica-4'] = RIG['monica-5'] = M2;
-RIG['andre-2'] = { ...RIG.andre, mouth: [285, 152, 14.8], curve: 4.7, chin: 182, eyes: [269.5, 116, 10, 4.5, 301, 114, 8, 4.5], arm: 0 };
+RIG['andre-2'] = { ...RIG.andre, mouth: [286, 149.5, 15], curve: 3.4, chin: 179, eyes: [268, 114, 9.5, 4.2, 300, 113, 8, 4.2] };
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D img;uniform vec2 size,neck;uniform vec3 mouth,head;uniform vec4 e1,e2,k,tap;uniform float t,talk,blink,nod,arm,hair,glow,gap;
 // k: кривизна, наклон, подбородок, раскрытие рта сейчас

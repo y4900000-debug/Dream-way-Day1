@@ -1,14 +1,14 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=53e6b758';
-import { START, go, clock, pathTo } from './engine.js?v=53e6b758';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=53e6b758';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=53e6b758';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=53e6b758';
-import { initCoast } from './coast.js?v=53e6b758';
-import * as FX from './fx.js?v=53e6b758';
-import { initDay3 } from './day3.js?v=53e6b758';
+import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=d1dd5494';
+import { START, go, clock, pathTo } from './engine.js?v=d1dd5494';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=d1dd5494';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=d1dd5494';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=d1dd5494';
+import { initCoast } from './coast.js?v=d1dd5494';
+import * as FX from './fx.js?v=d1dd5494';
+import { initDay3 } from './day3.js?v=d1dd5494';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '53e6b758'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'd1dd5494'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
@@ -70,18 +70,18 @@ function type(el, t, instant) {
     raf = requestAnimationFrame(tick);
   });
 }
-const speak = n => { const t = sub(text[n.id + '.text'] || ''); return t === '-' ? '' : t; };
+const speak = n => { const t = n.wk || sub(text[n.id + '.text'] || ''); return t === '-' ? '' : t; };
 
 // ---------- шапка и счета ----------
 const shown = { oasis: 0, me: 0 };
-const NOHEAD = new Set(['boarding', 'flight', 'phone', 'girl', 'endcard', 'dawn', 'push', 'floors', 'door']);
+const NOHEAD = new Set(['boarding', 'flight', 'phone', 'girl', 'endcard', 'dawn', 'floors', 'door', 'pad2']);
 function head(n) {
   const h = $('#head'), on = !NOHEAD.has(n.kind) && !(n.kind === 'holo' && n.art.startsWith('girl'));
   if (!h.firstChild) h.innerHTML = `<div class="pl"><img alt=""><div><small>${U.status}</small><b></b></div></div><div class="ac" data-ac="oasis"><img src="${img('oasis')}" alt=""><b></b><img class="coin" src="${img('coin')}" alt=""><em>${U.dmc}</em></div><div class="ac" data-ac="me"><img src="${img('i-wallet')}" alt=""><b></b><img class="coin" src="${img('coin')}" alt=""><em>${U.dmc}</em></div>`;
   h.querySelector('.pl img').src = user.photo; h.querySelector('.pl b').textContent = '@' + user.name;
   h.className = on ? 'on' : n.id === '0.5' ? 'credit' : '';
   // на «Золотом береге» виден только личный счёт
-  h.classList.toggle('solo', ['plots', 'site', 'reply', 'villa', 'key'].includes(n.kind) || n.scene === 25 && n.kind !== 'map');
+  h.classList.toggle('solo', ['plots', 'site', 'reply', 'villa', 'key', 'gear', 'ship', 'build'].includes(n.kind) || n.scene === 25 && n.kind !== 'map');
   stage.classList.toggle('nohead', !on);
 }
 function money(k, v, anim) {
@@ -113,49 +113,77 @@ function boardIn(b) { const el = $('#board'); if (!b) { if (!boardKey) { el.inne
 
 // ---------- персонажи: размер и место как в макете (кадр 780×1688) ----------
 const BOX = { monica: [44, 634, 641, 1385], andre: [39, 575, 690, 1226], anna: [56, 568, 655, 1243], mike: [82, 601, 572, 1337], kati: [59, 580, 716, 1214] };
-function setNpc(w) { const e = $('#npc'), k = w ? npc(w) : ''; e.dataset.who = w || ''; if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = k ? `<img src="${img(k)}" alt="">` : ''; }
+const onsite = n => n.scene === 25 ? 'site' : '';   // у построенной виллы Майк в каске
+function setNpc(w, kind) { const e = $('#npc'), k = w ? npc(w, kind) : ''; e.dataset.who = w || ''; if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = k ? `<img src="${img(k)}" alt="">` : ''; }
 function npcBox() { const e = $('#npc'), w = e.dataset.who, b = BOX[w]; if (!b) return; e.style.setProperty('--nx', b[0] + 'px'); e.style.setProperty('--ny', b[1] + (H - 1688) / 2 + 'px'); e.style.setProperty('--nw', b[2] + 'px'); e.style.setProperty('--nh', b[3] + 'px'); }
 
 // ---------- показ экрана ----------
 const ctx = n => { const ids = story.scenes.find(s => s.n === n.scene).nodes, i = ids.indexOf(n.id), cabs = ids.filter(x => story.nodes[x].kind === 'cab' && story.nodes[x].who === n.who);
-  return { s: st, H, sub, hl, quiet: !speak(n), canBack: hist.length > 0, pos: cabs.indexOf(n.id) + 1, len: cabs.length,
+  return { s: st, H, sub, hl, quiet: !speak(n), canBack: hist.length > 0, pads: ids.filter(x => story.nodes[x].kind === 'pad2'), pos: cabs.indexOf(n.id) + 1, len: cabs.length,
     prev: n.kind === 'phone' ? ids.slice(0, i).filter(x => story.nodes[x].kind === 'phone' && story.nodes[x].art === n.art).slice(-2) : [] }; };
 let last = null;   // предыдущий экран: если вид тот же, меняется только текст, без затемнения
-const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endcard', 'dawn', 'push', 'scene', 'villa', 'key', 'tour', 'plots', 'site', 'reply']);
+const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endcard', 'dawn', 'scene', 'villa', 'key', 'gear', 'ship', 'build', 'tour', 'plots', 'site', 'reply']);
+const bgu = k => k.startsWith('d3/') ? `assets/${k}.webp` : img('bg-' + k);   // адрес фона
 const ready = u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); };
+// часы: если игрок не включил их сам, вечером их активирует iМоника
+const wakeText = n => ({ '9.3': 'yes', '9.3b': 'no', '9.4': 'note' })[n.id] && (st.wake || n.id !== '9.4' && !st.watchon) ? { ...n, wk: U.wake[{ '9.3': 'yes', '9.3b': 'no', '9.4': 'note' }[n.id]] } : n;
 async function show(instant) {
-  const prevKind = last?.kind, my = ++token, n = story.nodes[id], c = ctx(n), b = V.board(n, c), same = last && last.kind === n.kind && last.who === n.who && n.kind === 'cab';
+  const prevKind = last?.kind, my = ++token, n = wakeText(story.nodes[id]), c = ctx(n), b = V.board(n, c), same = last && last.kind === n.kind && last.who === n.who && n.kind === 'cab';
   LK.d = id[0] === 'd' ? 2 : 1;
   // фон кабинета и персонаж показываются вместе: ждём, пока обе картинки загрузятся (не дольше 2 с)
   { const bk = V.bg(n, st), w0 = n.kind === 'cab' || n.kind === 'gift' && n.who !== 'system' ? n.who : '';
-    if (!instant && (bk !== 'none' || w0)) { await Promise.race([Promise.all([bk !== 'none' && ready(img('bg-' + bk)), w0 && ready(img(npc(w0)))]), new Promise(r => setTimeout(r, 2000))]); if (my !== token) return; } }
+    if (!instant && (bk !== 'none' || w0)) { await Promise.race([Promise.all([bk !== 'none' && ready(bgu(bk)), w0 && ready(img(npc(w0, onsite(n))))]), new Promise(r => setTimeout(r, 2000))]); if (my !== token) return; } }
   if (n.kind === 'plots') plotAt = 2;
   stage.classList.remove('done'); stage.dataset.id = id; stage.dataset.kind = n.kind; stage.dataset.art = n.art || '';
   music(/^d5\.26/.test(n.id) ? ['deep', 'deep2', 'deep3'][st.trk || 0] : n.id === 'd5.27' ? 'off' : n.scene >= 21 || /^9\.1[3-5]$/.test(n.id) ? 'day2' : 'calm'); hush();
   setBg(V.bg(n, st), n); const cab = n.kind === 'cab', npcW = cab || n.kind === 'gift' && n.who !== 'system' ? n.who : n.kind === 'holo' ? n.art.split(':')[1] || '' : n.kind === 'reward' && n.scene === 7 ? 'monica' : '';
   stage.classList.toggle('dim', !cab && !CALM.has(n.kind)); stage.classList.toggle('cabin', cab);
-  setNpc(npcW);
+  setNpc(npcW, onsite(n));
   npcBox(); $('#slot').className = cab ? 'on' : '';
   const body = $('#body'); if (!(n.kind === 'phone' && c.prev.at(-1) === last?.id && phoneAdd(body, n, c))) { body.innerHTML = V.body(n, c); body.className = 'k-' + n.kind + (same ? ' still' : ''); }
   if (n.kind === 'holo' && prevKind === 'holo') body.querySelector('.holo2').classList.add('keep', 'go');
-  head(n); if (n.id !== '0.5') { money('oasis', st.oasis); money('me', st.me); } tabs(n, st); boardIn(b); names(); last = n; save(); tgBack(); $('[data-tab=inventory]')?.classList.toggle('glow', n.id === 'd5.19' || n.id === 'd5.20');
+  head(n); if (n.id !== '0.5') { money('oasis', st.oasis); money('me', st.me); } tabs(n, st); boardIn(b); names(); last = n; save(); tgBack(); $('[data-tab=inventory]')?.classList.toggle('glow', n.id === 'd5.19' || n.id === 'd5.20' || /^5\.(7|8|9[ab]|10)$/.test(n.id) && !st.watchon);
   for (const x of n.buttons) { const t = story.nodes[x.to]; if (t) preload(t); }
-  if (npcW) alive($('#npc img'), npcW); else if (n.who && !['system', 'team'].includes(n.who)) alive(body.querySelector('.talk .face img'), n.who); mouth('');
+  if (npcW) alive($('#npc img'), npcW); else if (n.who && !['system', 'team'].includes(n.who)) alive(body.querySelector('.talk .face img,.d3tk .face img,.zm .face img'), n.who); mouth('');
   if (!instant) await FX.enter(n, body, st, my); if (my !== token) return;
-  if (!instant && ['phone', 'holo', 'push'].includes(n.kind)) ding();
+  if (!instant && ['phone', 'holo'].includes(n.kind)) ding();
   if (!instant && n.id === 'd5.22') { clack(); await new Promise(r => setTimeout(r, 450)); }
   // голос: записанная реплика ElevenLabs; если записи нет — встроенный голос телефона только для дома и робота
-  if (!instant) { const vk = vkey(n); if (hasVoice(vk)) speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
+  if (!instant) { const vk = vkey(n); if (n.wk) ; else if (hasVoice(vk)) speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
   else if (n.kind === 'styles') { styleShow(); await type(el, styleLine(), instant); }
-  else if (n.kind === 'projectwork' || n.kind === 'estimating' || n.kind === 'building') await work(n, body, instant, my);
+  else if (n.kind === 'projectwork' || n.kind === 'estimating') await work(n, body, instant, my);
+  else if (n.kind === 'ship') await Promise.all([type(el, speak(n), instant), carry(body, instant, my)]);
+  else if (n.kind === 'build') { grow(n, body, instant, my); await type(el, speak(n), instant); if (n.art === 'end' && !instant) await wait(2600); }
   else if (el) await type(el, speak(n), instant);
   if (my !== token) return;
   if (n.id === '0.5') { shown.oasis = 0; money('oasis', 0); $('#head').classList.add('pop'); await wait(300); await money('oasis', 25000, true); if (my !== token) return; await wait(900); $('#head').classList.add('away'); }
+  if (n.kind === 'ship') { await type(el, U.shipEnd, instant); if (my !== token) return; }
   if (!instant) await FX.after(n, body, st, my); if (my !== token) return;
-  stage.classList.add('done'); busy = false;
+  stage.classList.add('done'); busy = false; if (n.id === '6.14' && st.watchon && !st.wm) { st = { ...st, wm: true }; save(); wnote('team'); }
   if (text[n.id + '.b0'] === 'AUTO') press(0);
+}
+// сообщение на часы поверх любого экрана (день первый, после активации часов)
+function wnote(k) {
+  const [who, t, b] = U.wmsg[k], e = document.createElement('div'); e.className = 'd3note'; e.innerHTML = `${V.hand(who)}<div class="d3ans acts"><button class="btn alt">${esc(b)}</button></div>`; stage.append(e); void e.offsetWidth; e.classList.add('on'); ding(); haptic('success'); e.querySelector('.w3').classList.add('go');
+  setTimeout(() => type(e.querySelector('.say'), t).then(() => e.classList.add('done')), 850 / speed);
+  e.addEventListener('click', ev => { ev.stopPropagation(); if (!e.classList.contains('done')) return typing?.(); if (!ev.target.closest('.btn')) return; haptic('tap'); e.classList.remove('on'); setTimeout(() => e.remove(), 260); });
+}
+// дроны привозят материалы на участок №1
+async function carry(body, instant, my) {
+  const box = body.querySelector('.shp'), cs = [...body.querySelectorAll('.cell')], pc = body.querySelector('[data-shp]'), D = 1500;
+  if (instant) { cs.forEach((c, i) => { c.classList.add('on'); c.querySelector('span').textContent = `${U.mats[i][2]}/${U.mats[i][2]}`; }); pc.textContent = '100%'; box.style.setProperty('--k', 1); return; }
+  for (let i = 0; i < 5; i++) { const q = U.mats[i][2]; box.querySelector('u img').src = img('m-' + U.mats[i][0]); box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); await wait(D * .62); if (my !== token) return; cs[i].classList.add('cur'); haptic('light'); box.style.setProperty('--k', (i + 1) / 5);
+    for (let k = 1; k <= 8; k++) { await wait(D * .38 / 8); if (my !== token) return; cs[i].querySelector('span').textContent = `${Math.round(q * k / 8)}/${q}`; pc.textContent = Math.round((i + k / 8) * 20) + '%'; } cs[i].classList.add('on'); }
+  box.classList.remove('go'); haptic('success');
+}
+// вилла растёт под дронами: до 72 %, пока игрок в гостях у Кэти, и до конца, когда он вернулся
+async function grow(n, body, instant, my) {
+  const B = U.build, box = body.querySelector('.bld'), end = n.art === 'end', cs = [...body.querySelectorAll('.cell')], W = [[0, .5], [.35, .8], [.12, .6], [.55, .95], [.7, 1]], live = () => my === token;
+  const put = p => { box.style.setProperty('--p', p); body.querySelector('[data-bpc]').textContent = Math.round(p) + '%'; body.querySelector('[data-bba]').style.width = p + '%'; body.querySelector('[data-bst]').textContent = p >= 100 ? B.done : B.st[Math.min(3, p / 25 | 0)];
+    cs.forEach((c, i) => { const q = Math.min(1, Math.max(0, (p / 100 - W[i][0]) / (W[i][1] - W[i][0]))); c.querySelector('span').textContent = `${Math.round(U.mats[i][2] * q)}/${U.mats[i][2]}`; c.classList.toggle('cur', q > 0 && q < 1); c.classList.toggle('on', q >= 1); }); if (p >= 100) box.classList.add('rdy'); };
+  if (instant) return put(end ? 100 : 72); await tween(end ? 3200 : 26000, x => put(end ? 72 + 28 * x : 72 * x), live); if (live() && end) { haptic('success'); FX.ping(body.querySelector('.pbx3')); }
 }
 // чат команды: сообщения приходят одно за другим сами
 async function chat(els, texts, instant, my) {
@@ -175,11 +203,11 @@ function phoneAdd(body, n, c) {
 }
 function names() { document.querySelectorAll('[data-name]').forEach(e => e.textContent = user.name); }
 const seen = new Set(); const pre = u => { if (!seen.has(u)) { seen.add(u); new Image().src = u; } };
-function preload(n) { if (V.bg(n, st) !== 'none') pre(img('bg-' + V.bg(n, st))); if (n.kind === 'cab') pre(img(npc(n.who, '', n.id?.[0] === 'd' ? 2 : LK.d))); const d = document.createElement('template'); d.innerHTML = (V.board(n, ctx(n))?.html || '') + V.body(n, ctx(n)); d.content.querySelectorAll('img').forEach(i => pre(i.getAttribute('src'))); if (n.kind === 'gift') { pre(img('hand-reach')); if (n.art !== 'key') pre(img('hand-' + n.art)); } }
+function preload(n) { if (V.bg(n, st) !== 'none') pre(bgu(V.bg(n, st))); if (n.kind === 'cab') pre(img(npc(n.who, onsite(n), n.id?.[0] === 'd' ? 2 : LK.d))); const d = document.createElement('template'); d.innerHTML = (V.board(n, ctx(n))?.html || '') + V.body(n, ctx(n)); d.content.querySelectorAll('img').forEach(i => pre(i.getAttribute('src'))); if (n.kind === 'gift') { pre(img('hand-reach')); if (n.art !== 'key') pre(img('hand-' + n.art)); } }
 // летательные такси: в небе над Клабхаусом и над картой Оазиса
 const AIR = `<div class="air3">${['a', 'b', 'c'].map(k => `<i class="${k}"><img src="${img('taxi')}" alt=""></i>`).join('')}</div>`, FLY = `<div class="air3 onmap"><i class="a"><img src="${img('taxi')}" alt=""></i></div>`;
 const SLOW = new Set(['girl', 'endcard', 'dawn', 'scene']), CUT = new Set(['lift', 'floors', 'holo', 'club']);
-function setBg(k, n) { const b = $('#bg'); if (b.dataset.k === k) return; b.dataset.k = k; if (k === 'none') { [...b.children].forEach(i => i.classList.remove('on')); return; } const i = document.createElement('img'); i.src = img('bg-' + k); i.alt = ''; i.className = 'b-' + k; b.classList.toggle('slow', SLOW.has(n.kind)); b.classList.toggle('cut', CUT.has(n.kind)); b.append(i); if (k === 'club') b.insertAdjacentHTML('beforeend', AIR); const go = () => { i.classList.add('on'); setTimeout(() => { while (b.children.length > 1 && b.firstChild !== i) b.firstChild.remove(); }, 2200 / speed); }; i.decode().then(go, go); }
+function setBg(k, n) { const b = $('#bg'); if (b.dataset.k === k) return; b.dataset.k = k; if (k !== 'club') b.querySelectorAll('.air3').forEach(e => e.remove()); if (k === 'none') { [...b.children].forEach(i => i.classList.remove('on')); return; } const i = document.createElement('img'); i.src = bgu(k); i.alt = ''; i.className = 'b-' + k; b.classList.toggle('slow', SLOW.has(n.kind)); b.classList.toggle('cut', CUT.has(n.kind) && !(n.art || '').startsWith('girl')); b.append(i); if (k === 'club') b.insertAdjacentHTML('beforeend', AIR); const go = () => { i.classList.add('on'); setTimeout(() => { while (b.children.length > 1 && b.firstChild !== i) b.firstChild.remove(); }, 2200 / speed); }; i.decode().then(go, go); }
 
 // ---------- живые экраны: проект, смета, стройка ----------
 const mmss = s => `${String(s / 60 | 0).padStart(2, 0)}:${String(s % 60 | 0).padStart(2, 0)}`;
@@ -202,15 +230,6 @@ async function work(n, body, instant, my, o = {}) {   // o: { live, style, speak
     const P = U.panel.est; type(say, (o.speak || speak(n)));
     await tween(clock.est / D, x => { set(100 * x, 30 * (1 - x)); on(Math.floor(x * 5 + .001)); }, live); if (!live()) return;
     on(5); chipEl.textContent = P[3]; chipEl.classList.add('ok'); note.textContent = P[4]; FX.ping(pic); haptic('success'); if (typing) typing();
-  } else {
-    const S = U.stages, part = clock.build / 5, layer = pic.querySelector('.lay'), base = pic.querySelector('img'); let p = 0;
-    for (let i = 0; i < 5 && live(); i++) {
-      const [, name, line0, to] = S[i], line = U.stagesAlt[i], from = p; if (i) sp('stage-' + i); note.textContent = U.panel.build[2].replace('{i}', i + 1).replace('{stage}', name); on(i);
-      layer.src = img(stagePic(sty, i + 1)); layer.classList.remove('on'); void layer.offsetWidth; layer.classList.add('on'); haptic('light');
-      await Promise.all([type(say, line), tween(part, x => { p = from + (to - from) * x; set(p, 900 - 140 * (i + x)); }, live)]);
-      base.src = layer.src;
-    }
-    if (!live()) return; on(5); cellsEl.forEach(c => c.classList.add('on'));
   }
 }
 
@@ -221,7 +240,7 @@ function styleShow() {
   const r = $('#body'), i = STYLES.indexOf(st.style), x = U.styles[st.style]; if (!r.querySelector('.stl')) return;
   r.querySelector('.trk').style.transform = `translateX(${-i * 780}px)`; r.querySelectorAll('.sty').forEach((e, j) => e.classList.toggle('on', i === j)); r.querySelectorAll('.dots button').forEach((e, j) => e.classList.toggle('on', i === j));
   const inf = r.querySelector('.sinf'); inf.innerHTML = `<b>${x[0]}</b><em>${x[1]}</em><span>${x[2]}</span>`; inf.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380 / speed);
-  r.querySelector('.rp').textContent = `${rep + 1} / 3`;
+  r.querySelector('.rp').textContent = `${rep + 1} / 3`; r.querySelector('.stl>.acts').classList.toggle('no', st.style !== 'lagoon');   // выбрать можно только виллу участка №1
 }
 function style(v) { const i = v[0] === '=' ? +v.slice(1) : (STYLES.indexOf(st.style) + +v + 5) % 5; if (STYLES[i] === st.style) return; st = { ...st, style: STYLES[i] }; rep = 0; save(); haptic('light'); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); pre(img('render-' + STYLES[(i + 1) % 5])); }
 async function keepStyle() { const my = ++token; haptic('light'); await type($('#body .talk .say'), sub(U.styleNo)); if (my !== token) return; await wait(1100); if (my === token && stage.dataset.kind === 'styles') style('=' + STYLES.indexOf('lagoon')); }
@@ -258,17 +277,20 @@ async function press(i) {
   if (n.kind === 'styles' && st.style !== 'lagoon') return keepStyle();   // резиденция игрока на участке №1 — «Изумрудная лагуна», остальные четыре строятся в день третий
   busy = true; haptic('tap');
   if (id === '7.5' && i === 0 && CHANNEL) openTg('https://t.me/' + CHANNEL);
-  const [to, s2] = go(b, st), my = token;
+  let [to, s2] = go(b, st); const my = token;
+  if (/^9\.3b?$/.test(id) && !st.watchon) { s2 = { ...s2, watchon: true, wake: true }; to = '9.4'; }
+  if (n.kind === 'ship' || n.kind === 'build') haptic('light');
   stage.classList.remove('done');
   if (n.kind === 'map') await wait(520);
   if (n.kind === 'gift') { if (n.art !== 'coffee' && n.art !== 'tea') tabs(n, { ...s2, tab: [...new Set([...st.tab, 'inventory'])] }); await FX.gift(n, $('#body'), U); }
   await FX.leave(n, i, $('#body'), U);
   if (n.scene >= 1 && (s2.me !== st.me || s2.oasis !== st.oasis)) { if (n.kind === 'reward') await FX.coins($('#body .rwd .coin'), $('[data-ac=me] .coin')); await Promise.all([money('oasis', s2.oasis, true), money('me', s2.me, true)]); }
-  const oneway = b.do.some(e => /^(oasis|me|item|stage)/.test(e)) || b.pause || ['endcard', 'dawn', 'push'].includes(n.kind);
+  const oneway = b.do.some(e => /^(oasis|me|item|stage)/.test(e)) || b.pause || ['endcard', 'dawn'].includes(n.kind);
   hist.push([id, st]); st = s2; if (oneway) hist = [];
   if (b.pause) { id = to; save(); return pause(); }
   const nx = story.nodes[to]; await boardOut(nx ? V.board(nx, ctx(nx))?.key : null);
   if (to === 'END') return finish();
+  if (s2.shopgo) { st = { ...st, shopgo: false }; id = to; save(); fromMenu = true; busy = false; return coast.open({ v: 'shop', plot: 2 }); }   // робот открыл магазин: после покупок вечер продолжается
   if (to === 'D3') { await FX.veil('#000', 500, 900); FX.unveil(); return toDay3(); }
   id = to; if (my === token) show();
 }
@@ -295,6 +317,8 @@ function restart() { opened = []; st = START(); id = story.start; hist = []; las
 
 // ---------- разделы ----------
 function openTab(k) { if (!$(`[data-tab=${k}]`).classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && st.fresh) { st = { ...st, fresh: 0 }; save(); $('[data-tab=inventory] q')?.classList.remove('new'); } const o = $('#over'); o.innerHTML = V.page(k, st); o.className = 'on'; tgBack(); }
+// проект или смета из папки: открывается поверх экрана
+function openProj(v, est) { const o = $('#over'); o.innerHTML = est ? V.estCard(v, ...est) : V.projCard(v); o.className = 'on'; haptic('tap'); tgBack(); }
 function closeOver() { $('#over').className = ''; tgBack(); }
 function openCard(k) { const o = $('#over'), d = document.createElement('div'); d.className = 'cardv'; d.innerHTML = V.itemCard(k, st); if (k === 'key' && ['d5.19', 'd5.20'].includes(id) && !st.keyon) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn act" data-activate="key">${U.activate} ›</button>`), d.querySelector('[data-uncard]')?.classList.add('ghost'); if (k === 'tablet' && d3?.on && d3.hasPad) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn" data-pad3>${U.openPad}</button>`), d.querySelector('[data-uncard]')?.classList.add('alt'); if (!o.classList.contains('on')) { o.innerHTML = ''; o.className = 'on solo'; } o.append(d); haptic('tap'); tgBack(); }
 function closeCard() { const o = $('#over'), d = o.querySelector('.cardv'); d?.remove(); if (o.classList.contains('solo')) closeOver(); }
@@ -303,25 +327,18 @@ let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.classNam
 function haptic(k) { const h = window.Telegram?.WebApp?.HapticFeedback; try { k === 'success' ? h?.notificationOccurred('success') : k === 'heavy' ? h?.impactOccurred('heavy') : h?.impactOccurred(k === 'tap' ? 'medium' : 'light'); } catch {} }
 
 // ---------- нажатия ----------
-// отпечаток пальца у лифта: палец нужно подержать, пока идёт сканирование
-let scanT = 0;
-stage.addEventListener('pointerdown', e => { const b = e.target.closest('.scan'); if (!b || b.dataset.ok || !stage.classList.contains('done')) return;
-  b.classList.add('hold', 'go'); b.classList.remove('hint'); haptic('light'); const t0 = performance.now(), D = 1500, me = ++scanT;
-  const step = () => { if (me !== scanT) return; const p = Math.min(1, (performance.now() - t0) / D); b.style.setProperty('--p', (p * 100).toFixed(1));
-    if (p < 1) return requestAnimationFrame(step); b.dataset.ok = 1; b.classList.remove('hold'); haptic('success'); press(0); };
-  requestAnimationFrame(step); });
-const scanStop = () => { const b = $('#body .scan.hold'); if (!b || b.dataset.ok) return; scanT++; b.classList.remove('hold', 'go'); b.classList.add('hint'); b.style.setProperty('--p', 0); };
-for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(ev, scanStop);
 stage.addEventListener('click', e => {
   const t = e.target.closest('button,a,[data-toast]'), d = t?.dataset;
   if (d && 'pad3' in d) { closeOver(); return d3.go('@pad'); }
   if (d3?.on && !e.target.closest('#menu,#vid,#snd,#over,[data-tab]')) return d3.click(e);
+  if (d && 'pad2' in d) { $('#over').innerHTML = V.pad2(st, H); $('#over').className = 'on'; haptic('tap'); return tgBack(); }
+  if (d && 'pshop' in d) { if (!st.chipon || d3?.on) return; closeOver(); fromMenu = true; return coast.open({ v: 'shop', plot: 2 }); }
+  if (d && d.proj !== undefined) return openProj(d.proj);
   if (d && 'day3' in d) return toDay3();
-  if (t?.classList.contains('scan') && !d.ok && !navigator.webdriver) return;
   if (d) {
     if ('next' in d) { const k = ((st.trk || 0) + 1) % 3; st = { ...st, trk: k }; save(); music(['deep', 'deep2', 'deep3'][k]); const tk = $('#body .np .trk'); if (tk) tk.textContent = U.tracks[k]; haptic('tap'); return; }
     if (d.activate === 'key') { closeCard(); closeOver(); haptic('success'); hist.push([id, st]); id = 'd5.21'; busy = true; return show(); }
-    if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } return; }
+    if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } setTimeout(() => { if (!st.wake && !d3?.on) wnote('on'); }, 900 / speed); return; }
     if (d.item && !e.target.closest('.gft')) return openCard(d.item); if ('uncard' in d) return closeCard();
     if ('back' in d) return back(); if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }
     if ('coast' in d) return coast.open();
@@ -363,7 +380,7 @@ restore(); if (!telegram()) { let n = 0; const t = setInterval(() => (telegram()
 shown.oasis = st.oasis; shown.me = st.me; opened = st.tab.slice();
 // день третий живёт в своём модуле: id = 'D3', место внутри дня — в st.d3
 async function toDay3(fresh, at) {
-  if (st.stage < 4) { const p = pathTo('d5.27', story); st = { ...p.s, me: 850, keyon: true }; }
+  if (st.stage < 4) { const p = pathTo('d5.27', story); st = { ...p.s, me: 850, keyon: true, watchon: true, padon: true, chipon: true }; }
   token++; typing = null; id = 'D3'; hist = []; last = null; busy = false; closeOver(); await boardOut(null); shown.oasis = st.oasis; shown.me = st.me; save(); await d3.start({ fresh, at });
 }
 function resume() { if (id === 'D3') return toDay3(false); if (id === 'END') { head({ kind: 'endcard', id }); money('oasis', st.oasis); money('me', st.me); finish(); } else show(); }
@@ -382,7 +399,7 @@ function menu() {
     if (k === 'cont') return resume();
     if (k === 'coast') { fromMenu = true; return coast.open(); }
     if (k === 'd1') return restart();
-    if (k === 'd2') { const p = pathTo('d1.1', story); opened = []; id = p.id; st = p.s; hist = p.hist; last = null; shown.oasis = st.oasis; shown.me = st.me; busy = true; closeOver(); show(); } });
+    if (k === 'd2') { const p = pathTo('d1.4', story); p.s = { ...p.s, watchon: true }; opened = []; id = p.id; st = p.s; hist = p.hist; last = null; shown.oasis = st.oasis; shown.me = st.me; busy = true; closeOver(); show(); } });
 }
 function video() {
   const v = document.createElement('div'); v.id = 'vid'; music('off');
@@ -396,7 +413,7 @@ var coast = initCoast({ stage, U, ver: VER, img, num, get st() { return st; }, s
   money: () => { shown.me = st.me; }, onBuild: s => d3.pick(s), day: () => d3?.on ? d3.shore : null, onEnter: () => d3.enter(), onAccept: s => d3.fromShore('@acc:' + s), onSite: s => d3.fromShore('@site:' + s), inTg: () => !!tgApp()?.initData, onOpen: () => { stage.classList.add('coast'); if (d3?.on) d3.hide(); tgBack(); }, onClose: quiet => { stage.classList.remove('coast'); tgBack(); if (d3?.on) return quiet ? 0 : d3.shopClosed(); if (fromMenu) { fromMenu = false; resume(); } } });
 d3 = initDay3({ scene, unscene, stage, $, img, num, ver: VER, lang: LANG, speed: () => speed, wait, haptic, toast, type, mouth, alive, names, npcBox, tgBack, save, ding, hush, music, pre, openTg,
   user: () => user, who: U.who, roles: U.club.roles, H: () => H, get coast() { return coast; }, get st() { return st; }, set st(v) { st = v; }, skip: () => { if (typing) typing(); },
-  board: boardIn, boardOut, inTg: () => !!tgApp()?.initData, npc: setNpc, body: (n, c) => V.body(n, { H, sub, hl, quiet: false, canBack: false, pos: 1, len: 1, prev: [], ...c }), cells: V.cells, work, text: (k, v) => { text[k] = v; }, mats: U.mats, styles: U.styles,
+  board: boardIn, boardOut, inTg: () => !!tgApp()?.initData, npc: setNpc, hand: V.hand, openProj, fold: U.folder, body: (n, c) => V.body(n, { H, sub, hl, quiet: false, canBack: false, pos: 1, len: 1, prev: [], ...c }), cells: V.cells, work, text: (k, v) => { text[k] = v; }, mats: U.mats, styles: U.styles,
   air: AIR, fly: FLY, cabTabs: () => tabs({ kind: 'cab', scene: 2, art: '' }, st), closeOver, headUser: () => { const h = $('#head'); if (!h.firstChild) head({ kind: 'cab', id: '', scene: 2, art: '' }); h.querySelector('.pl img').src = user.photo; h.querySelector('.pl b').textContent = '@' + user.name; },
   money: () => { if (!$('#head').firstChild) head({ kind: 'cab', id: '', scene: 2, art: '' }); money('oasis', st.oasis); money('me', st.me); }, count: (k, v) => money(k, v, true), coins: FX.coins, menu: () => { d3.stop(); menu(); } });
 if (q.has('money')) st = { ...st, me: +q.get('money') || 0 };   // для проверки покупок: ?money=50000

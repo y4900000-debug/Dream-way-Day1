@@ -31,12 +31,15 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
             for _ in range(pick.randrange(4)): await p.locator('#body .ar.r').click()
             await p.locator('#body [data-rep="1"]').click()
             await p.locator('#body .sty.on').click(); await p.wait_for_timeout(200)
-            if await p.evaluate("__game.st.style!=='lagoon'"):   # чужой участок: Андре сам возвращает к «Изумрудной лагуне»
-                await p.locator('#body [data-closest]').click(); await p.wait_for_timeout(500); await p.locator('#body .acts [data-b="0"]').click(); await p.wait_for_function("__game.st.style==='lagoon'", timeout=15000); await p.wait_for_timeout(700); continue
+            if await p.evaluate("__game.st.style!=='lagoon'"):   # чужой участок: кнопки выбора нет, возвращаемся к «Изумрудной лагуне»
+                if await p.locator('#body [data-pickst]').count() or await p.locator('#body .stl>.acts .btn').is_visible(): errs.append(f'{i}: можно выбрать чужой стиль')
+                await p.locator('#body [data-closest]').click(); await p.wait_for_timeout(500); await p.locator('#body .dots [data-style="=2"]').click(); await p.wait_for_timeout(300); await p.locator('#body .sty.on').click(); await p.wait_for_timeout(300)
             if pick.random() < .5: await p.locator('#body [data-pickst]').click(); await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000); continue
             await p.locator('#body [data-closest]').click(); await p.wait_for_timeout(500)
         if kind == 'plots' and await p.locator('#body .swb.r').count():   # листаем участки и возвращаемся к №1
             await p.locator('#body .swb.r').click(); await p.wait_for_timeout(300); await p.locator('#body [data-plot=home]').click(); await p.wait_for_timeout(300)
+        if kind == 'folder':   # открываем проект из папки
+            await p.locator('#body [data-proj]').click(); await p.wait_for_selector('#over.on .pjc'); await p.locator('#over [data-close]').click()
         if kind == 'tour':
             for _ in range(3): await p.locator('#body .ar.r').click(); await p.wait_for_timeout(150)
         if kind in ('cab', 'shelf') and pick.random() < .08 and await p.locator('[data-tab=inventory].op').count():
@@ -51,6 +54,9 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         await p.locator(f'#body [data-b="{k}"],#board [data-b="{k}"]').first.click()
         try: await p.wait_for_function(f'__game.id!=={i!r} || document.querySelector("#over.on")', timeout=15000)
         except Exception: errs.append(f'{i}: не ушли дальше'); break
+        if i == 'd5.22e': await p.wait_for_timeout(1200)
+        if await p.locator('#coast.on').count():   # робот открыл магазин: выходим, вечер продолжается
+            await p.evaluate('__game.coast.back()'); await p.wait_for_timeout(300)
         if await p.locator('#over.on [data-cont]').count(): await p.locator('#over [data-cont]').click()
     st = await p.evaluate('__game.st'); last = await p.evaluate('__game.id')
     if last not in ('END', 'D3'): errs.append(f'не дошли до конца: {last}')

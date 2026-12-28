@@ -15,18 +15,14 @@ export function unveil() { const v = S.querySelector('#veil.on'); if (!v) return
 export async function enter(n, body, st, my) {
   unveil(); if (n.kind !== 'dawn') delete S.dataset.ph;
   const k = n.kind;
-  if (k === 'girl') { await wait(3400); return; }
-  if (k === 'lift' && n.art === 'liftnear') {   // двери открылись, входим, двери закрываются — темнота
-    haptic('heavy'); await wait(1800); if (!ok(my)) return; return veil('#000', 500, 300);
-  }
+  if (k === 'girl') { await wait(2600); if (!ok(my)) return; return veil('#000', 1100, 900); }   // свет погас
   if (k === 'floors') return floors(body, my);
   if (k === 'holo') {
-    const h = body.querySelector('.holo2'); if (h.classList.contains('keep')) { await wait(500); haptic('light'); return; } if (n.art === 'girl2') await wait(1400);
+    const h = body.querySelector('.holo2'); if (h.classList.contains('keep')) { await wait(500); haptic('light'); return; } if (n.art === 'girl1') await wait(1400);
     h.classList.add('go'); await wait(n.art === 'wristam' ? 500 : 1100); haptic('light'); await wait(450); return;
   }
   if (k === 'endcard') { body.querySelector('.endc').classList.add('go'); await wait(1500); return; }
   if (k === 'dawn') return dawn(body, my);
-  if (k === 'push') { await wait(900); if (!ok(my)) return; body.querySelector('.nt').classList.add('go'); haptic('success'); await wait(700); return; }
   if (k === 'shelf') { const e = body.querySelector('.sh.nw'); await wait(350); if (e) { e.classList.add('drop'); haptic('success'); } await wait(900); return; }
   if (k === 'villa' && n.art === 'lit') { const v = body.querySelector('.vnight'); await wait(500); haptic('heavy'); v.classList.add('on'); await wait(1900); return; }
   if (k === 'key' && n.art === 'on') { haptic('success'); await wait(700); return; }
@@ -47,9 +43,9 @@ async function dawn(body, my) {
 // ---------- уход с экрана после нажатия ----------
 export async function leave(n, i, body, U) {
   const id = n.id;
-  if (id === '9.7' && body.querySelector('.scan').dataset.ok) { const s = body.querySelector('.scan'); s.classList.add('ok'); s.querySelector('span').textContent = U.lift.ok; await wait(900); return; }
-  if (id === '9.7') { const s = body.querySelector('.scan'); s.classList.add('go'); s.querySelector('span').textContent = U.lift.scan; haptic('light'); await wait(1500); s.classList.add('ok'); s.querySelector('span').textContent = U.lift.ok; haptic('success'); await wait(900); return; }
-  if (id === '9.8') return;
+  if (n.kind === 'lift') {   // двери разъезжаются, камера входит в кабину, двери закрываются
+    const l = body.querySelector('.lft'); l.classList.add('open'); haptic('heavy'); await wait(1500); l.classList.add('in'); await wait(1300); haptic('light'); l.classList.add('shut'); await wait(1000); return veil('#000', 450, 300);
+  }
   if (id === 'd5.5') { const m = S.querySelector('#npc')?.firstElementChild; [...body.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(400), fill: 'forwards' }));   // Майк уходит в сторону, а не исчезает
     if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(90px,-8px) rotate(1deg)', offset: .2 }, { transform: 'translate(200px,0)', offset: .4 }, { transform: 'translate(320px,-8px) rotate(1deg)', offset: .6 }, { transform: 'translate(450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(600px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.getAnimations().forEach(a => a.cancel()); m.style.opacity = 0; } return; }
   if (id === 'd5.24a' || id === 'd5.24b') {   // робот закончил наливать и отъезжает в сторону с бутылкой (чайником)
@@ -63,10 +59,9 @@ export async function leave(n, i, body, U) {
   }
   if (id === '9.9d') { const d = body.querySelector('.pdoor'), bg = S.querySelector('#bg'); d.classList.add('open'); haptic('heavy');
     anim(bg, [{ transform: 'none' }, { transform: 'scale(1.35)', transformOrigin: '56% 33%' }], { d: 1400, e: 'cubic-bezier(.5,0,.3,1)' }); await wait(900); return veil('#fff3d6', 500, 900); }
-  if (id === '9.10') return veil('#000', 260, 420);
-  if (id === '9.10b') return lightsOut(body);
-  if (id === '9.15') return veil('#000', 700, 900);
-  if (id === 'd1.1') return veil('#05080f', 450, 900);
+  if (id === '9.10' || id === '9.10b') return haptic('light');   // шторы закрываются, потом гаснет свет: комната та же, меняется кадр
+  if (id === '9.14') return veil('#000', 700, 900);
+  if (n.kind === 'gear') { body.querySelector('.vnight').classList.add('act'); haptic('success'); await wait(1500); return; }
   if (id === 'd5.20') { const v = body.querySelector('.vnight'); v.classList.add('act'); haptic('success'); await wait(1500); return; }
   if (id === 'd5.21') { haptic('heavy'); return; }
   if (id === 'd5.22') return veil('radial-gradient(circle,#ffd98a,#3b2508)', 600, 1300);
@@ -74,32 +69,13 @@ export async function leave(n, i, body, U) {
   if (id === 'd5.26') return veil('#000', 900, 1500);
   if (n.kind === 'endcard' || n.kind === 'dawn') return veil('#000', 500, 900);
 }
-// лифт едет вверх: этажи бегут от 1 до 56
+// лифт едет вверх: этажи бегут от 1 до 21
 async function floors(body, my) {
   const b = body.querySelector('[data-floor]'), box = body.querySelector('.flr'); await wait(300); box.classList.add('go'); haptic('light');
   const T = 2600 / speedOf(), t0 = performance.now();
-  await new Promise(res => { (function f(now) { if (!ok(my)) return res(); const x = Math.min(1, (now - t0) / T), e = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, v = 1 + Math.round(55 * e); if (b.textContent !== String(v)) { b.textContent = v; if (v % 8 === 0) haptic('light'); } x < 1 ? requestAnimationFrame(f) : res(); })(t0); });
+  await new Promise(res => { (function f(now) { if (!ok(my)) return res(); const x = Math.min(1, (now - t0) / T), e = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, v = 1 + Math.round(20 * e); if (b.textContent !== String(v)) { b.textContent = v; if (v % 3 === 0) haptic('light'); } x < 1 ? requestAnimationFrame(f) : res(); })(t0); });
   box.classList.add('ding'); haptic('success'); await wait(900); return veil('#000', 350, 1300);
 }
-// «Выключить свет»: комната гаснет, полоска света в шторах краснеет и заливается темнотой
-async function lightsOut() {
-  const H = S.getBoundingClientRect().height / (S.getBoundingClientRect().width / 780), k = Math.max(1, H / 1688), X = x => 390 + (x - 390) * k, Y = y => H / 2 + (y - 844) * k;
-  const o = document.createElement('div'); o.className = 'lout'; S.querySelector('#bg').after(o);
-  o.innerHTML = `<i class="room"></i><i class="gap" style="left:${X(366)}px;width:${32 * k}px;top:${Y(10)}px;height:${(1080 - 10) * k}px"><u></u></i>`;
-  haptic('heavy'); const [room, gap] = o.children;
-  await anim(room, [{ opacity: 0 }, { opacity: .9 }], { d: 700, e: 'ease-in' }); room.style.opacity = .9;
-  await anim(gap, [{ background: 'rgba(255,190,120,.25)' }, { background: 'rgba(170,20,10,.55)' }], { d: 650 });
-  await anim(gap.firstChild, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { d: 900, e: 'cubic-bezier(.5,0,.3,1)' }); gap.firstChild.style.transform = 'none';
-  const v = veilEl(); v.style.background = "#000"; v.dataset.out = 2200; v.classList.add("on"); await anim(v, [{ opacity: 1 }, { opacity: 1 }], { d: 20 }); await wait(700); o.remove();
-}
-// шторы сходятся, комната темнеет
-async function curtains() {
-  const c = document.createElement('div'); c.className = 'curt'; c.innerHTML = '<i></i><i></i>'; S.querySelector('#bg').after(c); haptic('light');
-  const [l, r] = c.children;
-  await Promise.all([anim(l, [{ transform: 'translateX(-102%)' }, { transform: 'none' }], { d: 1700, e: 'cubic-bezier(.45,.05,.3,1)' }), anim(r, [{ transform: 'translateX(102%)' }, { transform: 'none' }], { d: 1700, e: 'cubic-bezier(.45,.05,.3,1)' })]);
-  setTimeout(() => anim(c, [{ opacity: 1 }, { opacity: 0 }], { d: 1900 }).then(() => c.remove()), ms(500));
-}
-
 // ---------- подарок: рука тянется, берёт предмет и уносит в инвентарь ----------
 // где у картинки «рука держит» сам предмет (доля ширины и высоты) и какой ширины рисовать руку
 const HOLD = { chip: [.43, .15, 560], wallet: [.45, .19, 540], watch: [.5, .27, 600], wine: [.56, .26, 470], tablet: [.55, .21, 720], coffee: [.36, .11, 560], tea: [.63, .17, 520] };

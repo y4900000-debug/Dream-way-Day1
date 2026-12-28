@@ -152,27 +152,25 @@
     "9.3",
     "9.4",
     "9.3b",
-    "9.5",
+    "9.5n",
     "9.6",
     "9.6a",
     "9.7",
-    "9.8",
     "9.8a",
     "9.9d",
     "9.10",
     "9.10b",
+    "9.11",
     "9.12",
     "9.12a",
     "9.13",
-    "9.14",
-    "9.15"
+    "9.14"
    ]
   },
   {
    "n": 21,
    "title": "День второй: утро",
    "nodes": [
-    "d1.1",
     "d1.4",
     "d1.5",
     "d1.6a",
@@ -199,6 +197,7 @@
     "d2.10",
     "d2.11",
     "d2.12",
+    "d2.12p",
     "d2.13"
    ]
   },
@@ -207,8 +206,9 @@
    "title": "Анна: смета и закупка",
    "nodes": [
     "d3.1",
-    "d3.2",
-    "d3.2b",
+    "d3.2n",
+    "d3.2x",
+    "d3.2y",
     "d3.2g",
     "d3.2c",
     "d3.2d",
@@ -216,11 +216,7 @@
     "d3.4",
     "d3.5",
     "d3.6",
-    "d3.6a",
-    "d3.6b",
-    "d3.6c",
-    "d3.7",
-    "d3.8",
+    "d3.6s",
     "d3.9"
    ]
   },
@@ -230,11 +226,8 @@
    "nodes": [
     "d4.1",
     "d4.2",
-    "d4.3",
-    "d4.4",
     "d4.a0",
     "d4.a1",
-    "d4.s0",
     "d4.s1",
     "d4.7",
     "d4.8",
@@ -251,10 +244,6 @@
    "title": "Вилла построена",
    "nodes": [
     "d5.1",
-    "d5.s2",
-    "d5.s3",
-    "d5.s4",
-    "d5.s5",
     "d5.s6",
     "d5.3",
     "d5.5",
@@ -276,6 +265,13 @@
     "d5.13",
     "d5.14",
     "d5.15",
+    "d5.15a",
+    "d5.15b",
+    "d5.15c",
+    "d5.15d",
+    "d5.15e",
+    "d5.15f",
+    "d5.15g",
     "d5.16",
     "d5.17",
     "d5.18"
@@ -289,6 +285,11 @@
     "d5.20",
     "d5.21",
     "d5.22",
+    "d5.22a",
+    "d5.22b",
+    "d5.22c",
+    "d5.22d",
+    "d5.22e",
     "d5.23",
     "d5.23b",
     "d5.24a",
@@ -1685,7 +1686,7 @@
    "art": "watch",
    "buttons": [
     {
-     "to": "9.5",
+     "to": "9.5n",
      "do": []
     }
    ]
@@ -1698,13 +1699,13 @@
    "art": null,
    "buttons": [
     {
-     "to": "9.5",
+     "to": "9.5n",
      "do": []
     }
    ]
   },
-  "9.5": {
-   "id": "9.5",
+  "9.5n": {
+   "id": "9.5n",
    "scene": 9,
    "kind": "cab",
    "who": "monica",
@@ -1747,20 +1748,7 @@
    "scene": 9,
    "kind": "lift",
    "who": "system",
-   "art": "liftfar",
-   "buttons": [
-    {
-     "to": "9.8",
-     "do": []
-    }
-   ]
-  },
-  "9.8": {
-   "id": "9.8",
-   "scene": 9,
-   "kind": "lift",
-   "who": "system",
-   "art": "liftnear",
+   "art": "lift",
    "buttons": [
     {
      "to": "9.8a",
@@ -1799,7 +1787,7 @@
    "scene": 9,
    "kind": "holo",
    "who": "monica",
-   "art": "girl2",
+   "art": "girl1",
    "buttons": [
     {
      "to": "9.10b",
@@ -1812,6 +1800,19 @@
    "scene": 9,
    "kind": "holo",
    "who": "monica",
+   "art": "girl2",
+   "buttons": [
+    {
+     "to": "9.11",
+     "do": []
+    }
+   ]
+  },
+  "9.11": {
+   "id": "9.11",
+   "scene": 9,
+   "kind": "girl",
+   "who": "system",
    "art": "girl3",
    "buttons": [
     {
@@ -1870,32 +1871,6 @@
    "kind": "holo",
    "who": "monica",
    "art": "girl4",
-   "buttons": [
-    {
-     "to": "9.15",
-     "do": []
-    }
-   ]
-  },
-  "9.15": {
-   "id": "9.15",
-   "scene": 9,
-   "kind": "holo",
-   "who": "monica",
-   "art": "girl4",
-   "buttons": [
-    {
-     "to": "d1.1",
-     "do": []
-    }
-   ]
-  },
-  "d1.1": {
-   "id": "d1.1",
-   "scene": 21,
-   "kind": "push",
-   "who": "monica",
-   "art": null,
    "buttons": [
     {
      "to": "d1.4",
@@ -2184,6 +2159,19 @@
    "art": "approved",
    "buttons": [
     {
+     "to": "d2.12p",
+     "do": []
+    }
+   ]
+  },
+  "d2.12p": {
+   "id": "d2.12p",
+   "scene": 22,
+   "kind": "folder",
+   "who": "andre",
+   "art": "proj",
+   "buttons": [
+    {
      "to": "d2.13",
      "do": []
     }
@@ -2210,28 +2198,49 @@
    "art": "club",
    "buttons": [
     {
-     "to": "d3.2",
+     "to": "d3.2n",
      "do": [
       "door:anna"
      ]
     }
    ]
   },
-  "d3.2": {
-   "id": "d3.2",
+  "d3.2n": {
+   "id": "d3.2n",
    "scene": 23,
    "kind": "cab",
    "who": "anna",
    "art": null,
    "buttons": [
     {
-     "to": "d3.2b",
+     "to": "d3.2y",
+     "do": [
+      "answer"
+     ]
+    },
+    {
+     "to": "d3.2x",
+     "do": [
+      "answer"
+     ]
+    }
+   ]
+  },
+  "d3.2x": {
+   "id": "d3.2x",
+   "scene": 23,
+   "kind": "cab",
+   "who": "anna",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d3.2g",
      "do": []
     }
    ]
   },
-  "d3.2b": {
-   "id": "d3.2b",
+  "d3.2y": {
+   "id": "d3.2y",
    "scene": 23,
    "kind": "cab",
    "who": "anna",
@@ -2329,7 +2338,7 @@
    "art": null,
    "buttons": [
     {
-     "to": "d3.6a",
+     "to": "d3.6s",
      "do": [
       "oasis-4780",
       "stage:2"
@@ -2337,64 +2346,12 @@
     }
    ]
   },
-  "d3.6a": {
-   "id": "d3.6a",
+  "d3.6s": {
+   "id": "d3.6s",
    "scene": 23,
-   "kind": "note",
-   "who": "system",
-   "art": "d-barge1",
-   "buttons": [
-    {
-     "to": "d3.6b",
-     "do": []
-    }
-   ]
-  },
-  "d3.6b": {
-   "id": "d3.6b",
-   "scene": 23,
-   "kind": "note",
-   "who": "system",
-   "art": "d-drone",
-   "buttons": [
-    {
-     "to": "d3.6c",
-     "do": []
-    }
-   ]
-  },
-  "d3.6c": {
-   "id": "d3.6c",
-   "scene": 23,
-   "kind": "note",
-   "who": "system",
-   "art": "d-onsite",
-   "buttons": [
-    {
-     "to": "d3.7",
-     "do": []
-    }
-   ]
-  },
-  "d3.7": {
-   "id": "d3.7",
-   "scene": 23,
-   "kind": "sent",
+   "kind": "ship",
    "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "d3.8",
-     "do": []
-    }
-   ]
-  },
-  "d3.8": {
-   "id": "d3.8",
-   "scene": 23,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
+   "art": "lagoon",
    "buttons": [
     {
      "to": "d3.9",
@@ -2438,32 +2395,6 @@
    "art": null,
    "buttons": [
     {
-     "to": "d4.3",
-     "do": []
-    }
-   ]
-  },
-  "d4.3": {
-   "id": "d4.3",
-   "scene": 24,
-   "kind": "slots",
-   "who": "mike",
-   "art": "mats",
-   "buttons": [
-    {
-     "to": "d4.4",
-     "do": []
-    }
-   ]
-  },
-  "d4.4": {
-   "id": "d4.4",
-   "scene": 24,
-   "kind": "buildstart",
-   "who": "mike",
-   "art": null,
-   "buttons": [
-    {
      "to": "d4.a0",
      "do": []
     }
@@ -2490,19 +2421,6 @@
    "art": "swipe",
    "buttons": [
     {
-     "to": "d4.s0",
-     "do": []
-    }
-   ]
-  },
-  "d4.s0": {
-   "id": "d4.s0",
-   "scene": 24,
-   "kind": "site",
-   "who": "mike",
-   "art": "0",
-   "buttons": [
-    {
      "to": "d4.s1",
      "do": []
     }
@@ -2511,9 +2429,9 @@
   "d4.s1": {
    "id": "d4.s1",
    "scene": 24,
-   "kind": "site",
+   "kind": "build",
    "who": "mike",
-   "art": "1",
+   "art": "start",
    "buttons": [
     {
      "to": "d4.7",
@@ -2655,7 +2573,7 @@
      "do": []
     },
     {
-     "to": "d5.s2",
+     "to": "d5.s6",
      "do": []
     },
     {
@@ -2664,64 +2582,12 @@
     }
    ]
   },
-  "d5.s2": {
-   "id": "d5.s2",
-   "scene": 25,
-   "kind": "site",
-   "who": "mike",
-   "art": "2",
-   "buttons": [
-    {
-     "to": "d5.s3",
-     "do": []
-    }
-   ]
-  },
-  "d5.s3": {
-   "id": "d5.s3",
-   "scene": 25,
-   "kind": "site",
-   "who": "mike",
-   "art": "3",
-   "buttons": [
-    {
-     "to": "d5.s4",
-     "do": []
-    }
-   ]
-  },
-  "d5.s4": {
-   "id": "d5.s4",
-   "scene": 25,
-   "kind": "site",
-   "who": "mike",
-   "art": "4",
-   "buttons": [
-    {
-     "to": "d5.s5",
-     "do": []
-    }
-   ]
-  },
-  "d5.s5": {
-   "id": "d5.s5",
-   "scene": 25,
-   "kind": "site",
-   "who": "mike",
-   "art": "5",
-   "buttons": [
-    {
-     "to": "d5.s6",
-     "do": []
-    }
-   ]
-  },
   "d5.s6": {
    "id": "d5.s6",
    "scene": 25,
-   "kind": "site",
+   "kind": "build",
    "who": "mike",
-   "art": "6",
+   "art": "end",
    "buttons": [
     {
      "to": "d5.3",
@@ -3037,6 +2903,99 @@
    "art": null,
    "buttons": [
     {
+     "to": "d5.15a",
+     "do": []
+    }
+   ]
+  },
+  "d5.15a": {
+   "id": "d5.15a",
+   "scene": 25,
+   "kind": "cab",
+   "who": "monica",
+   "art": "it-tablet",
+   "buttons": [
+    {
+     "to": "d5.15b",
+     "do": []
+    }
+   ]
+  },
+  "d5.15b": {
+   "id": "d5.15b",
+   "scene": 25,
+   "kind": "gear",
+   "who": "system",
+   "art": "tablet",
+   "buttons": [
+    {
+     "to": "d5.15c",
+     "do": [
+      "padon"
+     ]
+    }
+   ]
+  },
+  "d5.15c": {
+   "id": "d5.15c",
+   "scene": 25,
+   "kind": "pad2",
+   "who": "monica",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d5.15d",
+     "do": []
+    }
+   ]
+  },
+  "d5.15d": {
+   "id": "d5.15d",
+   "scene": 25,
+   "kind": "pad2",
+   "who": "monica",
+   "art": "fin",
+   "buttons": [
+    {
+     "to": "d5.15e",
+     "do": []
+    }
+   ]
+  },
+  "d5.15e": {
+   "id": "d5.15e",
+   "scene": 25,
+   "kind": "pad2",
+   "who": "monica",
+   "art": "team",
+   "buttons": [
+    {
+     "to": "d5.15f",
+     "do": []
+    }
+   ]
+  },
+  "d5.15f": {
+   "id": "d5.15f",
+   "scene": 25,
+   "kind": "pad2",
+   "who": "monica",
+   "art": "coast",
+   "buttons": [
+    {
+     "to": "d5.15g",
+     "do": []
+    }
+   ]
+  },
+  "d5.15g": {
+   "id": "d5.15g",
+   "scene": 25,
+   "kind": "pad2",
+   "who": "monica",
+   "art": "shop",
+   "buttons": [
+    {
      "to": "d5.16",
      "do": []
     }
@@ -3146,8 +3105,89 @@
    "art": "lit",
    "buttons": [
     {
+     "to": "d5.22a",
+     "do": []
+    }
+   ]
+  },
+  "d5.22a": {
+   "id": "d5.22a",
+   "scene": 26,
+   "kind": "gear",
+   "who": "system",
+   "art": "chip",
+   "buttons": [
+    {
+     "to": "d5.22b",
+     "do": [
+      "chipon"
+     ]
+    }
+   ]
+  },
+  "d5.22b": {
+   "id": "d5.22b",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "robothi",
+   "buttons": [
+    {
+     "to": "d5.22d",
+     "do": [
+      "answer"
+     ]
+    },
+    {
+     "to": "d5.22c",
+     "do": [
+      "answer"
+     ]
+    }
+   ]
+  },
+  "d5.22c": {
+   "id": "d5.22c",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "robothi",
+   "buttons": [
+    {
+     "to": "d5.22e",
+     "do": []
+    }
+   ]
+  },
+  "d5.22d": {
+   "id": "d5.22d",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "robothi",
+   "buttons": [
+    {
+     "to": "d5.22e",
+     "do": []
+    }
+   ]
+  },
+  "d5.22e": {
+   "id": "d5.22e",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
+   "art": "robothi",
+   "buttons": [
+    {
      "to": "d5.23",
      "do": []
+    },
+    {
+     "to": "d5.23",
+     "do": [
+      "shopgo"
+     ]
     }
    ]
   },
@@ -3385,21 +3425,19 @@
   "9.3",
   "9.4",
   "9.3b",
-  "9.5",
+  "9.5n",
   "9.6",
   "9.6a",
   "9.7",
-  "9.8",
   "9.8a",
   "9.9d",
   "9.10",
   "9.10b",
+  "9.11",
   "9.12",
   "9.12a",
   "9.13",
   "9.14",
-  "9.15",
-  "d1.1",
   "d1.4",
   "d1.5",
   "d1.6a",
@@ -3420,10 +3458,12 @@
   "d2.10",
   "d2.11",
   "d2.12",
+  "d2.12p",
   "d2.13",
   "d3.1",
-  "d3.2",
-  "d3.2b",
+  "d3.2n",
+  "d3.2x",
+  "d3.2y",
   "d3.2g",
   "d3.2c",
   "d3.2d",
@@ -3431,19 +3471,12 @@
   "d3.4",
   "d3.5",
   "d3.6",
-  "d3.6a",
-  "d3.6b",
-  "d3.6c",
-  "d3.7",
-  "d3.8",
+  "d3.6s",
   "d3.9",
   "d4.1",
   "d4.2",
-  "d4.3",
-  "d4.4",
   "d4.a0",
   "d4.a1",
-  "d4.s0",
   "d4.s1",
   "d4.7",
   "d4.8",
@@ -3454,10 +3487,6 @@
   "d4.13",
   "d4.14",
   "d5.1",
-  "d5.s2",
-  "d5.s3",
-  "d5.s4",
-  "d5.s5",
   "d5.s6",
   "d5.3",
   "d5.5",
@@ -3479,6 +3508,13 @@
   "d5.13",
   "d5.14",
   "d5.15",
+  "d5.15a",
+  "d5.15b",
+  "d5.15c",
+  "d5.15d",
+  "d5.15e",
+  "d5.15f",
+  "d5.15g",
   "d5.16",
   "d5.17",
   "d5.18",
@@ -3486,6 +3522,11 @@
   "d5.20",
   "d5.21",
   "d5.22",
+  "d5.22a",
+  "d5.22b",
+  "d5.22c",
+  "d5.22d",
+  "d5.22e",
   "d5.23",
   "d5.23b",
   "d5.24a",

@@ -5,6 +5,7 @@
 :root{--navy:#0b1426;--ink:rgba(11,20,38,.92);--gold:#e8c15a;--line:rgba(201,162,74,.9);--cream:#fff8e6;--sand:#d9c28a;--dim:#8a93a6;--ok:#56e0a0;--blue:#39b6ff}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#060b16;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{align-items:normal}/* в старом Android у кнопок-карточек содержимое не растягивалось по ширине */
 button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;text-decoration:none;cursor:pointer}
 img{display:block;-webkit-user-drag:none}
 #stage{position:absolute;left:0;top:0;width:780px;transform-origin:0 0;overflow:hidden;overflow:clip;background:#0a1220;color:var(--cream);font:400 30px/1.34 Inter,system-ui,sans-serif}
@@ -127,7 +128,6 @@ mark{background:none;color:var(--gold)}
 #veil{position:absolute;inset:0;z-index:8;opacity:0;pointer-events:none;background:#000}#veil.on{pointer-events:auto}
 /* медленное «дыхание» кадров */
 #bg img.b-girl1,#bg img.b-villain,#bg img.b-wine,#bg img.b-island,#bg img.b-girl4,#bg img.b-takeoff,#bg img.b-approach{animation:kb 14s ease-out both}@keyframes kb{from{transform:scale(1.09)}to{transform:scale(1)}}
-#bg img.b-liftnear{animation:liftin 3.2s cubic-bezier(.3,0,.2,1) both;transform-origin:50% 52%}@keyframes liftin{from{transform:scale(1)}to{transform:scale(1.34)}}
 #bg img.b-liftfar{animation:kb 10s ease-out both}
 [data-art=glass] #bg img.b-wine{animation:glass 3.4s cubic-bezier(.3,0,.2,1) both;transform-origin:18% 70%}@keyframes glass{from{transform:scale(1)}to{transform:scale(1.32)}}
 [data-art=glass] #shade{background:radial-gradient(ellipse at 30% 70%,transparent 20%,rgba(30,12,0,.55) 75%),linear-gradient(transparent 50%,rgba(5,10,20,.85))}
@@ -775,3 +775,74 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 .md .zm{min-height:138px}.md .zm .face{width:116px;height:116px}.md .zm .say{font-size:30px;line-height:36px}.md.tab3.tour .zm{height:222px}.md .ztm .face{height:108px}.md .ztm .face img,.md .ztm .face canvas{width:130%;left:-15%;top:2%}.md .zcm .rowp,.md.tab3.tour .zcm .rowp{height:142px}
 .xs .zsl{display:flex}.cmp .ztm .face,.md .ztm .face,.xs .ztm .face{width:100%}.xs .ztm .face{height:100px}.xs .zcm .rowp,.xs.tab3.tour .zcm .rowp{height:120px}.xs .zsl .cim{width:180px;height:120px}
 #bg .fr.glt:after{height:330px}
+
+/* ================= правки 28 декабря, ночь ================= */
+/* кнопки всегда внизу, под репликой */
+:is(.k-folder,.k-slots,.k-estimating,.k-estimate,.k-stylepick,.k-launch,.k-projectwork,.k-projectready) .sec{bottom:42px}
+:is(.k-folder,.k-stylepick) .sec>.pager{display:none}
+.stl>.acts{margin:0 20px}.stl>.acts.no{visibility:hidden}.sec>.acts{min-height:92px;justify-content:flex-end}
+/* пять проектов или смет: квадратные картинки */
+.sls{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+.sls .sl>div{min-width:0}.sls .sl,.sls .sl.on{flex:1 1 0;max-height:190px;padding:8px 16px 8px 8px;gap:18px}.sls .sl .sq{height:100%;max-height:156px;aspect-ratio:1;flex:none;overflow:hidden;position:relative;display:block}
+.sls .sl .sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sls .sl:not(.on) .sq img{filter:grayscale(.75) brightness(.6)}
+.sls .sl .chip{flex:none;max-width:196px;text-align:center;white-space:normal;line-height:32px}.sls .sl .chip.g{background:var(--gold)!important;color:#1b1305!important;border-color:var(--gold)}.sls button.sl{box-shadow:0 0 0 1px rgba(232,193,90,.4)}
+.pjc .card{flex:1}.pjc .pic{flex:1;min-height:0}.pjc .pic>img{width:100%;height:100%;object-fit:cover}.pjc h5{font:700 28px/36px Inter;color:var(--gold)}
+/* лифт: двери моргают и разъезжаются */
+.lft .scene-p{bottom:46px;transition:opacity .4s}.lft.open .scene-p{opacity:0;pointer-events:none}
+.cvr{position:absolute;left:50%;top:calc(50% - var(--t)/2);height:max(calc(100% + var(--t)),1387px);aspect-ratio:1080/1920;transform:translate(-50%,-50%);transition:transform 1.4s cubic-bezier(.5,0,.4,1);transform-origin:50% 50%}
+.cvr>img{position:absolute;inset:0;width:100%;height:100%}
+.cab9,.drs{position:absolute;left:34.75%;width:30.5%;top:34.8%;height:32.1%;overflow:hidden}
+.cab9 img{position:absolute;width:327.87%;max-width:none;left:-113.93%;top:-108.41%}
+.drs i{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;transition:transform 1.35s cubic-bezier(.55,0,.25,1)}.drs .l{left:0;box-shadow:2px 0 6px rgba(0,0,0,.6)}.drs .r{right:0;box-shadow:-2px 0 6px rgba(0,0,0,.6)}
+.drs img{position:absolute;width:655.74%;max-width:none;top:-108.41%;left:-227.87%}.drs .r img{left:-327.87%}
+.lft.open .drs .l{transform:translateX(-101%)}.lft.open .drs .r{transform:translateX(101%)}.lft.in .cvr{transform:translate(-50%,-50%) scale(2.15)}.lft.open.shut .drs :is(.l,.r){transform:none;transition-duration:.9s}
+.lft.shut .cvr{transform:translate(-50%,-50%) scale(2.15)}.lft.shut .lblink{opacity:0}
+.lblink{position:absolute;left:20.2%;right:20.2%;top:12.4%;bottom:32.6%;border:7px solid #ffe9a8;box-shadow:0 0 70px 16px rgba(255,214,120,.75),inset 0 0 90px rgba(255,214,120,.55);animation:lbl 1.05s ease-in-out infinite alternate;pointer-events:none}@keyframes lbl{from{opacity:.06}to{opacity:1}}.lft.open .lblink{animation:none;opacity:0;transition:opacity .3s}
+.ltap{position:absolute;left:18%;right:18%;top:12%;bottom:32%;background:none;border:0;padding:0;cursor:pointer}.ltap u{position:absolute;left:50%;top:69%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:5px solid #fff3cf;animation:pinp 1.3s ease-out infinite}.lft.open .ltap{display:none}
+.liftc{height:360px}.liftc img{object-position:50% 46%}.liftc s{position:absolute;inset:0;z-index:1;border:6px solid #ffe9a8;box-shadow:inset 0 0 60px rgba(255,214,120,.8);animation:lbl .9s ease-in-out infinite alternate;pointer-events:none}
+/* пентхаус: одна и та же комната, гость стоит у входа */
+#bg img:is(.b-girl1,.b-girl2,.b-girl3){object-position:34% 50%;animation:none}#bg img.b-girl4{object-position:0 50%;animation:none}
+#bg img.b-girl2{clip-path:inset(0 0 0 100%);transition:opacity .1s,clip-path 1.9s cubic-bezier(.45,.05,.3,1)}#bg img.b-girl2.on{clip-path:inset(0)}
+#bg img.b-girl3{transition:opacity 1.1s}
+[data-art^=girl] .hc,[data-art=girl4] .hc{left:40px;right:auto;width:600px;bottom:430px;min-height:0;transform-origin:30% 120%}[data-art^=girl] .wrist{width:620px;left:-60px;bottom:120px}
+/* кто пишет: фото и имя */
+.hc header,.wc header{display:flex;align-items:center;gap:16px;margin-bottom:12px}.hc header .face,.wc header .face{width:84px;height:84px;border-radius:50%;flex:none;border:2.5px solid var(--gold);overflow:hidden}.hc header small,.wc header small{margin:0!important;font:700 32px/38px Manrope!important;color:#fff!important}.wc header .wsc{position:static;margin-left:auto}
+/* своя активация: планшет и чип */
+.vnight.gear{background:none}.gear .gsp{flex:1}.vnight.gear .kbox{flex:none;padding:30px 24px 26px;gap:14px}.gear .kbox .acts{width:100%}.gear.act .kring{box-shadow:0 0 90px rgba(86,224,160,.9);border-color:var(--ok)}.gear.act .kbox em{color:var(--ok)}
+[data-kind=gear][data-art=tablet] #bg{filter:brightness(.55)}
+/* материалы и стройка второго дня */
+.k-ship .d3foot .d3tk,.k-build .d3foot .d3tk{display:flex}
+/* пустой кабинет: внизу вкладки, реплика и кнопка над ними */
+.d3tb .d3say{bottom:500px}.d3tb .d3say .dlg{height:auto;min-height:130px}.d3tb .d3ans{top:auto!important;bottom:172px}.d3tb .d3say{bottom:304px}
+/* планшет: золотая рамка со скошенными углами, как у телефона Генри */
+.tab3{background:none;border-radius:0;box-shadow:none;padding:34px 30px 36px;left:4px;right:4px}
+.tab3:before{content:"";position:absolute;inset:12px;background:linear-gradient(145deg,#2a2f3a,#10141c 40%,#1b1712);clip-path:polygon(56px 0,calc(100% - 56px) 0,100% 56px,100% calc(100% - 56px),calc(100% - 56px) 100%,56px 100%,0 calc(100% - 56px),0 56px)}
+.tab3:after{content:"";position:absolute;inset:8px;pointer-events:none;border:70px solid transparent;border-image:url(../assets/img/phone-frame.png) 180 stretch;border-image-width:90px;border-image-outset:20px;z-index:3}
+.tab3>.k1,.tab3>.k2,.tab3>.cm3{display:none}.tab3 .scr3{position:relative;border-radius:0;clip-path:polygon(44px 0,calc(100% - 44px) 0,100% 44px,100% calc(100% - 44px),calc(100% - 44px) 100%,44px 100%,0 calc(100% - 44px),0 44px)}
+.tab3 .sb3{padding-left:44px;padding-right:44px}
+.z3[data-go]{cursor:pointer}
+.ztm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%}.ztm>div{min-width:0}.tf{display:block;width:100%;height:172px;background-size:auto 780px;background-repeat:no-repeat;background-color:#0c1a3a;border:2.5px solid #8fb8ff}
+.zcm,.zcm .rowp{width:100%}.zcm .rowp{height:304px}.zcm .rowp>img{object-fit:cover}
+.zsl button{width:196px;padding:8px;gap:4px;justify-content:center}.zsl .cim{width:176px;height:117px}.zsl .sum b{font:800 28px/34px Manrope}.zs>.btn{min-height:68px;height:68px;padding:0}
+.cmp .tf{height:150px}.cmp .zcm .rowp,.cmp.tab3.tour .zcm .rowp{height:250px}.cmp .zsl button{width:180px;padding:6px 8px}.cmp .zsl .cim{width:160px;height:107px}
+.md .tf{height:122px;background-size:auto 640px}.md .zcm .rowp,.md.tab3.tour .zcm .rowp{height:176px}.md .zsl button{width:150px}.md .zsl .cim{width:132px;height:88px}
+.xs .tf{height:104px}.xs .zcm .rowp,.xs.tab3.tour .zcm .rowp{height:140px}.xs .zsl .cim{width:114px;height:76px}.xs .zsl button{width:132px}
+.zs{position:relative}.zs.lkd .zsl{filter:grayscale(.9) brightness(.45)}.zs .lkb{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:84px;height:84px;color:var(--gold)}.zs .lkb svg{width:100%;height:100%}.zs.lkd header span{color:var(--gold)}.pcl{min-height:72px!important;height:72px;flex:none}
+#over .tab3{top:calc(18px + var(--t) + var(--u)*.9)}
+/* магазин: плюс напротив цены */
+#coast .co-card .prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 0 14px;margin-top:auto}#coast .co-card .prow .co-pr{padding:0;min-width:0;flex:1}#coast .co-card .prow .cb.plus{flex:none;width:76px;height:76px;min-height:0;margin:0;font:800 50px/1 Manrope!important;background:var(--gd);color:#0b1325;box-shadow:none}
+#coast .g3 .co-card .prow{padding:0 8px 0 10px;gap:4px}#coast .g3 .co-card .prow .cb.plus{width:58px;height:58px;font-size:40px!important}
+/* приглашение: игра остаётся открытой */
+.shr3{display:flex;flex-direction:column;gap:20px;justify-content:center;flex:1}.shr3 .lnk{color:var(--gold);word-break:break-all}.shr3 .sm{opacity:.75}
+/* берег на планшете: крупная полоса во всю ширину, камера медленно ведёт вдоль пяти участков */
+.rowi{position:absolute;inset:0}.rowi>img{width:100%;height:100%;object-fit:fill;display:block}
+.zcm .rowp{position:relative;overflow:hidden}.zcm .rowi{right:auto;width:auto;aspect-ratio:1600/513;animation:cam3 18s ease-in-out infinite alternate}@keyframes cam3{0%,8%{transform:none;left:0}92%,100%{left:100%;transform:translateX(-100%)}}
+.k-build .pbarx3 i{display:block;height:100%;background:var(--gold)}.k-build .pbx3 .g,.k-ship .pbx3 .g{color:var(--gold);font-weight:700}
+.tab3.tour .zm{height:284px}.cmp.tab3.tour .zm{height:262px}.md.tab3.tour .zm{height:240px}
+#stage[data-kind=pad2] #head,#stage[data-kind=pad2] #snd{display:none}
+.md .zcm .rowi{width:100%;height:auto;inset:auto;left:0;top:50%;transform:translateY(-50%);animation:none}
+.inv.tab3 .zcm .rowp{height:220px}.cmp.inv.tab3 .zcm .rowp{height:170px}.md.inv.tab3 .zcm .rowp{height:120px}.zm .said{font-size:32px;line-height:40px}
+/* заголовок магазина остаётся сверху: товары не заезжают под кнопки Telegram */
+.co-page.scroll .co-head{position:sticky;top:-72px;z-index:6}.co-page.scroll .co-head:before{content:"";position:absolute;z-index:-1;left:-240px;right:-240px;top:calc(-14px - var(--t));bottom:-10px;background:#0b1325}
+.co-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.co-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}#coast .g3 .co-card .co-pr{font-size:26px}#coast .g3 .co-card .co-pr em{display:none}#coast .g3 .co-card .co-pr.cs em{display:none}

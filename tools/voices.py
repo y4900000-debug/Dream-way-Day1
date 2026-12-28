@@ -33,6 +33,10 @@ for i, x in enumerate(U['stagesAlt'][1:], 1): add(f'stage-{i}', 'mike', x)
 for i, x in enumerate(U['plots']['list']):
     if i != 2: add(f'plot-{i}', 'mike', x[0])
 for x in L: x['hash'] = hashlib.sha1((MODEL + x['voice'] + x['text']).encode()).hexdigest()[:10]
-os.makedirs(os.path.join(R, 'voice'), exist_ok=True)
-json.dump({'model': MODEL, 'lines': L}, open(os.path.join(R, 'voice', 'lines.json'), 'w'), ensure_ascii=False, indent=1)
-print(f'озвучка: реплик {len(L)}, символов {sum(len(x["text"]) for x in L)}')
+# Список для озвучки меняется только по команде VOICE=1: любая его правка сразу тратит кредиты ElevenLabs.
+# Без команды новые и изменённые реплики ждут в voice/todo.json, а старый список не трогаем.
+P = os.path.join(R, 'voice', 'lines.json'); old = {x['id']: x['hash'] for x in json.load(open(P))['lines']} if os.path.exists(P) else {}
+todo = [x for x in L if old.get(x['id']) != x['hash']]
+if os.environ.get('VOICE'): json.dump({'model': MODEL, 'lines': L}, open(P, 'w'), ensure_ascii=False, indent=1); todo = []
+json.dump([{'id': x['id'], 'who': x['who'], 'text': x['text']} for x in todo], open(os.path.join(R, 'voice', 'todo.json'), 'w'), ensure_ascii=False, indent=1)
+print(f'озвучка: реплик {len(L)}, ждут голоса {len(todo)}')

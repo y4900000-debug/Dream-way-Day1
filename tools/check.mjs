@@ -13,7 +13,7 @@ for (const n of Object.values(N)) {
   if (n.kind === 'flight') need(ui.flight[n.id], 'перелёт без подписи ' + n.id);
   if (n.kind === 'door') need(ui.cap[n.id], 'дверь без подписи ' + n.id);
   if (n.kind === 'note') need(ui.note[n.id], 'карточка без подписи ' + n.id);
-  if (['scene', 'villa', 'lift'].includes(n.kind) && n.art !== 'liftnear') need(n.id in ui.cap, 'сцена без подписи ' + n.id);
+  if (['scene', 'villa', 'lift'].includes(n.kind)) need(n.id in ui.cap, 'сцена без подписи ' + n.id);
   if (n.kind === 'reward') need(ui.reward[n.id], 'награда без подписи ' + n.id);
   if (n.kind === 'endcard') need(ui.endcard[n.id], 'конец дня без подписи ' + n.id);
   if (n.kind === 'gift' || n.kind === 'shelf') need(ui.items[n.art], 'нет предмета ' + n.art);
