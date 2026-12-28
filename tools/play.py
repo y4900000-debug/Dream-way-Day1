@@ -31,6 +31,8 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
             for _ in range(pick.randrange(4)): await p.locator('#body .ar.r').click()
             await p.locator('#body [data-rep="1"]').click()
             await p.locator('#body .sty.on').click(); await p.wait_for_timeout(200)
+            if await p.evaluate("__game.st.style!=='lagoon'"):   # чужой участок: Андре сам возвращает к «Изумрудной лагуне»
+                await p.locator('#body [data-closest]').click(); await p.wait_for_timeout(500); await p.locator('#body .acts [data-b="0"]').click(); await p.wait_for_function("__game.st.style==='lagoon'", timeout=15000); await p.wait_for_timeout(700); continue
             if pick.random() < .5: await p.locator('#body [data-pickst]').click(); await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000); continue
             await p.locator('#body [data-closest]').click(); await p.wait_for_timeout(500)
         if kind == 'plots' and await p.locator('#body .swb.r').count():   # листаем участки и возвращаемся к №1

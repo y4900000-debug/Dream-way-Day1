@@ -1,52 +1,52 @@
-// День третий: планёрка, планшет управления, четыре виллы в любом порядке, вечер с Кэти, «Жители», свободная ночь.
+// День третий: планёрка, планшет управления, четыре виллы (первая лично, остальные можно поручить с планшета), вечер с Кэти, «Жители», свободная ночь.
 // Кадры и реплики — в scenario/day3.src.txt, подписи живых экранов — в locales/day3.ui.*.json. Здесь только правила и вид.
-import { ICON, LOC } from './screens.js?v=2508305b';
-import * as VF from './villafx.js?v=2508305b';
-import { BUILD3, REVIEW, BOT } from './config.js?v=2508305b';
+import { ICON, LOC, LK, npc, face, watch } from './screens.js?v=5312a493';
+import * as VF from './villafx.js?v=5312a493';
+import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=5312a493';
 
 export function initDay3(A) {
   const P = k => `assets/d3/${k}.webp`, img = A.img, num = A.num, $ = A.$, stage = A.stage;
   const ALL = ['flamingo', 'pearl', 'lagoon', 'graphite', 'neon'], NB = ['flamingo', 'pearl', 'graphite', 'neon'], NO = { flamingo: 4, pearl: 2, lagoon: 1, graphite: 3, neon: 5 };
-  const PRICE = { flamingo: 4650, pearl: 4870, graphite: 4920, neon: 4790 }, MAT = { flamingo: [1620, 1480, 640, 380, 530], pearl: [1740, 1560, 610, 410, 550], graphite: [1690, 1610, 820, 300, 500], neon: [1580, 1690, 760, 240, 520] };
+  const PRICE = { flamingo: 4650, pearl: 4870, graphite: 4920, neon: 4790 }, QTY = { flamingo: [132, 70, 70, 34, 20], pearl: [145, 76, 70, 30, 20], graphite: [140, 72, 88, 24, 24], neon: [130, 82, 74, 22, 22] };   // бетон, стекло, металл, дерево, эко-пластик
   const PRIZE = 100, coin = `<img class="coin" src="${img('coin')}" alt="">`;
-  let N = null, T = null, U = null, R = null, open = false, tk = 0, clock = 0, over = null, shownAt = 0, frame = '', nightAt = 0, plot = 0, padTop = 0;
+  let N = null, T = null, U = null, R = null, open = false, tk = 0, clock = 0, over = null, shownAt = 0, frame = '', nightAt = 0, plot = 0, Q = null, cam = 0;
   // v: 0 свободен · 1 проект одобрен · 2 смета оплачена · 3 в стройке или в очереди · 4 построена · 5 принята
-  const D0 = () => ({ at: 'a1.1', hist: [], v: {}, pn: 0, cur: null, batch: null, b: null, q: [], due: [], inbox: [], mood: { a: 0, t: 0, d: 0 }, lm: 't', talk: {}, ph: 'day', task: 0, pari: 0, inv: 0, ks: 0, ops: [], ord: null, off: [], done: {} });
+  const D0 = () => ({ at: 'a1.1', hist: [], v: {}, pn: 0, cur: null, want: null, batch: null, bs: [], due: [], inbox: [], mood: { a: 0, t: 0, d: 0 }, lm: 't', talk: {}, ph: 'day', task: 0, pari: 0, inv: 0, ks: 0, ops: [], done: {} });
   const S = () => A.st.d3, set = p => { A.st = { ...A.st, d3: { ...S(), ...p } }; A.save(); };
   const v = s => s === 'lagoon' ? 5 : S().v[s] || 0, setV = (s, x) => set({ v: { ...S().v, [s]: x } });
   const cnt = () => NB.filter(s => v(s) === 5).length, free = () => NB.filter(s => !v(s) && s !== S().cur && !(S().batch?.list || []).includes(s));
   const nm = s => U.names[s], f = (t, o) => String(t).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? _);
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const txt = t => esc(t).replace(/@name/g, '@' + esc(A.user().name));
-  const face = w => `<span class="face f-${w}"><img src="${img('npc-' + w)}" alt=""></span>`;
   const sum = (n, sign = '') => `<span class="sum"><b>${sign}${num(n)}</b>${coin}<em>DMC</em></span>`;
   const btn = (t, go, cls = '') => `<button class="btn ${cls}" data-go="${go}">${esc(t)}</button>`;
   const act = (t, a, cls = '') => `<button class="btn ${cls}" data-act="${a}">${esc(t)}</button>`;
   const say = '<div class="say"></div>', base = k => k.split('~')[0];
   const ownTree = () => (A.st.coast?.owned || []).length > 0;
-  const allBuilt = () => cnt() === 4;
+  const allBuilt = () => cnt() === 4, ready = () => NB.filter(s => v(s) === 4), mats = s => A.mats.map((m, i) => [m[0], m[1], QTY[s][i], m[3]]);
+  const bOf = s => S().bs.find(b => b.l.includes(s));
 
   // ---------- загрузка, начало, продолжение ----------
   async function load() {
     if (N) return; const j = u => fetch(u + '?v=' + A.ver).then(r => { if (!r.ok) throw Error(u); return r.json(); });
-    const [s, t, u, r] = await Promise.all([j('scenario/day3.json'), j(`locales/day3.${A.lang}.json`), j(`locales/day3.ui.${A.lang}.json`), j('data/res.json')]); N = s.nodes; for (const n of Object.values(N)) n.art = n.art || '-'; T = t; U = u; R = r;
+    const [s, t, u, r] = await Promise.all([j('scenario/day3.json'), j(`locales/day3.${A.lang}.json`), j(`locales/day3.ui.${A.lang}.json`), j('data/res.json')]); await A.coast.load(); N = s.nodes; for (const n of Object.values(N)) n.art = n.art || '-'; T = t; U = u; R = r;
   }
   function reset() {
-    const b = A.st.d3base || { me: A.st.me, oasis: A.st.oasis, owned: A.st.coast?.owned || [] };
-    A.st = { ...A.st, d3base: b, me: b.me, oasis: 20220, stage: 4, coast: { ...(A.st.coast || { cart: [], orders: 0 }), cart: [], owned: b.owned, built: [] }, d3: D0() }; A.save();
+    const b = A.st.d3base || { me: A.st.me, oasis: A.st.oasis, owned: A.st.coast?.owned || [] }, tk = k => (A.st[k] || []).filter(x => x !== 'villas4' && x !== 'settle');
+    A.st = { ...A.st, d3base: b, me: b.me, oasis: 20220, stage: 4, task: tk('task'), done: tk('done'), tab: [...new Set([...(A.st.tab || []), 'deals', 'inventory', 'finance'])], coast: { ...(A.st.coast || { cart: [], orders: 0 }), cart: [], owned: b.owned, built: [] }, d3: D0() }; A.save();
   }
   async function start(o = {}) {
-    await load(); if (!S() || o.fresh) reset(); open = true; stage.classList.add('d3'); clearInterval(clock); clock = setInterval(tick, 400); A.money(); closeNote(); frame = '';
+    await load(); LK.d = 3; if (!S()?.bs || o.fresh) reset(); open = true; stage.classList.add('d3'); clearInterval(clock); clock = setInterval(tick, 400); A.money(); closeNote(); frame = '';
     if (o.at) jump(o.at); else show(S().at);
   }
-  function stop() { open = false; tk++; clearInterval(clock); VF.stop(); closeNote(); sheet(); stage.classList.remove('d3', 'd3bare'); $('#bg').dataset.k = ''; $('#bg').innerHTML = ''; $('#slot').className = ''; }
+  function stop() { open = false; tk++; clearInterval(clock); VF.stop(); closeNote(); sheet(); stage.classList.remove('d3', 'd3bare'); $('#bg').dataset.k = ''; $('#bg').innerHTML = ''; $('#slot').className = ''; A.npc(''); }
   // сразу нужный экран (проверка): вечер и ночь — со всеми построенными виллами
   function jump(id) {
-    const eve = /^b|^@(res|people|rev|end|shore)/.test(id); reset();
-    if (id.startsWith('a') && !/^a[12]\./.test(id) || /^@/.test(id) || eve) A.st = { ...A.st, me: A.st.me + 2150 };
-    if (eve || /^(a9|@(five|task|day))/.test(id)) { A.st = { ...A.st, oasis: 990, me: A.st.me + 400, coast: { ...A.st.coast, built: NB.slice() } }; set({ v: Object.fromEntries(NB.map(s => [s, 5])), task: eve || /a9|day/.test(id) ? 2 : 0, pn: 4 }); }
+    const eve = /^b|^@(res|people|rev|end|shore|looks)/.test(id), all = eve || /^a9|^@day/.test(id); reset();
+    if (!/^a[12]\./.test(id)) A.st = { ...A.st, me: A.st.me + 2150, task: [...A.st.task, 'villas4', 'settle'] };
+    if (all) { A.st = { ...A.st, oasis: 990, me: A.st.me + 400, done: [...A.st.done, 'villas4'], coast: { ...A.st.coast, built: NB.slice() } }; set({ v: Object.fromEntries(NB.map(s => [s, 5])), task: 2, pn: 4 }); }
     if (/^b12|^@(people|shore|end)/.test(id)) set({ ph: 'night', pari: 1 }); else if (eve) set({ ph: 'eve' });
-    set({ at: id }); A.money(); show(id);
+    if (id === '@day') id = '@map'; set({ at: id }); A.money(); show(id);
   }
 
   // ---------- переходы ----------
@@ -54,7 +54,7 @@ export function initDay3(A) {
   async function go(id, o = {}) {
     if (!open || !id) return; const my = tk;
     if (id.startsWith('@mood:')) id = 'b' + id.slice(6) + { a: 'а', t: 'б', d: 'в' }[topMood()];
-    if (id === '@shop' || id === '@home') return shop(id === '@shop' ? 'shop' : 'home');
+    if (/^@(shop|home|cam)/.test(id)) { const [k, s] = id.slice(1).split(':'); return shop(k === 'shop' ? 'shop' : 'home', null, s, k === 'cam'); }
     if (id === '@share') return share();
     if (id === '@rev' && !REVIEW) id = '@end';
     stage.classList.remove('done');
@@ -63,12 +63,14 @@ export function initDay3(A) {
     if (!o.back) { const h = S().at !== id ? [...S().hist, S().at].slice(-30) : S().hist; set({ at: id, hist: o.clear ? [] : h }); } else set({ at: id });
     await A.boardOut(N[id]?.kind === 'cab' && N[id].art !== '-' ? id : null); if (my !== tk) return; show(id);
   }
+  const toMap = () => S().ph !== 'eve' && /^@(pad|fin|team|club|site|vis|and|pick|proj|ann|smeta|mik|bye|inside|shore|people)/.test(S().at);   // запасной выход: с любого экрана дня всегда можно вернуться на карту
   function back() {
     if (over) { if (over.later) closeNote(); return true; } if (sheetEl) { sheet(); return true; }
-    const h = S().hist.slice(); if (!h.length) return false; const id = h.pop(); set({ hist: h }); go(id, { back: 1 }); return true;
+    const h = S().hist.slice(); if (!h.length) { if (!toMap()) return false; go('@map', { back: 1 }); return true; } const id = h.pop(); set({ hist: h }); go(id, { back: 1 }); return true;
   }
   function fx(list) {
     for (const e of list || []) { let m; if (m = e.match(/^(me|oasis)([+-])(\d+)$/)) A.st = { ...A.st, [m[1]]: A.st[m[1]] + (m[2] === '+' ? 1 : -1) * +m[3] };
+      else if (m = e.match(/^deal:(\w+)$/)) A.st = { ...A.st, task: [...new Set([...A.st.task, m[1]])] };
       else if (m = e.match(/^mood:(\w)$/)) set({ mood: { ...S().mood, [m[1]]: S().mood[m[1]] + 1 }, lm: m[1] }); else set({ [e]: 1 }); }
     A.save();
   }
@@ -82,22 +84,22 @@ export function initDay3(A) {
     const tf = CAM[cam] || 'none';
     if (b.dataset.k === id) { const i = b.lastElementChild?.querySelector('.fi'); if (i) i.style.transform = tf; return Promise.resolve(); }
     b.dataset.k = id; const w = document.createElement('div'); w.className = 'fr' + (TOPS.test(k) ? ' tp' : '') + (o.dim ? ' dm' : ''); const src = o.src || P(k);
-    w.innerHTML = `<div class="fi" style="transform:${tf}"><img src="${src}" alt="">${k === 'k21' ? `<video src="assets/d3/robot.mp4" muted playsinline autoplay></video>` : ''}${glow(k)}</div>`; b.append(w);
+    w.innerHTML = `<div class="fi ${o.cls || ''}" style="transform:${tf}"><img src="${src}" alt="">${k === 'k21' ? `<video src="assets/d3/robot.mp4" muted playsinline autoplay></video>` : ''}${glow(k)}</div>${k === 'club' && !o.dim ? A.air : ''}`; b.append(w);
     const im = w.querySelector('img'); return Promise.race([im.decode().catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => { w.classList.add('on'); setTimeout(() => { while (b.children.length > 1 && b.firstElementChild !== w) b.firstElementChild.remove(); }, 1100 / A.speed()); });
   }
   // живой свет в кадрах гостиной: лампа, свеча, лунная дорожка
-  const glow = k => /^(k06|k07|k08|k09|k11|k16|k17|k18|k20|k25|f39|f40|f41|f42|f43|sofa)$/.test(k) ? '<i class="glx3 lamp"></i><i class="glx3 moon"></i>' : /^(k02|k03|k21)$/.test(k) ? '<i class="glx3 lamp"></i>' : /^(k13|k14|k30|k31)$/.test(k) ? '<i class="glx3 lamp2"></i>' : k === 'f44' || k === 'dream' ? '<i class="glx3 moon m2"></i>' : /^k3[3-7]$/.test(k) ? '<i class="glx3 lampc"></i>' : '';
-  async function strap() { $('#body').classList.add('away'); await pic('k18'); A.haptic('light'); await A.wait(1700); $('#body').classList.remove('away'); }
+  const glow = k => /^(k06|k07|k08|k09|k11|k16|k17|k18|k20|k25|f39|f40|f41|f42|f43|sofa)$/.test(k) ? '<i class="glx3 lamp"></i><i class="glx3 moon"></i>' : /^(k02|k03|k03k|k21)$/.test(k) ? '<i class="glx3 lamp"></i>' : /^(k13|k14|k30|k31)$/.test(k) ? '<i class="glx3 lamp2"></i>' : k === 'f44' || k === 'dream' ? '<i class="glx3 moon m2"></i>' : /^k3[3-7]$/.test(k) ? '<i class="glx3 lampc"></i>' : '';
+  async function strap() { $('#body').classList.add('away'); const w = new Image(); w.src = P('k18'); await Promise.race([w.decode().catch(() => {}), new Promise(r => setTimeout(r, 6000))]); await pic('k18'); A.haptic('light'); await A.wait(2100); $('#body').classList.remove('away'); }
 
   // ---------- общий вид экрана ----------
   function paint(o) {
     stage.classList.remove('done'); stage.dataset.id = 'D3'; stage.dataset.kind = o.kind; stage.dataset.art = o.art || '';
-    stage.classList.toggle('cabin', o.kind === 'cab'); stage.classList.toggle('dim', false); stage.classList.toggle('nohead', false);
+    stage.classList.toggle('cabin', o.kind === 'cab'); stage.classList.toggle('dim', !!o.dim); stage.classList.toggle('nohead', false);
     const mode = o.head || 'bare'; stage.classList.toggle('d3bare', mode === 'bare'); $('#head').className = 'on' + (mode === 'me' ? ' solo' : '') + (mode === 'bare' ? ' bare' : ''); A.headUser();
-    const w = o.who || '', npc = $('#npc'); if (npc.dataset.who !== w) { npc.dataset.who = w; npc.innerHTML = w ? `<img src="${img('npc-' + w)}" alt="">` : ''; } A.npcBox();
+    const w = o.who || ''; A.npc(w); A.npcBox();
     $('#slot').className = o.kind === 'cab' ? 'on' : ''; VF.stop();
-    const b = $('#body'); b.className = 'k-d3 v-' + o.kind + (o.still ? ' still' : ''); b.innerHTML = o.html; A.names();
-    tabs(o.menu); A.board(o.board || null); if (w) A.alive($('#npc img'), w); A.mouth(''); shownAt = Date.now(); A.tgBack();
+    const b = $('#body'); b.className = 'k-d3 v-' + o.kind + (o.cls ? ' ' + o.cls : '') + (o.still ? ' still' : ''); b.innerHTML = o.html; A.names();
+    if (o.kind === 'cab') A.cabTabs(); else tabs(o.menu); A.board(o.board || null); if (w) A.alive($('#npc img'), w); A.mouth(''); shownAt = Date.now(); A.tgBack();
   }
   function tabs(cur) { const t = $('#tabs'); if (!cur) { t.className = ''; t.innerHTML = ''; return; }
     const lock = k => k === 'biz' || k === 'people' && S().ph !== 'night' && cur !== 'people'; t.className = 'on menu';
@@ -105,7 +107,7 @@ export function initDay3(A) {
   async function finish(my, el, t, instant) { if (el) await A.type(el, t, instant); if (my !== tk) return false; stage.classList.add('done'); return true; }
 
   async function show(id, still) {
-    const my = ++tk; closeTip(); A.hush(); A.music(id.startsWith('b') || id.startsWith('@res') ? 'deep2' : S().ph === 'night' ? 'deep3' : 'day2');
+    const my = ++tk; closeTip(); if ($('#over').classList.contains('on')) A.closeOver(); A.hush(); A.music(id.startsWith('b') || id.startsWith('@res') ? 'deep2' : S().ph === 'night' ? 'deep3' : 'day2');
     const n = N[id];
     if (!n) { const [name, arg] = id.slice(1).split(':'); if (!V[name]) return show(S().ph === 'night' ? 'b12.1' : '@pad'); await V[name](my, arg, still); preload(); return; }
     await K[n.kind](n, my, still); preload(n);
@@ -114,7 +116,7 @@ export function initDay3(A) {
   const T_ = n => { let t = T[n.id + '.text'] || ''; if (n.id === 'b12.19' && !S().pari) t = U.morning2; return t === '-' ? '' : t; };
   const label = (n, i) => T[`${n.id}.b${i}`];
   const arrow = n => n.buttons.length === 1 && label(n, 0) === 'Далее';
-  const answers = n => arrow(n) ? `<div class="d3ans acts nx"><button class="pg fwd" data-b="0">›</button></div>` : `<div class="d3ans acts">${n.buttons.map((b, i) => `<button class="btn alt" data-b="${i}">${esc(label(n, i))}</button>`).join('')}</div>`;
+  const answers = n => arrow(n) ? `<div class="d3ans acts nx"><button class="pg fwd" data-b="0">›</button></div>` : `<div class="d3ans acts ${n.buttons.length === 2 ? 'two' : ''}">${n.buttons.map((b, i) => `<button class="btn alt" data-b="${i}">${esc(label(n, i))}</button>`).join('')}</div>`;
 
   // ---------- кадры сценария ----------
   const K = {
@@ -133,128 +135,150 @@ export function initDay3(A) {
     async dream(n, my) { const p = pic(n.art); paint({ kind: 'dream', html: '' }); await p; A.haptic('success'); await A.wait(3600); if (my !== tk) return; stage.classList.add('done'); go(n.buttons[0].to); },
     async fade(n, my, still) { const p = pic(n.art); paint({ kind: 'fade', html: `<div class="d3say nar"><div class="dlg">${say}</div></div>${answers(n)}` }); await p; if (my !== tk) return; $('#bg .fr:last-child')?.classList.add('fadeout'); await finish(my, $('#body .say'), T_(n), still); },
     async club0(n, my) { club(true); await finish(my); },
-    async cab(n, my, still) { const a = n.art; await cab(my, n.who, T_(n), { board: a === '-' ? null : { key: n.id, html: panel(a) }, n, still }); },
+    async cab(n, my, still) { const a = n.art, k = a.replace('3', ''); await cab(my, n.who, T_(n), { board: a === '-' ? null : { key: k, html: panel(k) }, blink: a, n, still }); },
+    async fly(n, my) {   // летательное такси: от виллы к Клабхаусу
+      const p = pic('map', { src: img('bg-map'), cls: 'flym' }); paint({ kind: 'fly', html: `<div class="clouds"><i></i><i></i><i></i><i></i></div><div class="fly3"><img src="${img('taxi')}" alt=""></div>` }); await p; A.haptic('light'); await A.wait(4200); if (my !== tk) return; stage.classList.add('done'); go(n.buttons[0].to, { back: 1 });
+    },
     async pad(n, my, still) {
-      const i = +n.id.slice(3), last = i === 11; const same = stage.dataset.kind === 'pad' && $('#body .d3tour');
-      padPaint(T_(n), { tour: `<div class="d3pg d3tour"><button class="out3" data-go="a3.11" ${last ? 'hidden' : ''}>${U.skip}</button><span></span><button class="pg" data-go="a3.${i - 1}" ${i === 1 ? 'disabled' : ''}>‹</button><b>${i} / 11</b><button class="pg fw" data-b="0" ${last ? 'disabled' : ''}>›</button></div>`, btns: last ? n.buttons.map((b, j) => `<button class="btn ${j ? 'alt' : ''}" data-b="${j}">${esc(label(n, j))}</button>`).join('') : '', still: same });
-      const h = n.art !== '-' && $(`#body [data-hl~="${n.art}"]`); if (h) { h.classList.add('hl'); const sc = $('#body .d3sc'); scrollTo3(sc, h); } $('#body .d3sc').classList.add('nosc');
-      await finish(my, $('#body .say'), T_(n), still);
+      const i = +n.id.slice(3), last = n.buttons[0].to === 'a2.10', same = stage.dataset.kind === 'tablet' && $('#body .d3tour'), len = Object.keys(N).filter(k => k.startsWith('a3.')).length;
+      padPaint(T_(n), { still: same, tour: last ? `<div class="d3tour acts"><button class="btn" data-b="0">${esc(label(n, 0))}</button></div>` : `<div class="d3pg d3tour"><span></span><button class="pg" data-go="a3.${i - 1}" ${i === 1 ? 'disabled' : ''}>‹</button><b>${i} / ${len}</b><button class="pg fwd" data-b="0">›</button></div>` });
+      if (n.art !== '-') $(`#body [data-hl="${n.art}"]`)?.classList.add('hl'); await finish(my, $('#body .say'), T_(n), still);
     },
   };
   function scrollTo3(sc, el) { const k = stage.getBoundingClientRect().width / 780, e = el.getBoundingClientRect(), bl = el.closest('.rc,.pbx3')?.getBoundingClientRect() || e, tp = (e.bottom - bl.top) / k < sc.clientHeight - 60 ? bl.top : e.top, y = (tp - sc.getBoundingClientRect().top) / k + sc.scrollTop - 24, max = sc.scrollHeight - sc.clientHeight; sc.scrollTo({ top: Math.max(0, Math.min(max, y)), behavior: A.speed() > 3 ? 'auto' : 'smooth' }); }
-  const hand = (cap, score) => `<div class="w3"><div class="wc"><small>${cap}</small>${score ? `<b class="wsc">${score}</b>` : ''}${say}</div><i class="wray"></i><img class="wh" src="${img('wrist')}" alt=""></div>`;
+  const hand = (cap, score) => `<div class="w3"><div class="wc"><small>${cap}</small>${score ? `<b class="wsc">${score}</b>` : ''}${say}</div><i class="wray"></i>${watch('wh')}</div>`;
   async function raise(w, still) { if (!w) return; void w.offsetWidth; w.classList.add('go'); if (!still) await A.wait(850); }
 
   // ---------- кабинет ----------
-  const BP = { itog: () => { const [a, b, ...r] = U.board.itog; return `<div class="d3b"><div class="bt"><b>${a}</b><span>${b}</span></div>${r.map(([x, y], i) => `<div class="br"><span>${x}</span><b class="${i ? 'g' : 'ok'}">${y}</b></div>`).join('')}</div>`; },
-    pay: () => `<div class="d3b"><div class="bt"><b>${U.board.pay[0]}</b><span>${U.board.pay[1]}</span></div><div class="bpay"><img src="${img('i-wallet')}" alt="">${sum(2150, '+')}</div></div>`,
-    row: () => `<div class="d3b pad0"><div class="bt"><b>${U.board.row[0]}</b><span>${U.board.row[1]}</span></div><img class="brow" src="${P('row1')}" alt=""></div>`,
+  const star = i => `<i class="stx" style="left:${[12, 74, 44, 22, 84][i]}%;top:${[30, 22, 52, 68, 60][i]}%;animation-delay:${i * .33}s">✦</i>`;
+  const BP = { itog: () => { const [a, b, ...l] = U.board.itog; return `<div class="d3b"><div class="bt"><b>${a}</b><span>${b}</span></div>${l.map(([x, y], i) => `<div class="br r${i}" data-n="${y}"><span>${x}</span>${y.includes('Готово') ? `<b class="ok">${y}</b>` : `<span class="sum ${i === l.length - 1 ? 'up' : ''}"><b>${i === l.length - 1 ? '+' : ''}${y}</b>${coin}<em>DMC</em></span>`}</div>`).join('')}</div>`; },
+    row: () => `<div class="d3b pad0"><div class="bt"><b>${U.board.row[0]}</b><span>${U.board.row[1]}</span></div><div class="rowp bst"><img src="${P('row1')}" alt="">${SEG.map(([x, w], i) => i === 2 ? '' : `<u style="left:${x}%;width:${w}%">${[0, 1, 2, 3, 4].map(star).join('')}</u>`).join('')}</div></div>`,
+    deals: () => `<div class="d3b"><div class="bt"><b>${U.board.deals[0]}</b><span>${U.board.deals[1]}</span></div>${U.board.deals.slice(2).map(([a, b], i) => `<div class="bdl" style="animation-delay:${.5 + i * .5}s"><i>${i + 1}</i><b>${a}</b><span>${b}</span></div>`).join('')}</div>`,
     tab: () => `<div class="d3b btab"><img src="${img('it-tablet')}" alt=""></div>` };
   const panel = a => BP[a]();
-  const projPanel = s => `<div class="d3b pad0"><img class="bproj" src="${P('proj-' + s)}" alt=""><span class="btag">${nm(s)} · ${f(U.proj[1], { n: '№' + NO[s] })}</span></div>`;
-  const estPanel = s => `<div class="d3b"><div class="bt"><b>${U.board.smeta[0]}</b><span>${f(U.board.smeta[1], { n: '№' + NO[s] })}</span></div><div class="br"><span>${nm(s)}</span></div><div class="br"><span>${U.board.smeta[2]}</span>${sum(PRICE[s])}</div><div class="br"><span>${U.board.smeta[3]}</span>${sum(A.st.oasis - PRICE[s])}</div></div>`;
+  // цифры на плашке мигают, когда персонаж их называет
+  function blinks(my) { const seen = new Set(), t = setInterval(() => { if (my !== tk) return clearInterval(t); const el = $('#body .say'); if (!el) return; let s = ''; for (const x of el.childNodes) { if (x.classList?.contains('hid')) break; s += x.textContent; }
+    document.querySelectorAll('#board [data-n]').forEach(e => { const k = e.dataset.n; if (!seen.has(k) && s.includes(k)) { seen.add(k); e.classList.remove('bk3'); void e.offsetWidth; e.classList.add('bk3', 'on'); A.haptic('light'); } }); }, 60); }
   async function cab(my, who, text, o = {}) {   // o.btns — [[подпись, цель или act:…]], o.n — кадр сценария
     pic(who, { src: img('bg-' + who) }); const n = o.n, nx = n ? arrow(n) : o.next;
-    const bs = n ? nx ? '' : n.buttons.map((b, i) => `<button class="btn ${i || n.buttons.length === 1 ? '' : 'alt'}" data-b="${i}">${esc(label(n, i))}</button>`) : (o.btns || []).map(([t, g], i, a) => g.startsWith('act:') ? act(t, g.slice(4), i || a.length === 1 ? '' : 'alt') : btn(t, g, i || a.length === 1 ? '' : 'alt'));
-    const list = Array.isArray(bs) ? bs : [], W = A.who[who];
-    paint({ kind: 'cab', who, head: 'all', board: o.board, still: o.still || stage.dataset.kind === 'cab' && $('#npc').dataset.who === who && $('#body .cab'), html: `<div class="cab"><h4>${(who === 'monica' ? 'iМОНИКА' : W[0].toUpperCase()) + ' · ' + W[1]}</h4><div class="dlg">${say}</div><div class="pager">${S().hist.length ? '<button class="pg" data-back3>‹</button>' : ''}${nx ? `<button class="pg fwd" ${n ? 'data-b="0"' : `data-go="${o.next}"`}>›</button>` : ''}</div><div class="acts ${list.length === 2 ? 'two' : ''}">${list.join('')}</div></div>` });
+    const bs = n ? nx ? [] : n.buttons.map((b, i) => `<button class="btn ${i || n.buttons.length === 1 ? '' : 'alt'}" data-b="${i}">${esc(label(n, i))}</button>`) : (o.btns || []).map(([t, g], i, a) => g.startsWith('act:') ? act(t, g.slice(4), i || a.length === 1 ? '' : 'alt') : btn(t, g, i || a.length === 1 ? '' : 'alt'));
+    const W = A.who[who], pos = n && n.id.startsWith('a2.') ? parseInt(n.id.slice(3)) : 0;
+    paint({ kind: 'cab', who, head: 'all', board: o.board, still: o.still || stage.dataset.kind === 'cab' && $('#npc').dataset.who === who && $('#body .cab'), html: `<div class="cab"><h4>${(who === 'monica' ? 'iМОНИКА' : W[0].toUpperCase()) + ' · ' + W[1]}</h4><div class="dlg">${say}</div><div class="pager">${S().hist.length ? '<button class="pg" data-back3>‹</button>' : ''}${pos && nx ? `<span>${pos} / 10</span>` : ''}${nx ? `<button class="pg fwd" ${n ? 'data-b="0"' : `data-go="${o.next}"`}>›</button>` : ''}</div><div class="acts ${bs.length === 2 ? 'two' : ''}">${bs.join('')}</div></div>` });
+    if (/^itog/.test(o.blink || '')) setTimeout(() => my === tk && blinks(my), 500 / A.speed()); if (o.blink === 'deals' || o.blink === 'row') $('[data-tab=deals]')?.classList.add('ping3');
     return finish(my, $('#body .say'), text, o.still);
+  }
+  // экран второго дня (проект, смета) с данными соседней виллы: тот же вид и тот же ход работы
+  function day2(kind, art, who, s, text, btns, still) {
+    A.text('d3x.text', text); btns.forEach(([t], i) => A.text('d3x.b' + i, t)); Q = btns; const m = mats(s), n = { id: 'd3x', kind, art, who, scene: 2, buttons: btns.map(([, to]) => ({ to, do: [] })) }, vl = f(U.plotN, { n: NO[s] });
+    pic(who, { src: img('bg-' + who), dim: 1 });
+    paint({ kind, cls: 'k-' + kind, head: 'all', still, html: A.body(n, { s: { ...A.st, style: s }, mats: m, cost: PRICE[s], villa: vl, cap: `${U.est[1]} · DW-00${S().pn + 2}`, units: f(U.units, { n: num(m.reduce((a, x) => a + x[2], 0)) }), note: art === 'ready' ? undefined : undefined }) });
+    A.alive($('#body .talk .face img'), who); return n;
   }
 
   // ---------- планшет ----------
-  const blk = (k, t, rt, inner, hl = '') => `<section class="pbx3 pb-${k}" data-hl="${k} ${hl}"><header><b>${t}</b>${rt ? `<span>${rt}</span>` : ''}</header>${inner}</section>`;
-  const left = () => S().b ? Math.max(0, Math.ceil((S().b.t0 + S().b.d - Date.now()) / 1000)) : 0;
+  const left = s => { const b = bOf(s); return b ? Math.max(0, Math.ceil((b.t0 + b.d - Date.now()) / 1000)) : 0; };
   const mmss = s => `${String(s / 60 | 0).padStart(2, 0)}:${String(s % 60 | 0).padStart(2, 0)}`;
-  const pct = s => v(s) >= 4 ? 100 : S().b?.s === s ? Math.min(99, Math.floor((Date.now() - S().b.t0) / S().b.d * 100)) : 0;
-  const rowPic = () => { const on = NB.filter(s => v(s) >= 4); return `<div class="rowp"><img src="${P('row1')}" alt="">${ALL.map((s, i) => { const x = v(s); return s !== 'lagoon' && x >= 3 ? `<i class="rs ${x === 3 ? 'bl' : ''}" style="left:${SEG[i][0]}%;width:${SEG[i][1]}%;background-image:url(${P('row5')});background-position:${SEG[i][0] / (100 - SEG[i][1]) * 100}% 0;background-size:${10000 / SEG[i][1]}% 100%"></i>` : ''; }).join('')}</div>`; };
+  const pct = s => { if (v(s) >= 4) return 100; const b = bOf(s); return b ? Math.min(99, Math.floor((Date.now() - b.t0) / b.d * 100)) : 0; };
   const SEG = [[7, 18.4], [23.6, 17], [40, 16], [58, 18], [75, 22]];
-  const opsRows = () => [...S().ops].reverse().concat([[U.pad.ops.rew, 2150, 1], [U.pad.ops.lag, -4780, 0]]).slice(0, 2).map(([t, x]) => `<div class="pr"><span>${t}</span><b class="${x > 0 ? 'ok' : ''}">${x > 0 ? '+' : '−'}${num(Math.abs(x))}</b></div>`).join('');
-  function team() { const p = U.pad, b = S().batch, c = S().cur, st = p.st, rd = NB.find(s => v(s) === 4), o = {};
-    o.andre = b?.st === 'draw' ? [st.draws] : b?.st === 'proj' || c && !v(c) ? [st.wait, 1] : [st.free]; o.anna = b?.st === 'count' ? [st.counts] : b?.st === 'est' || c && v(c) === 1 ? [st.wait, 1] : [st.freeA];
-    o.mike = rd ? [st.ready, 1] : S().b ? [f(st.builds, { n: `<i data-left>${mmss(left())}</i>` }), 0, 1] : b?.st === 'cmd' || c && v(c) === 2 ? [st.cmd, 1] : allBuilt() ? [st.done, 0, 1] : [st.here]; o.kati = allBuilt() ? S().task ? [st.busy, 0, 1] : [st.task, 1] : [st.self]; return o; }
-  const B = {
-    sum: () => { const p = U.pad.sum, n = cnt() + 1; return blk('sum', p[0], p[1], `<div class="p3"><div><b>${n}</b><em>/ 5</em><span>${p[2]}</span></div><div><b>0</b><em>/ 340</em><span>${p[3]}</span></div><div><b>0</b><span>${p[4]}</span></div></div><div class="pr"><span>${p[5]}</span><b class="g">${n * 20} %</b></div><div class="pbarx3"><i style="width:${n * 20}%"></i></div>`); },
-    mon: () => { const p = U.pad.mon; return blk('mon', p[0], '', `<div class="p2"><div data-hl="acc0"><img class="oa" src="${img('oasis')}" alt=""><h6>${p[1]}</h6>${sum(A.st.oasis)}<span>${p[2]}</span></div><div data-hl="acc1"><img src="${img('i-wallet')}" alt=""><h6>${p[3]}</h6>${sum(A.st.me)}<span>${p[4]}</span></div></div>${opsRows()}`); },
-    bea: () => { const p = U.pad, fr = NB.filter(s => !v(s)).length, bl = S().b || S().q.length; const a = prime();
-      return blk('bea', p.bea[0], bl ? p.bea[3] : allBuilt() ? p.bea[2] : p.free[fr] || '', `${rowPic()}<div class="ptl">${ALL.map(s => { const x = v(s); return `<button class="${x >= 4 ? 'ok' : x ? 'midx3' : ''}" data-plot3="${s}">№${NO[s]} ${x === 5 ? '✓' : x === 4 ? '!' : x === 3 ? `<i data-pct="${s}">${pct(s)}%</i>` : '+'}</button>`; }).join('')}</div>${a.shore ? act(a.shore[0], a.shore[1], a.shore[2] || '') : ''}`); },
-    team: () => { const p = U.pad, st = team(); return blk('team', p.team[0], '', `<div class="ptm">${['andre', 'anna', 'mike', 'kati'].map((w, i) => `<div><div class="pw">${face(w)}<p><b>${p.roles[w][0]}</b><em>${p.roles[w][1]}</em><span class="${st[w][2] ? 'ok' : st[w][1] ? 'g' : ''}">${st[w][0]}</span></p></div><div class="pz" ${i ? '' : 'data-hl="tbtn"'}>${act(p.team[1], 'visit:' + w, 'alt')}${act(p.team[2], 'order:' + w, st[w][1] ? '' : 'alt')}</div></div>`).join('')}</div>`); },
-    task: () => { const p = U.pad.task, n = cnt(), t = ownTree(), k = S().task, a = (n === 4) + t + (k > 0); const r = (ok, x, y) => `<div class="ptx3 ${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${x}</span><b>${y}</b></div>`; return blk('task', p[0], f(p[1], { a, b: 3 }), r(n === 4, p[2], n === 4 ? p[10] : f(p[3], { n })) + r(t, p[4], t ? p[10] : p[5]) + r(k > 0, p[6], k ? p[9] : n === 4 ? p[8] : p[7])); },
-    shop: () => { const p = U.pad.shop; return blk('shop', p[0], p[1], `<div class="psh2">${[['palm', p[2], 350], ['plum', p[3], 450]].map(([k, t, c]) => `<button data-act="item:${k}"><img src="assets/coast/card-${k}.webp" alt=""><p><b>${t}</b>${(A.st.coast?.owned || []).includes(k) ? '<i class="ok">✓</i>' : `<span class="sum"><b>${c}</b>${coin}</span>`}</p></button>`).join('')}</div>${btn(p[4], '@shop')}`); },
-    go: () => { const p = U.pad.go; return blk('go', p[0], '', `<div class="pgo">${btn(p[1], '@home', 'alt')}${btn(p[2], '@club', 'alt')}${act(p[3], 'people', 'alt')}${btn(p[4], '@map', 'alt')}</div>`); },
+  const rowPic = () => `<div class="rowp"><img src="${P('row1')}" alt="">${ALL.map((s, i) => { const x = v(s); return s !== 'lagoon' && x >= 3 ? `<i class="rs ${x === 3 ? 'bl' : ''}" style="left:${SEG[i][0]}%;width:${SEG[i][1]}%;background-image:url(${P('row5')});background-position:${SEG[i][0] / (100 - SEG[i][1]) * 100}% 0;background-size:${10000 / SEG[i][1]}% 100%"></i>` : ''; }).join('')}</div>`;
+  // кто чем занят: [подпись, ждёт игрока, хорошая новость]
+  function team() { const b = S().batch?.st, c = S().cur, st = U.pad.st, fr = free().length, bs = S().bs.length, o = {};
+    o.monica = cnt() && fr > 1 && !b && !c && !S().done.order ? [st.idea, 1] : [st.free];
+    o.andre = b === 'draw' ? [st.draws, 0, 1] : c ? v(c) ? [st.free] : [st.wait, 1] : fr && !b ? [st.plots, 1] : [st.free];
+    o.anna = b === 'count' ? [st.counts, 0, 1] : c && v(c) === 1 ? [st.wait, 1] : [st.freeA];
+    o.mike = ready().length ? [st.ready, 1] : c && v(c) === 2 ? [st.cmd, 1] : b === 'ship' ? [st.ships, 0, 1] : bs ? [st.builds, 0, 1] : allBuilt() ? [st.done, 0, 1] : [st.here]; o.kati = [allBuilt() ? st.busy : st.self]; return o; }
+  // подсказка Моники: что сейчас происходит и что можно сделать
+  function hint() {
+    const s = U.pad.say, d = S(), rd = ready(), b = d.batch?.st, fr = free().length;
+    if (d.ph === 'night') return s.night; if (allBuilt()) return s.all; if (rd.length) return rd.length > 1 ? s.ready3 : f(s.ready, { v: nm(rd[0]) });
+    if (d.cur) return f([s.curP, s.curE, s.curB][v(d.cur)] || s.walk, { v: nm(d.cur) }); if (b) return s[b]; if (d.want && !cnt()) return f(s.want, { n: NO[d.want] });
+    if (fr && !cnt() && !d.bs.length) return s.start; if (fr && cnt()) return f(s.more, { n: U.left[fr] }); return s.walk;
+  }
+  // планшет: рамка, строка состояния и один экран без прокрутки
+  const bk = () => A.inTg() ? '' : '<button class="bk3" data-back3 aria-label="‹">‹</button>';
+  const size3 = () => { const h = A.H() - (stage.classList.contains('full') ? 74 : 0); return h < 1340 ? 'cmp md xs' : h < 1470 ? 'cmp md' : h < 1570 ? 'cmp' : ''; };   // высота под планшет: обычная, поменьше, маленький телефон
+  const device = (t, inner, cls = '') => `<div class="tab3 ${cls} ${size3()}"><s class="k1"></s><s class="k2"></s><s class="cm3"></s><div class="scr3"><div class="sb3">${bk()}<span>${clockT()}</span><b>${t}</b><span class="bat"><svg viewBox="0 0 34 24"><path d="M2 9a22 22 0 0 1 30 0M7 14a15 15 0 0 1 20 0M12 19a7 7 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><i></i></span></div>${inner}</div></div>`;
+  const clockT = () => S().ph === 'night' ? '23:40' : allBuilt() ? '18:20' : '10:' + String(10 + cnt() * 12).padStart(2, 0);
+  const goCls = () => S().at.startsWith('a3.') ? 'disabled' : '';
+  const NEW = ['palm', 'plum', 'peacock', 'parking', 'fount', 'car1', 'fire', 'heli', 'court'];
+  const Z = {
+    fin: () => { const p = U.pad.fin, n = cnt() + 1; return `<button class="z3 zf" data-hl="fin" data-go="@fin" ${goCls()}><header><b>${p[0]}</b><i>›</i></header><div class="zac"><div><img src="${img('oasis')}" alt=""><span>${p[1]}</span>${sum(A.st.oasis)}</div><div><img src="${img('i-wallet')}" alt=""><span>${p[2]}</span>${sum(A.st.me)}</div></div><div class="zst"><div><b>${n}<em> / 5</em></b><span>${p[3]}</span></div><div><b>${S().ks}</b><span>${p[4]}</span></div><div><b>${S().ks ? 3 : 0}</b><span>${p[5]}</span></div></div></button>`; },
+    team: () => { const p = U.pad, st = team(); return `<button class="z3 zt" data-hl="team" data-go="@team" ${goCls()}><header><b>${p.team[0]}</b><i>›</i></header><div class="ztm">${['andre', 'anna', 'mike', 'kati'].map(w => `<div>${face(w)}<b>${A.who[w][0]}</b></div>`).join('')}</div></button>`; },
+    coast: () => { const p = U.pad.bea, r = ready().length, bl = S().bs.length; return `<button class="z3 zc" data-hl="coast" data-go="@cam" ${goCls()}><header><b>${p[0]}</b><span>${r ? p[4] : bl ? p[3] : allBuilt() ? p[2] : U.pad.free[NB.filter(s => !v(s)).length] || p[1]}</span><i>›</i></header><div class="zcm">${rowPic()}<em><u></u>${p[5]}</em><s></s><s></s><s></s><s></s></div></button>`; },
+    shop: () => { const p = U.pad.shop, o = A.st.coast?.owned || []; return `<section class="z3 zs" data-hl="shop"><header><b>${p[0]}</b><span>${p[1]}</span></header><div class="zsl">${NEW.map(k => { const r = A.coast.item(k); return r ? `<button data-act="item:${k}" ${goCls()}>${A.coast.thumb(k)}<b>${esc(r.t)}</b>${o.includes(k) ? '<i class="ok">✓</i>' : `<span class="sum"><b>${num(r.p)}</b>${r.cur === 'S' ? '<em class="sx">★</em>' : coin}</span>`}</button>` : ''; }).join('')}</div>${`<button class="btn" data-go="@shop" ${goCls()}>${p[2]}</button>`}</section>`; },
   };
-  // главное действие сейчас: текст Моники, кнопка наверху и кнопка у берега
-  function prime() {
-    const p = U.pad, s = p.say, a = p.act, d = S(), rd = NB.find(x => v(x) === 4), fr = free(), o = { btns: [] }, one = fr.length;
-    if (d.ph === 'night') { o.say = s.night; o.btns = [[a.home, 'go:b12.1'], [a.walk, 'go:@map', 'alt']]; o.shore = [a.shore, 'go:@shore', 'alt']; return o; }
-    if (allBuilt()) { if (!d.task) { o.say = s.all; o.btns = [[a.task, 'go:@task']]; } else if (d.task === 1) { o.say = s.wait; } else { o.say = ownTree() ? s.day : s.dayNo; o.btns = [[a.home, 'go:a9.6'], [a.walk, 'go:@map', 'alt']]; } o.shore = [a.shore, 'go:@home', 'alt']; return o; }
-    if (rd) { o.say = f(s.ready, { v: nm(rd) }); o.btns = [[f(a.ready, { v: nm(rd) }), 'go:@acc:' + rd]]; }
-    else if (d.batch?.st === 'proj') { o.say = s.proj; o.btns = [[a.proj, 'go:@projs']]; } else if (d.batch?.st === 'est') { o.say = s.est; o.btns = [[a.est, 'go:@ests']]; } else if (d.batch?.st === 'cmd') { o.say = s.cmd; o.btns = [[a.cmd, 'go:@cmd']]; }
-    else if (d.cur && v(d.cur) < 3) { o.say = f(s.cont, { v: nm(d.cur) }); o.btns = [[[a.contP, a.contE, a.contB][v(d.cur)], 'cont']]; }
-    else if (d.batch?.st === 'draw') o.say = s.sent; else if (d.batch?.st === 'count') o.say = s.sent2;
-    else if (fr.length && cnt() + (d.b ? 1 : 0) + d.q.length === 0) { o.say = s.start; o.btns = [[a.choose, 'go:@choose']]; }
-    else if (fr.length) { o.say = f(s.more, { n: U.left[fr.length] }); o.btns = [[a.order, 'go:@order'], [a.choose2, 'go:@choose', 'alt']]; }
-    else o.say = s.walk;
-    if (!o.btns.length && (d.b || d.q.length)) o.btns = [[a.watch, 'go:@site:' + (d.b?.s || d.q[0]), 'alt']];
-    o.shore = d.b ? [a.watch, 'go:@site:' + d.b.s, 'alt'] : fr.length ? [a.choose, 'go:@choose', 'alt'] : null; return o;
+  function padPaint(text, o = {}) {
+    pic('map', { src: img('bg-map'), dim: 1 });
+    paint({ kind: 'tablet', still: o.still, html: device(U.pad.os, `<section class="z3 zm">${face('monica')}<div>${say}${o.tour || ''}</div></section>${Z.fin()}${Z.team()}${Z.coast()}${Z.shop()}`, o.tour ? 'tour' : '') }); A.alive($('#body .zm .face img'), 'monica');
   }
   const top = (t, who, extra = '') => `<div class="d3top"><h2><i>◆</i>${t}<i>◆</i></h2><div class="d3tk">${face(who)}${say}</div>${extra}</div>`;
-  function padPaint(text, o = {}) {
-    pic('map', { src: img('bg-map'), dim: 1 }); const y = o.still ? $('#body .d3sc')?.scrollTop : 0;
-    paint({ kind: 'pad', menu: 'pad', still: o.still, html: `<div class="d3pad">${top(U.plans, 'monica', o.tour || '')}<div class="d3sc">${o.btns ? `<div class="pmain">${o.btns}</div>` : ''}${['sum', 'mon', 'bea', 'team', 'task', 'shop', 'go'].map(k => B[k]()).join('')}</div></div>` });
-    if (y) $('#body .d3sc').scrollTop = y; A.alive($('#body .d3tk .face img'), 'monica');
-  }
-  const sub = (t, a, cls = '') => a.startsWith('go:') ? btn(t, a.slice(3), cls) : act(t, a, cls);
-  // экран-карточка планшета: портрет, реплика, содержимое, кнопки
+  // экран-карточка: портрет, реплика, содержимое, кнопки
   function sheetView(o) { pic('map', { src: img('bg-map'), dim: 1 }); paint({ kind: 'pad', menu: o.menu || 'pad', still: o.still, html: `<div class="d3pad">${top(o.t, o.who)}<div class="d3sc">${o.html}</div></div>` }); A.alive($('#body .d3tk .face img'), o.who); }
 
   // ---------- живые экраны ----------
-  const projCard = s => { const p = U.proj; return `<section class="pbx3"><header><b>${nm(s)}</b><span>${f(p[1], { n: '№' + NO[s] })}</span></header><img class="pimg" src="${P('proj-' + s)}" alt="">${[p[2], p[3], p[4]].map(([a, b]) => `<div class="pr xl"><span>${a}</span><b>${b}</b></div>`).join('')}</section>`; };
   const V = {
-    async pad(my, arg, still) { const o = prime(); padPaint(o.say, { btns: o.btns.map(([t, a, c]) => sub(t, a, c)).join(''), still }); if (padTop && !still) $('#body .d3sc').scrollTop = padTop; padTop = 0; await finish(my, $('#body .say'), o.say, still); },
-    async choose(my, arg, still) {
-      const c = U.choose, lst = ALL; if (arg) plot = Math.max(0, lst.indexOf(arg)); else if (!still) plot = Math.max(0, lst.findIndex(s => s !== 'lagoon' && free().includes(s)));
-      pic('map', { src: img('bg-map'), dim: 1 });
-      paint({ kind: 'choose', head: 'all', menu: 'build', still, html: `<div class="d3ch"><h2>${c[0]}</h2><div class="ptl lg">${lst.map((s, i) => `<button data-plotn="${i}">№${NO[s]}${v(s) >= 4 ? ' ✓' : ''}</button>`).join('')}</div><div class="chv" data-swipe3><div class="cht">${lst.map(s => `<div class="chi" data-villa="${s}"><img src="${P('v-' + s)}" alt=""></div>`).join('')}</div><button class="ar l" data-plotd="-1">‹</button><button class="ar r" data-plotd="1">›</button></div><div class="chp"></div></div>` });
-      choosePaint(); VF.mount($('#body'), P); stage.classList.add('done');
+    async pad(my, arg, still) { const t = hint(); padPaint(t, { still }); await finish(my, $('#body .say'), t, still); },
+    async fin(my, arg, still) {   // планшет · финансы
+      const p = U.pad.fin, n = cnt() + 1, ops = [[U.pad.ops.lag, -4780], [U.pad.ops.rew, 2150], ...S().ops].reverse().slice(0, 5); pic('map', { src: img('bg-map'), dim: 1 });
+      paint({ kind: 'tablet', still, html: device(p[0], `<section class="z3 zf big"><div class="zac"><div><img src="${img('oasis')}" alt=""><span>${p[1]}</span>${sum(A.st.oasis)}<em>${p[6]}</em></div><div><img src="${img('i-wallet')}" alt=""><span>${p[2]}</span>${sum(A.st.me)}<em>${p[7]}</em></div></div></section><section class="z3 zf"><div class="zst"><div><b>${n}<em> / 5</em></b><span>${p[3]}</span></div><div><b>${S().ks}</b><span>${p[4]}</span></div><div><b>${S().ks ? 3 : 0}</b><span>${p[5]}</span></div></div>${rowPic()}<div class="pr"><span>${p[8]}</span><b class="g">${n * 20} %</b></div><div class="pbarx3"><i style="width:${n * 20}%"></i></div></section><section class="z3 zf ops"><header><b>${p[9]}</b></header>${ops.map(([t, x]) => `<div class="pr ln"><span>${t}</span><span class="sum ${x > 0 ? 'up' : ''}"><b>${x > 0 ? '+' : '−'}${num(Math.abs(x))}</b>${coin}</span></div>`).join('')}</section>`, 'page') }); stage.classList.add('done');
     },
-    async and(my, arg, still) { const s = S().cur; if (!s) return go('@pad'); const i = Math.min(3, S().pn); await cab(my, 'andre', f(U.visits.andre[i], { v: nm(s) }), { still, board: { key: 'p' + s, html: projPanel(s) }, btns: [[i ? U.proj[5] : U.proj[9], i ? 'act:okproj' : '@proj']] }); },
-    async proj(my, arg, still) { const s = S().cur, p = U.proj; if (!s) return go('@pad'); const t = arg ? p[8] : p[7]; sheetView({ t: p[0], who: 'andre', still: arg, html: projCard(s) + act(p[5], 'okproj') + (arg ? '' : btn(p[6], '@proj:1', 'alt')) }); await finish(my, $('#body .say'), t, still); },
-    async ann(my, arg, still) { const s = S().cur; if (!s) return go('@pad'); const i = Math.min(3, S().pn); await cab(my, 'anna', f(U.visits.anna[i], { left: num(A.st.oasis - PRICE[s]) }), { still, board: i ? { key: 'e' + s, html: estPanel(s) } : null, btns: [[i ? U.est[5] : U.est[9], i ? 'act:okest' : '@est']] }); },
-    async est(my, arg, still) { const s = S().cur, e = U.est; if (!s) return go('@pad'); sheetView({ t: e[0], who: 'anna', still: arg, html: `<section class="pbx3"><header><b>${e[1]}</b><span>${nm(s)}</span></header>${U.mats.map((m, i) => `<div class="pr xl ln"><span class="wt">${m}</span><b>${num(MAT[s][i])} DMC</b></div>`).join('')}<div class="pr tot"><span>${e[2]}</span>${sum(PRICE[s])}</div><div class="pr"><span>${e[3]}</span><b>${num(A.st.oasis - PRICE[s])} DMC</b></div><p class="okl">${e[4]}</p></section>${act(e[5], 'okest')}${arg ? '' : btn(e[6], '@est:1', 'alt')}` }); await finish(my, $('#body .say'), arg ? e[8] : e[7], still); },
-    async mik(my, arg, still) { const s = S().cur, q = U.mikeQ; if (!s) return go('@pad'); const busy = S().b, i = Math.min(3, S().pn); await cab(my, 'mike', arg ? q[2] : busy ? q[3] : U.visits.mike[i], { still, btns: arg || i || busy ? [[q[0], 'act:build']] : [[q[1], '@mik:1'], [q[0], 'act:build']] }); },
+    async team(my, arg, still) {   // планшет · команда: кто чем занят и один приказ на все оставшиеся виллы
+      const p = U.pad, st = team(), b = S().batch, fr = free(), o = U.order, l = b?.list || [], bl = S().bs.find(x => x.l.length > 1 || x.o); pic('map', { src: img('bg-map'), dim: 1 });
+      const can = cnt() > 0 && fr.length && !b, step = b ? ['draw', 'count', 'ship'].indexOf(b.st) : bl ? 3 : -1, L = b ? l : bl ? bl.l : fr, tot = fr.reduce((a, s) => a + PRICE[s], 0);
+      const box = step >= 0 ? `<header><b>${o[4]}</b></header><div class="ztr">${o[5].map((t, i) => `<div class="${i < step ? 'ok' : i === step ? 'on' : ''}"><i>${i < step ? '✓' : i + 1}</i><span>${t}</span></div>`).join('')}</div>${bl ? `<div class="pr"><span>${U.site[7]}</span><b class="g" data-pct="${bl.l[0]}">${pct(bl.l[0])}%</b></div><div class="pbarx3"><i data-bar="${bl.l[0]}"></i></div>` : ''}`
+        : can ? `<header><b>${o[0]}</b></header><div class="zvl">${L.map(s => `<div><img src="${P('v-' + s)}" alt=""><p><b>${nm(s)}</b><span>${f(U.plotN, { n: NO[s] })}</span>${sum(PRICE[s])}</p></div>`).join('')}</div><div class="pr"><span>${o[2]}</span>${sum(tot)}</div>${act(fr.length > 1 ? f(o[3], { n: U.left[fr.length] }) : o[7], 'order')}`
+        : `<p>${ready().length ? U.pad.say.ready3 : allBuilt() ? o[8] : S().bs.length ? U.pad.say.walk : cnt() ? U.pad.say.walk : o[6]}</p>${!cnt() && !S().bs.length && !ready().length ? btn(o[9], '@club') : ''}`;
+      paint({ kind: 'tablet', still, html: device(p.team[0], `<section class="z3 zt big"><div class="ztm2">${['andre', 'anna', 'mike', 'kati'].map(w => `<div>${face(w)}<p><b>${A.who[w][0]}</b><em>${p.roles[w]}</em><span class="${st[w][2] ? 'ok' : st[w][1] ? 'g' : ''}">${st[w][0]}</span></p></div>`).join('')}</div></section><section class="z3 zo">${box}</section>`, 'page') }); live(); stage.classList.add('done');
+    },
+    // ---------- вилла лично: Андре, Анна, Майк — тот же путь, что во втором дне ----------
+    async and(my, arg, still) { const c = S().cur; if (c && !v(c)) return go('@proj', { back: 1 }); if (!free().length || c || S().batch) return go('@vis:andre', { back: 1 }); const w = S().want, t = w && free().includes(w) ? f(U.greet.want, { n: NO[w], v: nm(w) }) : U.greet.andre[Math.min(3, 4 - free().length)]; await cab(my, 'andre', t, { still, btns: [[U.talkBtn.plot, '@pick']] }); },
+    async pick(my, arg, still) {
+      const fr = free(); if (!fr.length || S().cur) return go('@club'); if (!still) plot = Math.max(0, NB.indexOf(fr.includes(S().want) ? S().want : fr[0])); pic('andre', { src: img('bg-andre'), dim: 1 });
+      paint({ kind: 'pick', cls: 'k-styles', head: 'all', still, html: `<div class="sec stl d3pk"><div class="card"><div class="car" data-swipe3><div class="trk">${NB.map(s => `<div class="sty on"><div class="svl" data-villa="${s}"><img src="${P('v-' + s)}" alt=""></div><span class="vt">${f(U.plotN, { n: NO[s] })}</span></div>`).join('')}</div><button class="ar l" data-plotd="-1">‹</button><button class="ar r" data-plotd="1">›</button><div class="cov"><div class="sinf"></div><div class="dots">${NB.map((s, i) => `<button data-plotn="${i}"><img src="${P('v-' + s)}" alt=""></button>`).join('')}</div></div></div><div class="acts"></div></div><div class="talk">${face('andre')}${say}</div></div>` });
+      A.alive($('#body .talk .face img'), 'andre'); VF.mount($('#body'), P); pickPaint(1); stage.classList.add('done');
+    },
+    async draw(my, arg, still) { const s = S().cur; if (!s) return go('@and'); const n = day2('projectwork', '-', 'andre', s, '', [[U.proj[9], '@proj']], still); await A.work(n, $('#body'), still, my, { live: () => my === tk, style: s, quick: 2.2 }); if (my === tk) stage.classList.add('done'); },
+    async proj(my, arg, still) { const s = S().cur, p = U.proj; if (!s) return go('@and'); if (v(s)) return go('@club'); const t = arg ? p[8] : f(U.visits.andre[Math.min(3, S().pn)], { v: nm(s) }); day2('projectready', 'ready', 'andre', s, t, arg ? [[p[5], 'act:okproj']] : [[p[6], '@proj:1'], [p[5], 'act:okproj']], still || arg); await finish(my, $('#body .say'), t, still); },
+    async bye(my, who, still) { await cab(my, who, U.bye[who][Math.min(1, S().pn)], { still, btns: [[U.club.corr, '@club']] }); },
+    async ann(my, arg, still) { const s = S().cur; if (!s || v(s) !== 1) return go('@vis:anna', { back: 1 }); await cab(my, 'anna', U.visits.anna[Math.min(3, S().pn)], { still, btns: [[U.est[9], '@count']] }); },
+    async count(my, arg, still) { const s = S().cur; if (!s || v(s) !== 1) return go('@club'); const n = day2('estimating', '-', 'anna', s, U.est[4], [[U.est[2], '@smeta']], still); await A.work(n, $('#body'), still, my, { live: () => my === tk, style: s, quick: 2, speak: U.est[4] }); if (my === tk) stage.classList.add('done'); },
+    async smeta(my, arg, still) { const s = S().cur, e = U.est; if (!s || v(s) !== 1) return go('@club'); const t = arg ? e[8] : e[7], pay_ = [f(e[5], { n: num(PRICE[s]) }), 'act:okest']; day2('estimate', '-', 'anna', s, t, arg ? [pay_] : [[e[6], '@smeta:1'], pay_], still || arg); await finish(my, $('#body .say'), t, still); },
+    async ship(my, arg, still) {   // материалы на участок: дрон носит, счётчики растут
+      const s = S().cur; if (!s || v(s) !== 2) return go('@club'); const m = mats(s), t = U.ship; pic('em-' + s);
+      paint({ kind: 'ship', head: 'all', still, html: `<div class="shp"><img class="plt3" src="${P('pallet')}" alt=""><div class="dr4"><img src="${img('drone')}" alt=""><i></i><u><img src="" alt=""></u></div></div><div class="d3foot"><section class="pbx3"><header><b>${f(U.plotN, { n: NO[s] })} · ${nm(s)}</b><span class="g" data-shp>0%</span></header>${A.cells(m, 'm-', x => `0/${x[2]}`, 0)}</section><div class="d3tk">${face('anna')}${say}</div><div class="acts">${btn(U.club.corr, '@club')}</div></div>` });
+      const say_ = A.type($('#body .say'), f(t[0], { n: NO[s] }), still), cs = [...document.querySelectorAll('#body .cell')], D = 1500, box = $('#body .shp');
+      for (let i = 0; i < 5 && !still; i++) { box.querySelector('u img').src = img('m-' + m[i][0]); box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); await A.wait(D * .62); if (my !== tk) return; cs[i].classList.add('cur'); A.haptic('light'); box.style.setProperty('--k', (i + 1) / 5);
+        for (let k = 1; k <= 8; k++) { await A.wait(D * .38 / 8); if (my !== tk) return; cs[i].querySelector('span').textContent = `${Math.round(m[i][2] * k / 8)}/${m[i][2]}`; $('[data-shp]').textContent = Math.round((i + k / 8) * 20) + '%'; } cs[i].classList.add('on'); }
+      if (still) { cs.forEach((c, i) => { c.classList.add('on'); c.querySelector('span').textContent = `${m[i][2]}/${m[i][2]}`; }); $('[data-shp]').textContent = '100%'; box.style.setProperty('--k', 1); }
+      A.skip(); await say_; if (my !== tk) return; box.classList.remove('go'); A.haptic('success'); await finish(my, $('#body .say'), t[1], still);
+    },
+    async mik(my, arg, still) { const s = S().cur, q = U.mikeQ; if (!s || v(s) !== 2) return go('@vis:mike', { back: 1 }); await cab(my, 'mike', arg ? q[2] : U.visits.mike[Math.min(3, S().pn)], { still, btns: arg ? [[q[0], 'act:build']] : [[q[1], '@mik:1'], [q[0], 'act:build']] }); },
     async site(my, s, still) {
-      if (!NB.includes(s) || v(s) < 3) return go('@pad'); const t = U.site; pic('em-' + s);
-      paint({ kind: 'site3', head: 'all', still, html: `<div class="bld ${v(s) >= 4 ? 'rdy' : ''}" data-bld="${s}"><img class="holo3" src="${P('pl-' + s)}" alt=""><img class="real" src="${P('pl-' + s)}" alt=""><i class="scan3"></i><img class="dr3 a" src="${img('drone')}" alt=""><img class="dr3 b" src="${img('drone')}" alt=""></div><div class="d3foot"><section class="pbx3"><header><b>${nm(s)}</b><span class="g" data-pct="${s}">${pct(s)}%</span></header><p class="sst" data-sst="${s}"></p><div class="pbarx3"><i data-bar="${s}"></i></div></section><button class="btn" data-go="@acc:${s}" data-rdy="${s}" hidden>${t[6]}</button>${btn(t[5], '@pad', 'alt')}</div>` }); live(); stage.classList.add('done');
+      if (!NB.includes(s) || v(s) < 3) return go('@map'); if (v(s) === 5) return go('@map'); const t = U.site, m = mats(s); pic('em-' + s);
+      paint({ kind: 'site3', head: 'all', still, html: `<div class="bld ${v(s) >= 4 ? 'rdy' : ''}" data-bld="${s}"><img class="holo3" src="${P('pl-' + s)}" alt=""><img class="real" src="${P('pl-' + s)}" alt=""><i class="scan3"></i><img class="dr3 a" src="${img('drone')}" alt=""><img class="dr3 b" src="${img('drone')}" alt=""></div><div class="d3foot"><section class="pbx3"><header><b>${f(U.plotN, { n: NO[s] })} · ${nm(s)}</b><span class="g" data-pct="${s}">${pct(s)}%</span></header><div class="pbarx3"><i data-bar="${s}"></i></div><p class="sst"><span data-sst="${s}"></span><b data-left="${s}"></b></p><div data-use="${s}">${A.cells(m, 'm-', x => `0/${x[2]}`, 0)}</div></section><button class="btn" data-go="@acc:${s}" data-rdy="${s}" hidden>${t[6]}</button><button class="btn alt" data-go="@map" data-bsy="${s}">${t[5]}</button></div>` }); live(); stage.classList.add('done');
     },
     async acc(my, s, still) {
-      if (!NB.includes(s) || v(s) < 4) return go('@pad'); if (v(s) === 5) return go('@pad'); const t = U.acc, n = cnt() + 2; pic('pl-' + s);
+      if (!NB.includes(s) || v(s) !== 4) return go('@map'); const t = U.acc, n = cnt() + 2; pic('pl-' + s);
       paint({ kind: 'acc3', head: 'all', still, html: `<div class="d3foot"><section class="pbx3 okp"><h3>${f(t[0], { v: nm(s) })}</h3><p>${f(t[1], { n })}</p><div class="pr xl"><span>${t[2]}</span><span data-prize>${sum(PRIZE, '+')}</span></div></section>${act(t[3], 'accept:' + s)}</div>` }); A.haptic('success'); if (!still) await A.wait(900); if (my === tk) stage.classList.add('done');
     },
-    async order(my, arg, still) {
-      const fr = free(), o = U.order; if (!fr.length) { A.toast(U.toast.all); return go('@pad'); } let l = (S().ord || fr).filter(s => fr.includes(s)); l = [...l, ...fr.filter(s => !l.includes(s))]; const off = S().off.filter(s => fr.includes(s)); set({ ord: l, off }); const y = $('#body .d3sc')?.scrollTop || 0;
-      sheetView({ t: o[0], who: 'monica', still, html: l.map((s, i) => `<section class="ord ${off.includes(s) ? 'no' : ''}"><img src="${P('v-' + s)}" alt=""><div><em>${off.includes(s) ? '—' : l.filter(x => !off.includes(x)).indexOf(s) + 1 + o[5]}</em><b>${nm(s)}</b><span>${f(o[2], { n: '№' + NO[s] })}</span>${sum(PRICE[s])}</div><button class="ck" data-act="off:${s}" aria-label="✓">${off.includes(s) ? '' : '✓'}</button><button class="mv u" data-act="up:${s}" ${i ? '' : 'disabled'}>↑</button><button class="mv d" data-act="dn:${s}" ${i < l.length - 1 ? '' : 'disabled'}>↓</button></section>`).join('') + `<button class="btn" data-act="send" ${off.length === l.length ? 'disabled' : ''}>${o[3]}</button>${btn(o[4], '@choose', 'alt')}` }); if (still) $('#body .d3sc').scrollTop = y; await finish(my, $('#body .say'), o[1], still);
+    async inside(my, arg, still) {   // своя вилла днём: планшет и магазин под рукой
+      if (allBuilt() && S().ph === 'day') return go('a9.6'); const t = U.inside; const p = pic('dawn'); paint({ kind: 'say', still, html: `<div class="d3say"><h4>${t[0]}</h4><div class="dlg">${say}</div></div><div class="d3ans acts">${btn(t[2], '@shop', 'alt')}${btn(t[3], '@pad', 'alt')}${btn(t[4], '@home', 'alt')}</div>` }); await p; await finish(my, $('#body .say'), t[1], still);
     },
-    async projs(my, arg, still) { const b = S().batch, p = U.projs; if (b?.st !== 'proj') return go('@pad'); if (arg && b.list.includes(arg)) { sheetView({ t: U.proj[0], who: 'andre', html: projCard(arg) + act(U.back, 'back', 'alt') }); return finish(my, $('#body .say'), U.proj[7]); }
-      sheetView({ t: p[0], who: 'andre', still, html: b.list.map(s => `<button class="ord" data-go="@projs:${s}"><img src="${P('proj-' + s)}" alt=""><div><b>${nm(s)}</b><span>${f(U.order[2], { n: '№' + NO[s] })}</span><span>${p[3]}</span><em>${p[4]}</em></div></button>`).join('') + act(b.list.length > 1 ? p[5] : p[6], 'okprojs') }); await finish(my, $('#body .say'), b.list.length > 1 ? b.list.length > 2 ? p[1] : p[1].replace('Три характера', 'Два характера') : p[2], still); },
-    async ests(my, arg, still) { const b = S().batch, e = U.ests; if (b?.st !== 'est') return go('@pad'); const t = b.list.reduce((a, s) => a + PRICE[s], 0), l = num(A.st.oasis - t);
-      sheetView({ t: e[0], who: 'anna', still: arg, html: `<section class="pbx3"><header><b>${e[2]}</b></header>${b.list.map(s => `<div class="pr xl ln"><span class="wt">${nm(s)}</span><b>${num(PRICE[s])} DMC</b></div>`).join('')}<div class="pr tot"><span>${e[3]}</span>${sum(t)}</div><div class="pr"><span>${e[4]}</span><b>${num(A.st.oasis)} DMC</b></div><div class="pr"><span>${e[5]}</span><b>${l} DMC</b></div></section>${act(e[6], 'okests')}${arg ? '' : btn(e[7], '@ests:1', 'alt')}` }); await finish(my, $('#body .say'), arg ? f(e[8], { left: l }) : e[1], still); },
-    async cmd(my, arg, still) { const b = S().batch, c = U.cmd; if (b?.st !== 'cmd') return go('@pad'); sheetView({ t: c[0], who: 'mike', still, html: `<section class="pbx3"><header><b>${c[2]}</b></header>${rowPic()}</section>${b.list.map((s, i) => `<section class="pbx3"><div class="pr xl"><b>${i + 1 + U.order[5]} ${nm(s)}</b><span>${c[3]}</span></div></section>`).join('')}${act(c[4], 'buildall')}` }); await finish(my, $('#body .say'), c[1], still); },
-    async five(my, arg, still) { const t = U.five; set({ done: { ...S().done, five: 1 } }); sheetView({ t: t[0], who: 'monica', still, html: `<img class="five" src="${P('row5')}" alt=""><div class="fv">${NB.map(s => `<div data-villa="${s}"><img src="${P('v-' + s)}" alt=""></div>`).join('')}</div><section class="pbx3 okp"><h3>${t[2]}</h3><p>${f(t[3], { me: num(A.st.me) })}</p></section>${btn(t[4], '@pad')}` }); VF.mount($('#body'), P); await finish(my, $('#body .say'), t[1], still); },
-    async task(my, arg, still) { const t = U.task; if (!allBuilt() || S().task) return go('@pad'); sheetView({ t: t[0], who: 'monica', still, html: `<section class="pbx3"><header><b>${t[2]}</b></header><div class="tw">${face('kati')}<p><b>${A.who.kati[0]}</b><em>${t[3]}</em></p></div>${[t[4], t[5], t[6]].map(([a, b]) => `<div class="tr3"><span>${a}</span><b>${b}</b></div>`).join('')}</section>${act(t[7], 'sendtask')}${btn(t[8], '@pad', 'alt')}` }); await finish(my, $('#body .say'), t[1], still); },
     async club(my) { club(false); stage.classList.add('done'); },
     async vis(my, who, still) {   // кабинет в течение дня: сначала дело, потом разговор
-      const d = S(), t = U.talk, b = U.talkBtn, rd = NB.find(x => v(x) === 4), one = k => t[who][Math.min(k, t[who].length - 1)];
-      let text = one(0), btns = null, next = '@club';
-      if (who === 'andre' && d.cur && !v(d.cur)) return go('@and', { back: 1 }); if (who === 'anna' && d.cur && v(d.cur) === 1) return go('@ann', { back: 1 }); if (who === 'mike' && d.cur && v(d.cur) === 2) return go('@mik', { back: 1 });
-      if (who === 'andre' && d.batch?.st === 'proj') btns = [[b.proj, '@projs']]; if (who === 'anna' && d.batch?.st === 'est') btns = [[b.est, '@ests']]; if (who === 'mike' && d.batch?.st === 'cmd') btns = [[b.build, '@cmd']];
-      if (who === 'mike' && rd) { text = f(t.mike[1], { v: nm(rd) }); btns = [[b.accept, '@acc:' + rd]]; } if (who === 'kati' && allBuilt() && !d.task) { text = t.kati[1]; btns = [[b.task, '@task']]; } if (who === 'monica') text = prime().say;
-      if (btns) { btns.unshift([U.club.exit, '@pad']); next = null; } await cab(my, who, text, { still, btns, next });
+      const d = S(), t = U.talk, rd = ready(), c = d.cur;
+      if (who === 'andre' && (c && !v(c) || !c && !d.batch && free().length)) return go(c ? '@proj' : '@and', { back: 1 }); if (who === 'anna' && c && v(c) === 1) return go('@ann', { back: 1 }); if (who === 'mike' && c && v(c) === 2 && !rd.length) return go('@mik', { back: 1 });
+      let text = t[who][0], btns = null, next = '@club';
+      if (who === 'mike' && rd.length) { text = rd.length > 1 ? t.mike[2] : f(t.mike[1], { v: nm(rd[0]) }); btns = [[U.site[6], '@acc:' + rd[0]]]; }
+      if (who === 'anna' && d.batch && d.batch.st !== 'draw') { const l = d.batch.list, sm = l.reduce((a, s) => a + PRICE[s], 0); text = f(d.batch.st === 'count' ? t.anna[1] : t.anna[2], { s: num(sm), l: num(A.st.oasis) }); } if (who === 'andre' && d.batch?.st === 'draw') text = t.andre[1]; if (who === 'mike' && !rd.length && (d.batch?.st === 'ship' || d.bs.length)) text = t.mike[3]; if (who === 'kati' && allBuilt()) text = t.kati[1];
+      if (who === 'monica') { text = hint(); if (team().monica[1]) { set({ done: { ...d.done, order: 1 } }); text = f(t.monica[0], { n: U.left[free().length] }); btns = [[t.monica[1], '@club'], [t.monica[2], '@team']]; } }
+      if (btns) next = null; await cab(my, who, text, { still, btns, next });
     },
     async map(my, arg, still) {
-      const m = U.map, night = S().ph === 'night', H = A.H(), t0 = 170, bot = H - 385; pic('map', { src: img('bg-map') });
-      const L = m.list.map((x, i) => { const [k, d] = [['res', 0], ['cen', 0], ['club', '@club'], ['coast', night ? '@shore' : '@home'], ['yacht', 0]][i], [ic, side, y] = LOC[k], Y = t0 + 60 + (y - 304) / 824 * (bot - t0 - 60), s = k === 'coast' ? f(x[2], { n: cnt() + 1 }) : k === 'club' && night ? m.clubN : x[2];
-        return `<button class="loc ${side} c-${k} ${d ? 'open' : 'off'}" ${d ? `data-go="${d}"` : 'data-toast3="lock"'} style="top:${Y}px"><span class="cd"><svg class="run"><rect pathLength="100"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg></i><span><b>${x[0]}</b><em>${x[1]}</em><small>${s}</small></span><u>${d ? '›' : ICON.lock}</u></span><span class="ray"></span><span class="dot"></span></button>`; }).join('');
-      paint({ kind: 'map', art: night ? 'night' : 'day', menu: 'oasis', still, html: `<div class="map">${L}<div class="hint">${say}</div></div>` }); await finish(my, $('#body .say'), night ? m.night : allBuilt() ? m.done : m.day, still);
+      const m = U.map, night = S().ph === 'night', hot = night ? '' : allBuilt() || ready().length ? 'coast' : S().bs.length && !S().cur ? '' : 'club', tx = night ? m.night : hint(), H = A.H(), t0 = 170, bot = H - 385; pic('map', { src: img('bg-map') });
+      const L = m.list.map((x, i) => { const [k, d] = [['res', 0], ['cen', 0], ['club', '@club'], ['coast', night ? '@shore' : '@home' + (ready().length ? ':' + ready()[0] : '')], ['yacht', 0]][i], [ic, side, y] = LOC[k], Y = t0 + 60 + (y - 304) / 824 * (bot - t0 - 60), s = k === 'coast' ? f(x[2], { n: cnt() + 1 }) : k === 'club' && night ? m.clubN : x[2];
+        return `<button class="loc ${side} c-${k} ${d ? 'open' : 'off'} ${hot === k ? 'hot3' : ''}" ${d ? `data-go="${d}"` : 'data-toast3="lock"'} style="top:${Y}px"><span class="cd"><svg class="run"><rect pathLength="100"/></svg><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg></i><span><b>${x[0]}</b><em>${x[1]}</em><small>${s}</small></span><u>${d ? '›' : ICON.lock}</u></span><span class="ray"></span><span class="dot"></span></button>`; }).join('');
+      paint({ kind: 'map', art: night ? 'night' : 'day', menu: 'oasis', still, html: `<div class="map">${A.fly}${L}<div class="hint">${say}</div></div>` }); await finish(my, $('#body .say'), tx, still);
     },
     async shore(my, arg, still) {   // ночью: своя вилла светится, соседние ждут хозяев
       const i = arg === undefined ? 2 : +arg, s = ALL[i], me = i === 2, l = U.loc; pic(me ? 'nown' : s === 'pearl' ? 'npearl' : 'pl-' + s); $('#bg .fr:last-child')?.classList.toggle('ngt', !me && s !== 'pearl');
@@ -266,25 +290,28 @@ export function initDay3(A) {
       const e = U.end, d = S(); pic('coast5', { dim: 1 }); set({ done: { ...d.done, end: 1 } });
       paint({ kind: 'end3', html: `<div class="endc fin go"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h1>${e[0]}</h1><h2>${e[1]}</h2><i class="ln"></i>${say}<div class="fsum"><div><b>${cnt() + 1}</b><span>${e[4]}</span></div><div><b>${num(A.st.me)}</b><span>${e[5]}</span></div><div><b>${num(A.st.oasis)}</b><span>${e[6]}</span></div></div><div class="eacts">${btn(e[7], 'b12.1')}${REVIEW ? btn(e[8], '@rev', 'alt') : ''}${act(e[9], 'restart', 'alt')}${act(e[10], 'exit', 'alt')}</div></div>` }); await finish(my, $('#body .say'), d.pari ? e[2] : e[3], still); stage.classList.add('done');
     },
+    async looks(my, arg, still) {   // гардероб: все готовые образы
+      const L = { monica: ['', '-2', '-3', '-4', '-5'], andre: ['', '-2', '-3'], anna: ['', '-2', '-3'], mike: ['', '-2', '-3', '-4'], kati: ['', '-2', '-3'] };
+      sheetView({ t: U.rev.looks2, who: 'monica', menu: 'people', still, html: Object.entries(L).map(([w, l]) => `<section class="pbx3"><header><b>${A.who[w][0]}</b><span>${U.rev.lk[w]}</span></header><div class="lks">${l.map(x => `<img src="${img('npc-' + w + x)}" alt="" loading="lazy">`).join('')}</div></section>`).join('') + btn(U.back, '@rev', 'alt') }); await finish(my, $('#body .say'), U.rev.looksT, still);
+    },
     async rev(my, arg, still) {
       const r = U.rev, M = U.msgs, c = (a, b) => `<button data-act="msg:${a}:${b}" class="${b === 4 && a < 4 ? 'k' : a === 4 ? 'w' : ''}">${a} : ${b}</button>`;
-      sheetView({ t: r.title, who: 'kati', menu: 'people', still, html: `<section class="pbx3"><header><b>${r.grid}</b></header><div class="rvg">${[0, 1, 2, 3, 4].map(a => [0, 1, 2, 3, 4].map(b => c(a, b)).join('')).join('')}</div></section><section class="pbx3"><header><b>${r.more}</b></header>${M.filter(m => m.id[0] === 'Д').map(m => `<button class="rvr" data-act="msg:${m.id}"><b>${m.n}</b><span>›</span></button>`).join('')}</section><section class="pbx3"><header><b>${r.door}</b></header><button class="rvr" data-go="b14.0"><b>${r.win}</b><span>›</span></button><button class="rvr" data-go="b14.6"><b>${r.lose}</b><span>›</span></button></section>${btn(r.exit, '@end', 'alt')}` }); await finish(my, $('#body .say'), r.text, still);
+      sheetView({ t: r.title, who: 'kati', menu: 'people', still, html: `<section class="pbx3"><header><b>${r.grid}</b></header><div class="rvg">${[0, 1, 2, 3, 4].map(a => [0, 1, 2, 3, 4].map(b => c(a, b)).join('')).join('')}</div></section><section class="pbx3"><header><b>${r.more}</b></header>${M.filter(m => m.id[0] === 'Д').map(m => `<button class="rvr" data-act="msg:${m.id}"><b>${m.n}</b><span>›</span></button>`).join('')}</section><section class="pbx3"><header><b>${r.looks}</b></header><button class="rvr" data-go="@looks"><b>${r.looksB}</b><span>›</span></button></section><section class="pbx3"><header><b>${r.door}</b></header><button class="rvr" data-go="b14.0"><b>${r.win}</b><span>›</span></button><button class="rvr" data-go="b14.6"><b>${r.lose}</b><span>›</span></button></section>${btn(r.exit, '@end', 'alt')}` }); await finish(my, $('#body .say'), r.text, still);
     },
   };
 
-  function choosePaint(anim) {
-    const c = U.choose, s = ALL[plot], x = v(s), fr = free().includes(s), r = $('#body'); if (!r.querySelector('.cht')) return;
-    r.querySelector('.cht').style.transform = `translateX(${-plot * 780}px)`; r.querySelectorAll('.ptl button').forEach((e, i) => { e.className = (i === plot ? 'on ' : '') + (v(ALL[i]) >= 4 ? 'ok' : v(ALL[i]) || !free().includes(ALL[i]) ? 'midx3' : ''); });
-    r.querySelector('.ar.l').disabled = !plot; r.querySelector('.ar.r').disabled = plot === 4;
-    const st = s === 'lagoon' || x === 5 ? c[4] : c[5], ready = x === 4;
-    r.querySelector('.chp').innerHTML = `<section class="pbx3"><h3>${nm(s)}</h3><p>${s === 'lagoon' ? U.pad.bea[0] + ' · №1' : U.desc[s]}</p>${fr ? `<div class="pr xl"><span>${c[1]}</span>${sum(PRICE[s])}</div>` : `<div class="pr xl"><b class="g">${ready ? U.site[4] : st}</b></div>`}</section>${fr ? act(c[2], 'here:' + s) : ready ? btn(U.site[6], '@acc:' + s) : x === 3 ? btn(U.pad.act.watch, '@site:' + s) : x === 5 || s === 'lagoon' ? btn(U.pad.act.shore, '@home') : S().cur === s ? act([U.pad.act.contP, U.pad.act.contE, U.pad.act.contB][x], 'cont') : `<button class="btn" disabled>${c[5]}</button>`}${btn(c[3], '@pad', 'alt')}`;
+  function pickPaint(first) {
+    const s = NB[plot], r = $('#body'), x = v(s), ok = free().includes(s); if (!r.querySelector('.d3pk')) return;
+    r.querySelector('.trk').style.transform = `translateX(${-plot * 780}px)`; r.querySelectorAll('.dots button').forEach((e, i) => e.classList.toggle('on', i === plot)); r.querySelector('.ar.l').disabled = !plot; r.querySelector('.ar.r').disabled = plot === 3;
+    r.querySelector('.sinf').innerHTML = `<b>${nm(s)}</b><em>${f(U.plotN, { n: NO[s] })}</em><span>${U.desc[s]}</span>`; r.querySelector('.acts').innerHTML = ok ? act(U.choose[2], 'here:' + s) : `<button class="btn" disabled>${x >= 4 ? U.choose[4] : U.choose[5]}</button>`;
+    A.type(r.querySelector('.talk .say'), ok ? U.say4[s] : U.choose[4]);
   }
   function club(plan) {
     const c = U.club, night = S().ph === 'night', st = team(); pic(night ? 'k32' : 'club', night ? {} : { src: img('bg-club') });
     const code = { monica: 'b12.14', andre: 'b12.15', anna: 'b12.16', mike: 'b12.17', kati: 'b12.18' };
-    const rows = ['monica', 'andre', 'anna', 'mike', 'kati'].map(w => { const hot = plan ? w === 'monica' : !night && st[w]?.[1];
-      return `<button class="row ${hot ? 'on' : 'kn'}" ${plan ? w === 'monica' ? 'data-b="0"' : 'data-toast3="first"' : night ? `data-go="${code[w]}"` : `data-act="visit:${w}"`}>${face(w)}<div><b>${A.who[w][0]}</b><span>${A.roles[w]}</span></div>${hot ? `<i class="go">${c.go}</i>` : `<em>${night ? c.none : c.in_}</em>`}</button>`; }).join('');
-    paint({ kind: 'club', art: 'd3', menu: plan ? null : 'oasis', html: `<div class="club c3 ${plan ? '' : 'm'}"><h2>${c.title}</h2><p>${plan ? c.plan : night ? c.night : S().task > 1 ? c.eve : S().b ? c.build : c.day}</p><div class="rows">${rows}</div>${plan ? '' : btn(night ? c.map : c.exit, night ? '@map' : '@pad', 'alt')}</div>` });
+    const rows = ['monica', 'andre', 'anna', 'mike', 'kati'].map(w => { const hot = plan ? w === 'monica' : !night && st[w]?.[1], sub_ = !plan && !night && st[w]?.[2] ? st[w][0] : A.roles[w];
+      return `<button class="row ${hot ? 'on' : 'kn'}" ${plan ? w === 'monica' ? 'data-b="0"' : 'data-toast3="first"' : night ? `data-go="${code[w]}"` : `data-act="visit:${w}"`}>${face(w)}<div><b>${A.who[w][0]}</b><span>${sub_}</span></div>${hot ? `<i class="go">${c.go}</i>` : `<em>${night ? c.none : c.in_}</em>`}</button>`; }).join('');
+    paint({ kind: 'club', art: 'd3', menu: plan ? null : 'oasis', html: `<div class="club c3 ${plan ? '' : 'm'}"><h2>${c.title}</h2><p>${plan ? c.plan : night ? c.night : S().task > 1 ? c.eve : S().bs.length ? c.build : c.day}</p><div class="rows">${rows}</div>${plan ? '' : btn(c.map, '@map', 'alt')}</div>` });
   }
 
   // ---------- «Жители» ----------
@@ -293,9 +320,9 @@ export function initDay3(A) {
     const c = R[k], me = '@' + A.user().name; if (!c) return '';
     return `<div class="rc" data-c="${k}" style="height:${c.h}px">${c.k.map(n => { let st = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;`;
       if (n.d) return `<svg style="${st}overflow:visible" viewBox="0 0 ${n.w} ${n.h}"><path d="${n.d}" fill="none" stroke="${n.s}" stroke-width="${n.sw}" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-      if (n.t !== undefined) { const nmx = n.t.includes('@Jackson'), al = { C: 'center', R: 'right' }[n.a]; return `<span ${n.id ? `data-id="${n.id}"` : ''} style="${st}${n.nw ? 'width:auto;white-space:nowrap;' + (nmx ? `max-width:${Math.min(740 - n.x - 14, nmx && n.b > 500 ? 200 : 700)}px;overflow:hidden;text-overflow:ellipsis;` : '') : ''}color:${n.c};font:${n.b} ${n.z}px/${n.h > n.z * 2 ? Math.round(n.z * 1.21) : n.h}px ${n.m ? 'Manrope' : 'Inter'};${al ? `text-align:${al};` : ''}">${esc(n.t.replace(/@Jackson/g, me))}</span>`; }
+      if (n.t !== undefined) { const nmx = n.t.includes('@Jackson') || n.mw, al = { C: 'center', R: 'right' }[n.a]; return `<span ${n.id ? `data-id="${n.id}"` : ''} style="${st}${n.nw ? 'width:auto;white-space:nowrap;' + (nmx ? `max-width:${Math.min(740 - n.x - 14, n.mw || (nmx && n.b > 500 ? 200 : 700))}px;overflow:hidden;text-overflow:ellipsis;` : '') : ''}color:${n.c};font:${n.b} ${n.z}px/${n.h > n.z * 2 ? Math.round(n.z * 1.21) : n.h}px ${n.m ? 'Manrope' : 'Inter'};${al ? `text-align:${al};` : ''}">${esc(n.t.replace(/@Jackson/g, me))}</span>`; }
       if (n.f) st += `background:${n.f};`; if (n.s) st += `box-shadow:inset 0 0 0 ${n.w > 60 && n.h > 200 ? 1.5 : 1.5}px ${n.s};`; if (n.o) st += `opacity:${n.o};`;
-      if (n.i) { const vl = n.i.startsWith('v-') && n.h > 300; return `<div class="ri" ${vl ? `data-villa="${n.i.slice(2)}"` : ''} style="${st}"><img src="${n.i === '@me' ? A.user().photo : P(n.i)}" alt="" loading="lazy">${n.s ? `<s style="box-shadow:inset 0 0 0 1.5px ${n.s}"></s>` : ''}</div>`; }
+      if (n.i) { const vl = n.i.startsWith('v-') && n.h > 200; return `<div class="ri" ${vl ? `data-villa="${n.i.slice(2)}"` : ''} style="${st}"><img src="${n.i === '@me' ? A.user().photo : P(n.i)}" alt="" loading="lazy">${n.s ? `<s style="box-shadow:inset 0 0 0 1.5px ${n.s}"></s>` : ''}</div>`; }
       return n.r ? `<button class="rb" data-r="${n.r}" style="${st}" aria-label="${n.r}"></button>` : `<i style="${st}"></i>`; }).join('')}</div>`;
   }
   function dyn(root) {   // живые числа: счёт Кэти, заполненность резиденции
@@ -342,55 +369,65 @@ export function initDay3(A) {
   }
 
   // ---------- магазин и своя резиденция ----------
-  function shop(view, id) { closeNote(); A.hush(); tk++; A.coast.open(id ? { v: 'item', id } : { v: view }); shownAt = Date.now(); }
-  function shopClosed() { if (!open) return; const b = A.st.d3base, own = A.st.coast?.owned || []; A.money(); show(S().at, true); }
+  function shop(view, id, s, c) { closeNote(); A.hush(); tk++; cam = c || view === 'shop' && S().at === '@pad' ? 1 : 0; A.coast.open(id ? { v: 'item', id } : { v: view, plot: s ? ALL.indexOf(s) : 2 }); shownAt = Date.now(); }
+  function shopClosed() { if (!open) return; cam = 0; A.money(); show(S().at, true); }
+  // пока открыт магазин, кадры дня убраны: телефону хватает памяти на карту и предметы
+  function hide() { VF.stop(); const b = $('#bg'); b.dataset.k = ''; b.innerHTML = ''; }
+  function fromShore(id) { A.coast.close(true); cam = 0; go(id); }
 
   // ---------- стройка и время ----------
-  function enqueue(l) { const q = [...S().q, ...l]; let b = S().b; const vv = { ...S().v }; l.forEach(s => vv[s] = 3); if (!b) b = { s: q.shift(), t0: Date.now(), d: dur() }; set({ v: vv, q, b }); }
-  const dur = () => BUILD3 * 1000 / Math.min(12, A.speed());
-  function due(k, ms) { set({ due: [...S().due.filter(x => x.k !== k), { k, t: Date.now() + ms / Math.min(12, A.speed()) }] }); }
+  const quick = () => Math.min(12, A.speed());
+  function enqueue(l, d, o) { const vv = { ...S().v }; l.forEach(s => vv[s] = 3); set({ v: vv, bs: [...S().bs, { l, t0: Date.now(), d: d * 1000 / quick(), o }] }); }
+  function due(k, ms) { set({ due: [...S().due.filter(x => x.k !== k), { k, t: Date.now() + ms / quick() }] }); }
   function later(k, ms) { if (!S().done[k] && !S().due.some(x => x.k === k)) due(k, ms); }
   function tick() {
-    if (!open || !S()) return; let ch = false;
-    while (S().b && Date.now() >= S().b.t0 + S().b.d) { const { s, t0, d } = S().b, q = S().q.slice(), nx = q.shift(); const lateStart = Math.max(t0 + d, Date.now() - 3600e3); set({ v: { ...S().v, [s]: 4 }, q, b: nx ? { s: nx, t0: Math.min(Date.now(), lateStart), d: dur() } : null, inbox: [...S().inbox, { k: 'ready', s }] }); ch = true; }
-    const now = Date.now(), dd = S().due.filter(x => x.t <= now); if (dd.length) { set({ due: S().due.filter(x => x.t > now), inbox: [...S().inbox, ...dd.map(x => ({ k: x.k }))] }); for (const x of dd) { const b = S().batch; if (x.k === 'proj' && b) set({ batch: { ...b, st: 'proj' } }); if (x.k === 'est' && b) set({ batch: { ...b, st: 'est' } }); } ch = true; }
-    if (S().ph === 'night' && !S().done.end) { if (!nightAt) nightAt = now; const e = (now - nightAt) * Math.min(12, A.speed()); if (e > 45000) later('k1', 0); if (e > 95000) later(S().inv ? 'quiet' : 'noinv', 0); } else nightAt = 0;
-    if (ch && canNote()) { const at = S().at; if (at === '@pad' && !S().inbox.length) show('@pad', true); }
+    if (!open || !S()) return; let ch = false; const now = Date.now();
+    for (const b of S().bs.filter(b => now >= b.t0 + b.d)) { const vv = { ...S().v }; b.l.forEach(s => vv[s] = 4); set({ v: vv, bs: S().bs.filter(x => x !== b), inbox: [...S().inbox, { k: 'ready', l: b.l }] }); ch = true; }
+    const dd = S().due.filter(x => x.t <= now); if (dd.length) { set({ due: S().due.filter(x => x.t > now) }); dd.forEach(x => step(x.k)); ch = true; }
+    if (S().ph === 'night' && !S().done.end) { if (!nightAt) nightAt = now; const e = (now - nightAt) * quick(); if (e > 45000) later('k1', 0); if (e > 95000) later(S().inv ? 'quiet' : 'noinv', 0); } else nightAt = 0;
+    if (ch) { if (A.coast.isOpen()) { if (A.coast.at() === 'home') A.coast.refit(); } else if (canNote() && /^@(pad|team|fin)$/.test(S().at)) show(S().at, true); }
     live(); popNote();
   }
+  // приказ с планшета: Андре рисует, Анна считает и оплачивает, Майк принимает материалы и строит всё сразу
+  function step(k) {
+    const b = S().batch, say_ = x => set({ inbox: [...S().inbox, x] });
+    if (k === 'proj' && b) { set({ batch: { ...b, st: 'count' } }); due('est', 10000); say_({ k, n: b.list.length }); }
+    else if (k === 'est' && b) { const t = b.list.reduce((a, s) => a + PRICE[s], 0), vv = { ...S().v }; b.list.forEach(s => vv[s] = 2); set({ v: vv, batch: { ...b, st: 'ship' } }); pay(t, f(U.pad.ops.mats, { v: b.list.length > 1 ? U.left[b.list.length].replace(/^./, c => c.toUpperCase()) : nm(b.list[0]) })); due('ship', 11000); say_({ k, n: b.list.length, s: t, l: A.st.oasis }); }
+    else if (k === 'ship' && b) { set({ batch: null }); enqueue(b.list, BATCH3, 1); say_({ k, n: b.list.length }); }
+    else say_({ k });
+  }
   function live() {   // проценты и время меняются прямо на открытом экране
-    const r = $('#body'); r.querySelectorAll('[data-pct]').forEach(e => { const t = pct(e.dataset.pct) + '%'; if (e.textContent !== t) e.textContent = t; }); r.querySelectorAll('[data-left]').forEach(e => e.textContent = mmss(left()));
+    const r = $('#body'); document.querySelectorAll('#body [data-pct],#coast [data-pct]').forEach(e => { if (!e.dataset.pct) return; const t = pct(e.dataset.pct) + '%'; if (e.textContent !== t) e.textContent = t; }); r.querySelectorAll('[data-left]').forEach(e => { const k = e.dataset.left; e.textContent = v(k) === 3 ? mmss(left(k)) : ''; });
     r.querySelectorAll('[data-bar]').forEach(e => e.style.width = pct(e.dataset.bar) + '%');
-    r.querySelectorAll('[data-sst]').forEach(e => { const s = e.dataset.sst, p = pct(s), q = v(s) === 3 && S().b?.s !== s; e.textContent = v(s) >= 4 ? U.site[4] : q ? U.site[3] : p < 40 ? U.site[0] : p < 80 ? U.site[1] : U.site[2]; });
-    r.querySelectorAll('[data-rdy]').forEach(e => { e.hidden = v(e.dataset.rdy) !== 4; });
-    r.querySelectorAll('[data-bld]').forEach(e => { const s = e.dataset.bld, p = pct(s); e.style.setProperty('--p', p); e.classList.toggle('rdy', v(s) >= 4); e.classList.toggle('idle', v(s) === 3 && S().b?.s !== s); });
+    r.querySelectorAll('[data-sst]').forEach(e => { const s = e.dataset.sst, p = pct(s); e.textContent = v(s) >= 4 ? U.site[4] : p < 25 ? U.site[0] : p < 50 ? U.site[1] : p < 75 ? U.site[2] : U.site[3]; });
+    r.querySelectorAll('[data-use]').forEach(e => { const s = e.dataset.use, m = QTY[s], p = pct(s) / 100, W = [[0, .5], [.35, .8], [.12, .6], [.55, .95], [.7, 1]]; e.querySelectorAll('.cell').forEach((c, i) => { const q = Math.min(1, Math.max(0, (p - W[i][0]) / (W[i][1] - W[i][0]))), t = `${Math.round(m[i] * q)}/${m[i]}`, sp = c.querySelector('span'); if (sp.textContent !== t) sp.textContent = t; c.classList.toggle('cur', q > 0 && q < 1); c.classList.toggle('on', q >= 1); }); });
+    r.querySelectorAll('[data-rdy]').forEach(e => { e.hidden = v(e.dataset.rdy) !== 4; }); r.querySelectorAll('[data-bsy]').forEach(e => { e.hidden = v(e.dataset.bsy) !== 3; });
+    r.querySelectorAll('[data-bld]').forEach(e => { const s = e.dataset.bld; e.style.setProperty('--p', pct(s)); e.classList.toggle('rdy', v(s) >= 4); });
   }
 
   // ---------- сообщения на часы: в любом месте ----------
-  const CALM = /^(@(pad|club|map|site|choose|vis|order|people|shore|five)|a7\.|b12\.(1|2|6|8|1[4-8])$)/;
-  function canNote() { if (!open || over || sheetEl || Date.now() - shownAt < 1600 / A.speed()) return false; if (A.coast.isOpen()) return !A.coast.busy(); return stage.classList.contains('done') && CALM.test(S().at); }
+  const CALM = /^(@(pad|team|fin|club|map|site|pick|vis|people|shore|inside)|a7\.|b12\.(1|2|6|8|1[4-8])$)/;
+  function canNote() { if (!open || over || sheetEl || $('#over').classList.contains('on') || Date.now() - shownAt < 1600 / A.speed()) return false; if (A.coast.isOpen()) return !A.coast.busy(); return stage.classList.contains('done') && CALM.test(S().at); }
   function popNote() {
     if (!S().inbox.length || !canNote()) return; const [m, ...rest] = S().inbox; set({ inbox: rest }); const n = U.note, k = m.k;
-    if (k === 'ready') { if (v(m.s) !== 4 || S().at === '@acc:' + m.s) return; if (S().at === '@site:' + m.s && !A.coast.isOpen()) { A.haptic('success'); live(); return; } const c = NB.filter(s => v(s) >= 4).length + 1, i = c === 2 ? 0 : c - 2; return note('mike', f(n.ready[Math.min(3, i)], { v: nm(m.s), k: n.kn[c] }), [[n.accept, '@acc:' + m.s], [U.later, '']]); }
-    if (k === 'proj') { const l = S().batch?.list.length; if (S().batch?.st !== 'proj') return; return note('andre', n.proj[l === 3 ? 0 : l === 1 ? 2 : 1], [[n.open, '@projs'], [U.later, '']]); }
-    if (k === 'est') { const l = S().batch?.list.length; if (S().batch?.st !== 'est') return; return note('anna', n.est[l === 3 ? 0 : l === 1 ? 2 : 1], [[n.open, '@ests'], [U.later, '']]); }
-    if (k === 'first') return note('monica', n.first[0], [[n.first[1], '@order'], [n.first[2], '@choose']]);
-    if (k === 'kati') return note('kati', n.kati[0], [1, 2, 3].map(i => [n.kati[i][0], 'kr' + i]), { stay: 1 });
+    if (k === 'ready') { const l = m.l.filter(s => v(s) === 4); if (!l.length) return; if (l.includes(S().at.split(':')[1]) && /^@(site|acc)/.test(S().at) && !A.coast.isOpen()) { A.haptic('success'); live(); return; } return note('mike', l.length > 1 ? n.ready[l.length] : f(n.ready[1], { v: nm(l[0]) }), [[U.later, ''], [n.fly, '@home:' + l[0]]]); }
+    if (k === 'proj' || k === 'est' || k === 'ship') return note({ proj: 'andre', est: 'anna', ship: 'mike' }[k], f(n[k][Math.min(3, m.n) - 1], { s: num(m.s || 0), l: num(m.l || 0) }), [[n.ok[k], '']]);
+    if (k === 'eve') { if (S().ph !== 'day') return; return note('monica', n.eve[0], [[n.eve[1], ''], [n.eve[2], '@home']]); }
+    if (k === 'katiw') { if (S().ph !== 'day') return; return note('kati', n.katiw[0], [[n.katiw[1], ''], [n.katiw[2], 'a9.6']]); }
     if (k === 'k1') { if (S().done.k1) return; set({ ks: 1, done: { ...S().done, k1: 1 } }); return note('kati', n.k1[0], [[n.k1[1], ''], [n.k1[2], '@people']], { score: '0 : 1' }); }
     if (k === 'noinv' || k === 'quiet') { if (S().done[k] || S().done.noinv || S().done.quiet || k === 'noinv' && !S().pari) return; set({ done: { ...S().done, [k]: 1 } }); return note('kati', n[k][0], [[n[k][1], '@people'], [n[k][2], '']]); }
   }
   function note(who, t, btns, o = {}) {
-    closeNote(); const e = document.createElement('div'); e.className = 'd3note'; e.innerHTML = `${hand(U.msgOf[who], o.score)}<div class="d3ans acts">${btns.map(([x], i) => `<button class="btn alt" data-n="${i}">${esc(x)}</button>`).join('')}</div>`; stage.append(e);
+    closeNote(); const e = document.createElement('div'); e.className = 'd3note'; e.innerHTML = `${hand(U.msgOf[who], o.score)}<div class="d3ans acts ${btns.length === 2 ? 'two' : ''}">${btns.map(([x], i) => `<button class="btn alt" data-n="${i}">${esc(x)}</button>`).join('')}</div>`; stage.append(e);
     over = { e, btns, later: btns.some(b => b[1] === ''), who, t }; A.tgBack(); requestAnimationFrame(() => e.classList.add('on')); A.ding(); A.haptic('success');
     raise(e.querySelector('.w3')).then(() => over?.e === e && A.type(e.querySelector('.say'), t)).then(() => { if (over?.e === e) e.classList.add('done'); });
   }
   function closeNote() { if (!over) return; const e = over.e; over = null; e.classList.remove('on'); e.style.pointerEvents = 'none'; setTimeout(() => e.remove(), 260); }
   function noteTap(i) {
     const o = over; if (!o.e.classList.contains('done')) return A.skip(); const [, to] = o.btns[i]; A.haptic('tap');
-    if (/^kr/.test(to)) { const k = U.note.kati; set({ task: 2 }); return note('kati', k[+to[2]][1], [[k[4], '@pad']]); }
     if (to === 'rev') { closeNote(); return; } if (o.go) return o.go(i);
-    closeNote(); if (!to) { shownAt = Date.now(); if (!A.coast.isOpen() && /^@(pad|people)$/.test(S().at)) show(S().at, true); return; }
-    if (A.coast.isOpen()) A.coast.close(true); go(to);
+    closeNote(); if (!to) { shownAt = Date.now(); if (!A.coast.isOpen() && /^@(pad|people|team|fin|club|map)$/.test(S().at)) show(S().at, true); else if (A.coast.isOpen() && A.coast.at() === 'home') A.coast.refit(); return; }
+    if (A.coast.isOpen()) A.coast.close(true); cam = 0; go(to);
   }
   function msg(id) {   // проверка: сообщение Кэти на выбранный счёт
     const m = U.msgs.find(x => x.id === id), own = { andre: 'bg-andre', mike: 'bg-mike', club: 'bg-club', map: 'bg-map' }[m.art]; pic(m.art, own ? { src: img(own) } : {}); $('#body').classList.add('away');
@@ -399,35 +436,24 @@ export function initDay3(A) {
   }
 
   // ---------- действия кнопок ----------
-  async function pay(d, t) { const s = A.st; A.st = { ...s, oasis: s.oasis - d }; set({ ops: [...S().ops, [t, -d]].slice(-4) }); await A.count('oasis', A.st.oasis); }
+  async function pay(d, t) { const s = A.st; A.st = { ...s, oasis: s.oasis - d }; set({ ops: [...S().ops, [t, -d]].slice(-6) }); await A.count('oasis', A.st.oasis); }
   const ACT = {
-    here: s => { if (!free().includes(s)) return A.toast(U.toast.wait); set({ cur: s }); go('@and'); },
-    cont: () => { const c = S().cur; go(c ? ['@and', '@ann', '@mik'][v(c)] || '@pad' : '@pad'); },
-    okproj: () => { setV(S().cur, 1); go('@ann'); },
-    okest: async () => { const s = S().cur; if (v(s) !== 1) return go('@mik'); setV(s, 2); if ($('#head').classList.contains('bare')) $('#head').classList.remove('bare'); await pay(PRICE[s], f(U.pad.ops.mats, { v: nm(s) })); go('@mik', { clear: 1 }); },
-    build: () => { const s = S().cur; if (!s || v(s) !== 2) return go('@pad'); set({ cur: null, pn: S().pn + 1 }); enqueue([s]); go('@site:' + s, { clear: 1 }); },
+    here: s => { if (!free().includes(s) || S().cur) return A.toast(U.toast.wait); set({ cur: s, want: null }); go('@draw', { clear: 1 }); },
+    okproj: () => { const s = S().cur; if (!s || v(s)) return go('@club'); setV(s, 1); go('@bye:andre', { clear: 1 }); },
+    okest: async () => { const s = S().cur; if (!s || v(s) !== 1) return go('@club'); setV(s, 2); await pay(PRICE[s], f(U.pad.ops.mats, { v: nm(s) })); go('@ship', { clear: 1 }); },
+    build: () => { const s = S().cur; if (!s || v(s) !== 2) return go('@club'); set({ cur: null, pn: S().pn + 1 }); enqueue([s], BUILD3); go('@site:' + s, { clear: 1 }); },
     accept: async s => {
-      if (v(s) !== 4) return go('@pad'); const c = A.st.coast || {}; A.st = { ...A.st, me: A.st.me + PRIZE, coast: { ...c, built: [...new Set([...(c.built || []), s])] } }; set({ v: { ...S().v, [s]: 5 }, ops: [...S().ops, [f(U.pad.ops.prize, { v: nm(s) }), PRIZE]].slice(-4), hist: [] });
+      if (v(s) !== 4) return go('@map'); const c = A.st.coast || {}; A.st = { ...A.st, me: A.st.me + PRIZE, coast: { ...c, built: [...new Set([...(c.built || []), s])] } }; set({ v: { ...S().v, [s]: 5 }, ops: [...S().ops, [f(U.pad.ops.prize, { v: nm(s) }), PRIZE]].slice(-6), hist: [] });
       await A.coins($('#body [data-prize] .coin'), $('[data-ac=me] .coin')); await A.count('me', A.st.me);
-      const n = cnt(); if (n === 4) return go('@five', { clear: 1 }); if (n === 1 && free().length && !S().done.first) { set({ done: { ...S().done, first: 1 }, inbox: [{ k: 'first' }, ...S().inbox] }); } go('@pad', { clear: 1 });
+      if (allBuilt()) { A.st = { ...A.st, done: [...new Set([...A.st.done, 'villas4'])] }; set({ task: 2 }); due('eve', 5000); due('katiw', 50000); } go('@map', { clear: 1 });
     },
-    off: s => { const o = S().off; set({ off: o.includes(s) ? o.filter(x => x !== s) : [...o, s] }); show('@order', true); },
-    up: s => swap(s, -1), dn: s => swap(s, 1),
-    send: () => { const l = S().ord.filter(s => !S().off.includes(s) && free().includes(s)); if (!l.length) return; if (S().batch) return A.toast(U.toast.wait); set({ batch: { list: l, st: 'draw' }, ord: null, off: [] }); due('proj', 7000); go('@pad', { clear: 1 }); },
-    okprojs: () => { set({ batch: { ...S().batch, st: 'count' } }); due('est', 7000); go('@pad', { clear: 1 }); },
-    okests: async () => { const b = S().batch; if (b?.st !== 'est') return go('@pad'); const vv = { ...S().v }; b.list.forEach(s => vv[s] = 2); set({ v: vv, batch: { ...b, st: 'cmd' } }); $('#head').classList.remove('bare'); await pay(b.list.reduce((a, s) => a + PRICE[s], 0), b.list.length > 1 ? f(U.pad.ops.mats, { v: U.left[b.list.length].replace(/^./, c => c.toUpperCase()) }) : f(U.pad.ops.mats, { v: nm(b.list[0]) })); go('@cmd', { clear: 1 }); },
-    buildall: () => { const b = S().batch; if (b?.st !== 'cmd') return go('@pad'); set({ batch: null }); enqueue(b.list); go('@pad', { clear: 1 }); },
-    sendtask: () => { if (S().task) return go('@pad'); set({ task: 1 }); A.toast(U.task[9]); due('kati', 5000); go('@pad', { clear: 1 }); },
-    visit: w => { const s = { andre: '7.2', anna: '7.3', mike: '7.4', kati: '7.5' }[w], d = S(), hot = team()[w]?.[1]; if (s && !d.talk[w] && !hot && (d.b || cnt())) { set({ talk: { ...d.talk, [w]: 1 } }); return go('a' + s); } go('@vis:' + w); },
-    order: w => { const d = S(); if (allBuilt()) return w === 'kati' ? d.task ? A.toast(U.pad.say.wait) : go('@task') : A.toast(U.toast.all); if (w === 'kati') return A.toast(U.pad.st.self === '' ? '' : U.toast.people);
-      if (w === 'andre' && d.batch?.st === 'proj') return go('@projs'); if (w === 'anna' && d.batch?.st === 'est') return go('@ests'); if (w === 'mike' && d.batch?.st === 'cmd') return go('@cmd'); if (d.cur && v(d.cur) < 3) return ACT.cont(); const rd = NB.find(x => v(x) === 4); if (w === 'mike' && rd) return go('@acc:' + rd);
-      if (!free().length || d.batch) return A.toast(U.toast.all); go(cnt() ? '@order' : '@choose'); },
+    order: () => { const l = free(); if (!cnt() || !l.length || S().batch) return A.toast(U.toast.all); set({ batch: { list: l, st: 'draw' }, want: null, done: { ...S().done, order: 1 } }); due('proj', 9000); A.toast(U.order[10]); show('@team', true); },
+    visit: w => { const s = { andre: '7.2', anna: '7.3', mike: '7.4', kati: '7.5' }[w], d = S(), hot = team()[w]?.[1]; if (s && !d.talk[w] && !hot && !d.batch && d.ph === 'day' && !allBuilt() && (d.bs.length || cnt())) { set({ talk: { ...d.talk, [w]: 1 } }); return go('a' + s); } go('@vis:' + w); },
     item: id => shop('item', id), people: () => S().ph === 'night' ? go('@people') : A.toast(U.toast.people), back: () => back() || go('@pad'),
     ra: a => { const [i, j] = a.split(':').map(Number), s = U.res.steps[i - 1][3][j]; if (i === 16) { set({ fr: s[1] }); return go('@res:17'); } const t = s[1].slice(1); go(/^\d/.test(t) ? '@res:' + t : t); },
     msg: a => msg(a), restart: () => start({ fresh: 1 }), exit: () => A.menu(), shut: () => sheet(),
     ptc: i => copy(U.promo.texts[pg][i]), pts: i => share(U.promo.texts[pg][i]), ppic: s => share(U.promo.texts[pg][0] + '\n' + new URL(P('v-' + s), location.href).href), pvid: () => share(U.invite + '\n' + new URL('assets/video/intro.mp4', location.href).href),
   };
-  function swap(s, d) { const l = S().ord.slice(), i = l.indexOf(s), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; set({ ord: l }); A.haptic('light'); show('@order', true); }
 
   // ---------- нажатия ----------
   function closeTip() {}
@@ -435,23 +461,24 @@ export function initDay3(A) {
   async function click(e) {
     const t = e.target.closest('button,a,[data-go],[data-act]'), d = t?.dataset;
     if (over && e.target.closest('.d3note')) { if (d?.n !== undefined) return noteTap(+d.n); return A.skip(); }
+    if (over) return;
     if (sheetEl && !e.target.closest('.d3sheet')) return;
     if (!d || t.disabled) return A.skip();
     if (d.toast3) return A.toast(U.toast[d.toast3] || U.club[d.toast3]);
-    if (d.menu3) { const k = d.menu3; A.haptic('tap'); if (S().ph === 'eve' && k !== 'biz') return k === 'people' ? 0 : A.toast(U.toast.eve); if (k === 'oasis') return go('@map'); if (k === 'pad') return S().at.startsWith('a3') ? 0 : go('@pad'); if (k === 'build') { const s = S().b?.s; return allBuilt() ? go('@home') : go(s ? '@site:' + s : '@choose'); } if (k === 'people') return S().ph === 'night' ? go('@people') : /^@res/.test(S().at) ? 0 : A.toast(U.toast.people); return A.toast(U.toast.biz); }
-    if (d.plotn !== undefined) { plot = +d.plotn; A.haptic('light'); return choosePaint(); } if (d.plotd) { plot = Math.max(0, Math.min(4, plot + +d.plotd)); A.haptic('light'); return choosePaint(); }
-    if (d.plot3) { const s = d.plot3, x = v(s); if (S().at.startsWith('a3')) return; return go(x === 5 ? '@home' : x === 4 ? '@acc:' + s : x === 3 ? '@site:' + s : '@choose:' + s); }
+    if (d.menu3) { const k = d.menu3; A.haptic('tap'); if (S().ph === 'eve' && k !== 'biz') return k === 'people' ? 0 : A.toast(U.toast.eve); if (k === 'oasis') return go('@map'); if (k === 'pad') return go('@pad'); if (k === 'build') { const s = ready()[0] || S().bs[0]?.l[0]; return allBuilt() ? go('@home') : go(s ? '@site:' + s : '@club'); } if (k === 'people') return S().ph === 'night' ? go('@people') : /^@res/.test(S().at) ? 0 : A.toast(U.toast.people); return A.toast(U.toast.biz); }
+    if (d.plotn !== undefined) { plot = +d.plotn; A.haptic('light'); return pickPaint(); } if (d.plotd) { plot = Math.max(0, Math.min(3, plot + +d.plotd)); A.haptic('light'); return pickPaint(); }
     if (d.r) return resTap(d.r, t); if ('back3' in d) return back();
-    if (busy) return; const inTour = S().at.startsWith('a3.') && t.closest('.pbx3'); if (inTour) return;
+    if (busy) return;
     if (t.closest('.acts,.fwd') && !stage.classList.contains('done')) return A.skip();
     A.haptic('tap'); A.skip();
-    if (S().at === '@pad') padTop = $('#body .d3sc')?.scrollTop || 0;
     busy = true; try {
-      if (d.b !== undefined) { const n = N[S().at], b = n?.buttons[+d.b]; if (!b) return; if (N[n.id].id === 'a2.3') { fx(b.do); await go(b.to, { clear: 1 }); A.count('me', A.st.me); return; } fx(b.do); await go(b.to, { clear: ['b1.1', 'b12.20', 'b10.1'].includes(n.id) || /^b1\.2/.test(n.id) }); if (n.id === 'a9.6') set({ ph: 'eve', hist: [] }); if (/^b11\.2/.test(n.id)) set({ ph: 'night', hist: [] }); return; }
+      if (d.b !== undefined) { const n = N[S().at]; if (!n) { const q = Q?.[+d.b]?.[1]; if (!q) return; return q.startsWith('act:') ? await ACT[q.slice(4)]() : await go(q); } const b = n.buttons[+d.b]; if (!b) return; const me0 = A.st.me; fx(b.do); if (A.st.me !== me0) { await go(b.to, { clear: 1 }); A.count('me', A.st.me); return; } await go(b.to, { clear: ['a2.10', 'b1.1', 'b12.20', 'b10.1'].includes(n.id) || /^b1\.2/.test(n.id) }); if (n.id === 'a9.6') set({ ph: 'eve', hist: [], due: S().due.filter(x => x.k !== 'eve' && x.k !== 'katiw') }); if (/^b11\.2/.test(n.id)) set({ ph: 'night', hist: [] }); return; }
       if (d.act) { const i = d.act.indexOf(':'), k = i < 0 ? d.act : d.act.slice(0, i); await ACT[k]?.(i < 0 ? undefined : d.act.slice(i + 1)); return; }
       if (d.go) await go(d.go);
     } finally { busy = false; }
   }
-  const swipe = dx => { if (S().at.startsWith('@choose')) { plot = Math.max(0, Math.min(4, plot + dx)); choosePaint(); } };
-  return { start, stop, click, back, swipe, shopClosed, get on() { return open; }, get canBack() { return open && (!!over || !!sheetEl || S().hist.length > 0); }, refit: () => { if (open && !A.coast.isOpen() && S().at === '@map') show('@map', true); }, get state() { return S(); }, nodes: () => N, get over() { return !!over; }, get noteDone() { return !!over && over.e.classList.contains('done'); }, go, pick: s => { if (!open || S().ph !== 'day' || !free().includes(s)) return false; A.coast.close(true); go('@choose:' + s); return true; } };
+  const swipe = dx => { if (S().at.startsWith('@pick')) { plot = Math.max(0, Math.min(3, plot + dx)); pickPaint(); } };
+  return { start, stop, click, back, swipe, shopClosed, get on() { return open; }, get canBack() { return open && (!!over || !!sheetEl || S().hist.length > 0 || toMap()); }, refit: () => { if (open && !A.coast.isOpen() && S().at === '@map') show('@map', true); }, get state() { return S(); }, nodes: () => N, get over() { return !!over; }, get noteDone() { return !!over && over.e.classList.contains('done'); }, go, hide, fromShore, enter: () => fromShore(S().ph === 'night' ? 'b12.1' : allBuilt() ? 'a9.6' : '@inside'), get hasPad() { return !!S() && !/^a[12]\.[0-9](\D|$)/.test(S().at) && S().ph !== 'eve'; },
+    shore: { get cam() { return cam; }, v, pct, busy: s => s === S().cur || !!S().batch?.list.includes(s) },
+    pick: s => { if (!open || S().ph !== 'day' || !free().includes(s)) return false; const c = cam && cnt(); set({ want: s }); fromShore(c ? '@team' : '@map'); return true; } };
 }

@@ -1,11 +1,17 @@
-import { COST } from './engine.js?v=2508305b';
+import { COST } from './engine.js?v=5312a493';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
 export const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const coin = `<img class="coin" src="${img('coin')}" alt="">`;
 export const sum = (n, sign = '') => `<span class="sum"><b>${sign}${num(n)}</b>${coin}<em>DMC</em></span>`;
-const face = w => `<span class="face f-${w}"><img src="${w === 'henry' ? img('henry') : img('npc-' + w)}" alt=""></span>`;
+// наряды: у каждого персонажа свой образ на каждый день; на стройке Майк в каске
+export const LK = { d: 1, at: { 2: { monica: 2, andre: 2, anna: 2, mike: 3, kati: 2 }, 3: { monica: 3, andre: 3, anna: 3, mike: 4, kati: 3 } } };
+export const npc = (w, kind, d = LK.d) => { const k = d > 1 && w === 'mike' && /^(plots|site|site3|ship)$/.test(kind || '') ? 2 : LK.at[d]?.[w]; return 'npc-' + w + (k ? '-' + k : ''); };
+export const face = (w, kind) => `<span class="face f-${w}"><img src="${w === 'henry' ? img('henry') : img(npc(w, kind))}" alt=""></span>`;
+// рука с часами: кольца на циферблате крутятся
+const tick12 = (n, r, w, h) => Array.from({ length: n }, (_, i) => `<rect x="${-w / 2}" y="${-r}" width="${w}" height="${h}" rx="${w / 2}" transform="rotate(${360 / n * i})"/>`).join('');
+export const watch = cls => `<div class="wst ${cls}"><img src="${img('wrist0')}" alt=""><svg viewBox="0 0 900 515"><g transform="translate(330 160)"><g class="r1" fill="none" stroke="#59e5ff" stroke-width="4" stroke-linecap="round"><circle r="53" stroke-dasharray="62 21.300"/></g><g class="r2" fill="#43b7ff">${tick12(18, 40, 5, 9)}</g><g class="r3"><circle r="24" fill="none" stroke="#f1c15a" stroke-width="4" stroke-dasharray="100 50.8"/></g><circle class="r4" r="7" fill="#8ff2ff"/></g></svg></div>`;
 const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 export const ICON = {
   deals: svg('M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V6A1.5 1.5 0 0 1 7 4.5zM9 3h6v3H9zM9 13l2.2 2.200L15.5 11'),
@@ -48,20 +54,20 @@ export function make(U, T) {
   const steps = k => ['project', 'buy', 'build'].map((x, i) => `<div class="st ${x === k ? 'on' : ''}"><img src="${img(['i-proj', 'i-buy', 'i-build'][i])}" alt=""><span>${U.steps[x]}</span></div>`).join('');
   const sec = (n, c, inner, t = U.coast.coast) => `<div class="sec">${title(t)}<div class="card">${inner}</div>${talk(n, c)}</div>`;
   const cardHead = (a, b, ok) => `<div class="ch"><b>${esc(a)}</b><span class="chip ${ok ? 'ok' : ''}">${esc(b)}</span></div>`;
-  const villaTag = s => `<span class="vt">${U.villa} · ${sty(s)[0]}</span>`;
+  const villaTag = (s, c) => `<span class="vt">${c?.villa || U.villa} · ${sty(s)[0]}</span>`;
   const cells = (list, pre, val, on) => `<div class="cells">${list.map((m, i) => `<div class="cell ${i < on ? 'on' : ''}" data-cell="${i}"><img src="${img(pre + m[0])}" alt=""><u>✓</u><span>${val(m)}</span></div>`).join('')}</div>`;
   const timer = (cap, v, live) => `<div class="timer">${ICON.clock}<div><small>${cap}</small><b ${live ? `data-timer="${live}"` : ''}>${v}</b></div></div>`;
   const center = (n, cap, inner = '', cls = '') => `<div class="mid ${cls}"><div class="box">${cap ? `<h4>${esc(cap)}</h4>` : ''}${inner}${say}${acts(n)}</div></div>`;
-  const mats = on => cells(U.mats, 'm-', m => m[2], on), stg = on => cells(U.stages, 's-', m => m[1], on);
+  const mats = (on, c) => cells(c?.mats || U.mats, 'm-', m => m[2], on), stg = on => cells(U.stages, 's-', m => m[1], on);
   const panel = (n, c, k, o) => { const p = U.panel[k];
-    return sec(n, c, `${cardHead(p[0], p[1], o.ok)}<div class="pic ${o.cls || ''}"><img src="${img(o.img)}" alt="">${/sketch/.test(o.cls || '') ? `<img class="hf" src="${img(o.img.replace('b5-', 'b5hf-'))}" alt=""><img class="sk" src="${img(o.img.replace('b5-', 'b5sk-'))}" alt="">` : ''}${o.layer ? `<img class="lay" src="${img(o.layer)}" alt="">` : ''}${villaTag(c.s)}${o.pct !== undefined ? `<strong data-pct>${o.pct}%</strong>` : ''}${o.right || ''}${o.specs ? `<div class="specs">${U.specs.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>` : ''}</div>${o.cells}<p class="note">${esc(o.note ?? p[2])}</p>${acts(n)}`, U.coast.coast); };
+    return sec(n, c, `${cardHead(p[0], p[1], o.ok)}<div class="pic ${o.cls || ''}"><img src="${img(o.img)}" alt="">${/sketch/.test(o.cls || '') ? `<img class="hf" src="${img(o.img.replace('b5-', 'b5hf-'))}" alt=""><img class="sk" src="${img(o.img.replace('b5-', 'b5sk-'))}" alt="">` : ''}${o.layer ? `<img class="lay" src="${img(o.layer)}" alt="">` : ''}${villaTag(c.s, c)}${o.pct !== undefined ? `<strong data-pct>${o.pct}%</strong>` : ''}${o.right || ''}${o.specs ? `<div class="specs">${U.specs.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>` : ''}</div>${o.cells}<p class="note">${esc(o.note ?? c.note ?? p[2])}</p>${acts(n)}`, U.coast.coast); };
 
   // дела
   const dealCard = (k, s) => {
     const [a, b, of, rew] = U.deals.list[k], ok = s.done.includes(k);
-    const have = ok ? of : k === 'team' ? s.door.filter(d => d !== 'monica').length : k === 'villa1' ? s.stage : 0;
-    const pic = k === 'team' || k === 'villa1' ? `<div class="four">${['andre', 'anna', 'mike', 'kati'].map(face).join('')}</div>` : `<span class="dv tg"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 4.2 2.9 11.4c-1.300.5-1.300 1.200-.2 1.500l4.700 1.500 1.800 5.600c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.300-2.200 4.800 3.500c.9.5 1.500.2 1.700-.8l3.100-14.700c.3-1.300-.5-1.900-1.400-1.500zM8.100 14l10.200-6.400c.5-.3.9-.1.6.2l-8.600 7.800-.3 3.500z"/></svg></span>`;
-    return `<div class="deal ${ok ? 'ok' : ''}"><div class="dt">${pic}<div><b>${a}</b><span>${b}</span><p><span class="chip ${ok ? 'ok' : ''}">${ok ? U.deals.st1 + ' ✓' : U.deals.st0}</span><em>${have} ${U.deals.of} ${of}</em></p></div></div><div class="bar"><i style="width:${have / of * 100}%"></i></div><div class="rw"><span>${U.deals.reward}</span>${sum(rew, '+')}</div></div>`;
+    const have = ok ? of : k === 'team' ? s.door.filter(d => d !== 'monica').length : k === 'villa1' ? s.stage : k === 'villas4' ? (s.coast?.built || []).length : 0;
+    const pic = k === 'settle' ? `<div class="four">${face('kati')}</div>` : k === 'team' || k === 'villa1' || k === 'villas4' ? `<div class="four">${(k === 'villas4' ? ['andre', 'anna', 'mike'] : ['andre', 'anna', 'mike', 'kati']).map(w => face(w)).join('')}</div>` : `<span class="dv tg"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 4.2 2.9 11.4c-1.300.5-1.300 1.200-.2 1.500l4.700 1.500 1.800 5.600c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.300-2.200 4.800 3.500c.9.5 1.500.2 1.700-.8l3.100-14.700c.3-1.300-.5-1.900-1.400-1.500zM8.100 14l10.200-6.400c.5-.3.9-.1.6.2l-8.600 7.800-.3 3.500z"/></svg></span>`;
+    return `<div class="deal ${ok ? 'ok' : ''}"><div class="dt">${pic}<div><b>${a}</b><span>${b}</span><p><span class="chip ${ok ? 'ok' : ''}">${ok ? U.deals.st1 + ' ✓' : U.deals.st0}</span><em>${have} ${U.deals.of} ${of}</em></p></div></div><div class="bar"><i style="width:${have / of * 100}%"></i></div><div class="rw"><span>${U.deals.reward}</span>${rew ? sum(rew, '+') : `<b class="soon">${U.deals.later}</b>`}</div></div>`;
   };
   const dealsBody = (s, now) => {
     const act = s.task.filter(k => !s.done.includes(k)).length;
@@ -112,7 +118,7 @@ export function make(U, T) {
     shelf: (n, c) => `<div class="sec solo shelfv">${title(U.shelf.cap)}${shelf(c.s, n.art)}<div class="dlg sm">${say}</div>${acts(n)}</div>`,
     floors: () => `<div class="flr"><div class="tab0"><i class="arw"></i><b data-floor>1</b><span>${U.floors[0]}</span></div><h4>${U.floors[1]}</h4><p>${U.floors[2]}</p><s class="gap l"></s><s class="gap r"></s></div>`,
     reward: (n, c) => { const [a, b] = U.reward[n.id], d = n.buttons[0].do.find(e => e.startsWith('me+')).slice(3);
-      const top = n.art === 'team' ? `<h3>${b}</h3><div class="fcs">${['andre', 'anna', 'mike', 'kati'].map(face).join('')}</div>` : n.art === 'villa' ? `<img class="bigc" src="${img('coin')}" alt=""><h3>${b}</h3>` : `<h3>${b}</h3><span class="dv tg big2"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 4.2 2.9 11.4c-1.300.5-1.300 1.200-.2 1.500l4.700 1.500 1.800 5.600c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.300-2.200 4.800 3.500c.9.5 1.500.2 1.700-.8l3.100-14.700c.3-1.300-.5-1.900-1.400-1.500z"/></svg></span>`;
+      const top = n.art === 'team' ? `<h3>${b}</h3><div class="fcs">${['andre', 'anna', 'mike', 'kati'].map(w => face(w)).join('')}</div>` : n.art === 'villa' ? `<img class="bigc" src="${img('coin')}" alt=""><h3>${b}</h3>` : `<h3>${b}</h3><span class="dv tg big2"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 4.2 2.9 11.4c-1.300.5-1.300 1.200-.2 1.500l4.700 1.500 1.800 5.600c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.300-2.200 4.800 3.500c.9.5 1.500.2 1.700-.8l3.100-14.700c.3-1.300-.5-1.900-1.400-1.500z"/></svg></span>`;
       return center(n, a, top, 'rew').replace('<div class="acts">', `<div class="rwd"><span>${U.reward.cap}</span>${sum(d, '+')}</div><div class="acts">`); },
     note: n => { const x = U.note[n.id];
       return center(n, x[0], `<div class="npic ${n.art === 'watch' ? 'it' : ''}"><img src="${img(n.art === 'watch' ? 'it-watch' : n.art)}" alt=""></div>${x[1] ? `<h3>${x[1]}</h3>` : ''}${x[2] ? `<em class="to">${x[2]}</em>` : ''}`, 'note'); },
@@ -121,7 +127,7 @@ export function make(U, T) {
       : '<div class="lft open"><div class="doors"><i></i><i></i></div><div class="glow"></div></div>',
     girl: () => '<div class="girl"></div>',
     holo: (n, c) => { const [bgk, npc] = n.art.split(':');
-      return `<div class="holo2 ${bgk === 'wristam' ? 'nowr' : ''}">${bgk === 'wristam' ? '' : `<img class="wrist" src="${img('wrist')}" alt="">`}${holoCard(n, n.who)}<div class="hacts">${acts(n)}</div></div>`; },
+      return `<div class="holo2 ${bgk === 'wristam' ? 'nowr' : ''}">${bgk === 'wristam' ? '' : `${watch('wrist')}`}${holoCard(n, n.who)}<div class="hacts">${acts(n)}</div></div>`; },
     endcard: n => { const [d, s] = U.endcard[n.id];
       return `<div class="endc">${brand}<h1>${d}</h1><h2>${s}</h2><i class="ln"></i>${say}<div class="eacts">${btn(n, 1, 'pill')}<button class="later" data-b="0">${esc(T(n.id + '.b0'))}</button></div></div>`; },
     dawn: n => { const D = U.dawn;
@@ -131,13 +137,13 @@ export function make(U, T) {
     styles: (n, c) => { const i = STYLES.indexOf(c.s.style), x = U.styles;
       return `<div class="sec stl"><div class="card"><div class="car" data-swipe><div class="trk" style="transform:translateX(${-i * 780}px)">${STYLES.map((k, j) => `<button class="sty ${j === i ? 'on' : ''}" data-open="${j}"><img src="${img('render-' + k)}" alt=""><span class="vt">${j + 1} / 5</span></button>`).join('')}</div><button class="ar l" data-style="-1">‹</button><button class="ar r" data-style="1">›</button><div class="cov"><div class="sinf"><b>${x[c.s.style][0]}</b><em>${x[c.s.style][1]}</em><span>${x[c.s.style][2]}</span></div><div class="dots">${STYLES.map((k, j) => `<button data-style="=${j}" class="${j === i ? 'on' : ''}"><img src="${img('render-' + k)}" alt=""></button>`).join('')}</div></div></div>${acts(n)}</div><div class="talk">${face('andre')}<div class="say"></div></div><div class="pager"><button class="pg" data-rep="-1">‹</button><span class="rp">1 / 3</span><button class="pg" data-rep="1">›</button></div><div class="fullst" hidden></div></div>`; },
     stylepick: (n, c) => { const x = sty(c.s); return sec(n, c, `<div class="pic tall"><img src="${img('render-' + c.s.style)}" alt=""><div class="inf"><b>${x[0]}</b><em>${x[1]}</em><span>${x[6]}</span></div></div>${acts(n)}`); },
-    launch: (n, c) => panel(n, c, 'launch', { img: projPic(c.s.style), cls: 'sketch', cells: mats(0) }),
-    projectwork: (n, c) => panel(n, c, 'work', { img: projPic(c.s.style), cls: 'sketch live', pct: 0, right: timer(U.left, '01:00', 1), cells: mats(0), note: U.work[0][2] }),
-    projectready: (n, c) => panel(n, c, n.art, { ok: n.art !== 'approve', img: projPic(c.s.style), specs: n.art === 'ready', cells: mats(5) }),
+    launch: (n, c) => panel(n, c, 'launch', { img: projPic(c.s.style), cls: 'sketch', cells: mats(0, c) }),
+    projectwork: (n, c) => panel(n, c, 'work', { img: projPic(c.s.style), cls: 'sketch live', pct: 0, right: timer(U.left, '01:00', 1), cells: mats(0, c), note: U.work[0][2] }),
+    projectready: (n, c) => panel(n, c, n.art, { ok: n.art !== 'approve', img: projPic(c.s.style), specs: n.art === 'ready', cells: mats(5, c) }),
     slots: (n, c) => { const p = U.panel[n.art], ok = n.art !== 'wait';
       return sec(n, c, `${cardHead(p[0], p[1])}<div class="sl on"><img src="${img(projPic(c.s.style))}" alt=""><div><b>${sty(c.s)[0]}</b><span>${n.art === 'priced' ? U.slotPrice : U.slotMeta}</span></div><span class="chip ${ok ? 'ok' : ''}">${p[2]}</span></div>${Array(4).fill(`<div class="sl"><u>+</u><div><b>${U.slotFree}</b><span>${p[3]}</span></div></div>`).join('')}${acts(n)}`); },
-    estimating: (n, c) => panel(n, c, 'est', { img: projPic(c.s.style), pct: 0, right: timer(U.left, '00:30', 1), cells: cells(U.mats, 'm-', m => m[1].replace('Эко-п', 'П'), 0) }),
-    estimate: (n, c) => { const E = U.est; return sec(n, c, `<div class="ch"><h5>${E.cap}</h5><span class="chip ok">${E.st}</span></div><div class="ev"><img src="${img(projPic(c.s.style))}" alt=""><div><b>${U.villa}</b><em>${sty(c.s)[0]}</em><span>${E.units}</span></div></div>${U.mats.map(m => `<div class="er"><img src="${img('m-' + m[0])}" alt=""><b>${m[1]}</b><span>${m[2]} × ${m[3]}</span><b>${num(m[2] * m[3])}</b></div>`).join('')}<div class="et"><b>${E.total}</b>${sum(COST)}</div><div class="eo"><span>${E.rest}</span>${sum(c.s.oasis - COST)}</div>${acts(n)}`); },
+    estimating: (n, c) => panel(n, c, 'est', { img: projPic(c.s.style), pct: 0, right: timer(U.left, '00:30', 1), cells: cells(c.mats || U.mats, 'm-', m => m[1].replace('Эко-п', 'П'), 0) }),
+    estimate: (n, c) => { const E = U.est; return sec(n, c, `<div class="ch"><h5>${c.cap || E.cap}</h5><span class="chip ok">${E.st}</span></div><div class="ev"><img src="${img(projPic(c.s.style))}" alt=""><div><b>${c.villa || U.villa}</b><em>${sty(c.s)[0]}</em><span>${c.units || E.units}</span></div></div>${(c.mats || U.mats).map(m => `<div class="er"><img src="${img('m-' + m[0])}" alt=""><b>${m[1]}</b><span>${m[2]} × ${m[3]}</span><b>${num(m[2] * m[3])}</b></div>`).join('')}<div class="et"><b>${E.total}</b>${sum(c.cost ?? COST)}</div><div class="eo"><span>${E.rest}</span>${sum(c.s.oasis - (c.cost ?? COST))}</div>${acts(n)}`); },
     sent: (n, c) => sec(n, c, `<div class="snt"><u>✓</u><h3>${U.sent}</h3><em>${U.villa} · ${sty(c.s)[0]}</em><div class="way"><div>${face('anna')}<b>${U.who.anna[0]}</b></div><i>›››</i><div class="ms">${U.mats.map(m => `<img src="${img('m-' + m[0])}" alt="">`).join('')}</div><i>›››</i><div>${face('mike')}<b>${U.who.mike[0]}</b></div></div></div>${acts(n)}`),
     buildstart: (n, c) => panel(n, c, 'start', { ok: 1, img: projPic(c.s.style), right: timer(U.takes, U.takesV), cells: mats(5) }),
     building: (n, c) => panel(n, c, 'build', { img: stagePic(c.s.style, 0), layer: stagePic(c.s.style, 1), cls: 'live', pct: 0, right: timer(U.left, '15:00', 1), cells: stg(0), note: U.panel.build[2].replace('{i}', 1).replace('{stage}', U.stages[0][1]) }),
@@ -146,11 +152,11 @@ export function make(U, T) {
       return `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('b5-' + c.s.style)}" alt=""></div><div class="kbox"><h4>${a}</h4><div class="kring"><img src="${img('it-key')}" alt=""></div><h3>${U.items.key[0]}</h3><em>${b}</em>${say}${acts(n)}</div></div>`; },
     villa: (n, c) => `<div class="vnight ${n.art}"><div class="vpic"><img src="${img('night-' + c.s.style)}" alt=""><img class="lit" src="${img('nightlit-' + c.s.style)}" alt=""></div>${c.quiet && !U.cap[n.id] ? '' : `<div class="scene-p mid2">${U.cap[n.id] ? `<h4>${U.cap[n.id]}</h4>` : ''}${c.quiet ? '' : say}</div>`}${acts(n)}</div>`,
     // «Золотой берег»: карта берега и листалка пяти участков (Майк говорит с дрона)
-    plots: (n, c) => { const P = U.plots, talk2 = `<div class="talk2">${face('mike')}<div><h4>${P.cap}</h4>${say}</div></div>`;
+    plots: (n, c) => { const P = U.plots, talk2 = `<div class="talk2">${face('mike', 'plots')}<div><h4>${P.cap}</h4>${say}</div></div>`;
       if (n.art === 'map') return `<div class="plt map"><div class="loct">${title(U.coast.coast)}</div><div class="mcard"><img src="${img('mapcard')}" alt=""><i class="pin"></i><span class="pchip">${P.list[2][1]}</span></div>${talk2}${acts(n)}</div>`;
       return `<div class="plt sw"><div class="trk" data-swipe style="transform:translateX(-1560px)">${[1, 2, 3, 4, 5].map(i => `<img src="${img('bg-plot' + i)}" alt="">`).join('')}</div><div class="loct">${title(U.coast.coast)}</div><span class="pchip" data-pchip>${P.list[2][1]}</span><button class="swb l" data-plot="-1" aria-label="‹"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><button class="swb r" data-plot="1" aria-label="›"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>${talk2}<div class="acts"><button class="btn" data-b="0">${esc(label(n, 0))}</button><button class="btn alt" data-plot="home" hidden>${P.home} ›</button></div></div>`; },
     site: (n, c) => { const i = +n.art, S = U.site, p0 = S.pct[Math.max(0, i - 1)];
-      return `<div class="ste s${i}"><div class="loct">${title(U.coast.coast)}</div><span class="pchip">${S.chip}</span>${i <= 1 ? `<i class="scanl"></i><img class="drn d1" src="${img('drone')}" alt=""><img class="drn d2" src="${img('drone')}" alt="">` : ''}<div class="talk2">${face('mike')}<div><h4>${S.cap[i]}</h4><div class="pbar"><s><i style="--p0:${p0}%;--p:${S.pct[i]}%"></i></s><b>${S.pct[i]}%</b></div>${say}</div></div>${acts(n)}</div>`; },
+      return `<div class="ste s${i}"><div class="loct">${title(U.coast.coast)}</div><span class="pchip">${S.chip}</span>${i <= 1 ? `<i class="scanl"></i><img class="drn d1" src="${img('drone')}" alt=""><img class="drn d2" src="${img('drone')}" alt="">` : ''}<div class="talk2">${face('mike', 'site')}<div><h4>${S.cap[i]}</h4><div class="pbar"><s><i style="--p0:${p0}%;--p:${S.pct[i]}%"></i></s><b>${S.pct[i]}%</b></div>${say}</div></div>${acts(n)}</div>`; },
     reply: (n, c) => { const R = U.reply, a = n.art;
       return `<div class="rpl"><div class="loct">${title(U.coast.coast)}</div>${a === 't4' ? `<div class="rcard"><img src="${img('b5-' + c.s.style)}" alt=""></div>` : ''}<div class="rbox"><h4>${R.caps[a]}</h4><small>${R.you}</small><button class="btn ans" data-b="0">${esc(T(n.id + '.b0'))}</button><button class="btn" data-b="1">${esc(T(n.id + '.b1'))} ›</button></div></div>`; },
     scene: (n, c) => { const play = /^d5\.26/.test(n.id);
@@ -215,5 +221,5 @@ export function make(U, T) {
   const pages = { deals: s => [U.tabs.deals, dealsBody(s)], inventory: s => [U.shelf.cap, shelf(s)], finance: s => [U.fin.title, finBody(s)] };
   const page = (k, s) => { const [t, h] = pages[k](s); return `<div class="sec solo"><button class="bk" data-close>‹ ${U.back}</button>${title(t)}<div class="card scr ${k}">${h}</div></div>`; };
   const fullStyle = k => { const x = U.styles[k]; return `<div class="fs"><div class="pic"><img src="${img('render-' + k)}" alt=""><div class="cov"><b>${x[0]}</b><em>${x[1]}</em></div></div><p>${x[3]}</p><ul>${x[4].map(t => `<li>◆ ${t}</li>`).join('')}</ul><button class="btn" data-pickst="${k}">${U.pickThis}</button><button class="btn alt" data-closest>${U.toStyles}</button></div>`; };
-  return { body: (n, c) => K[n.kind](n, c), board, bg, bar, page, shelf, fullStyle, itemCard };
+  return { body: (n, c) => K[n.kind](n, c), cells, board, bg, bar, page, shelf, fullStyle, itemCard };
 }

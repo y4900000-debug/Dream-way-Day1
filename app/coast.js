@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=2508305b';
+import { initFX, motion } from './coastfx.js?v=5312a493';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }
@@ -8,6 +8,10 @@ export function initCoast(A) {
   const pic = k => `assets/coast/${k}.webp?v=${A.ver}`;
   let D = null, root = null, nav = [], plotAt = 2, cartView = 3, timer = 0, dlv = null;
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const dmc = n => `<span class="co-pr"><b>${num(n)}</b><img src="${img('coin')}" alt=""><em>DMC</em></span>`;
+  // маленькие картинки — с одного листа cards.webp (tools/atlas.py): телефону не нужно держать в памяти 77 отдельных картинок
+  const th = (id, cls = '') => { const i = D.items.findIndex(r => r.id === id), rows = Math.ceil(D.items.length / 9) - 1; return `<i class="cim ${cls}" style="background-image:url(${pic('cards')});background-position:${(i % 9) / 8 * 100}% ${Math.floor(i / 9) / rows * 100}%;background-size:900% ${(rows + 1) * 100}%"></i>`; };
+  const day = () => A.day?.() || null;   // день третий: стройка на соседних участках и вид «через камеру» с планшета
   const S = () => A.st.coast || { owned: [], cart: [], orders: 0 };
   const setC = c => { A.set({ ...A.st, coast: { ...S(), ...c } }); A.save(); };
   const it = id => D.items.find(r => r.id === id);
@@ -17,7 +21,7 @@ export function initCoast(A) {
   const STAR = s => `<svg class="star" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 18l-6.4 3.4 1.4-7.1-5.3-5 7.2-.9z" fill="#ffcc33"/></svg>`;
   const price = (r, cls = '') => r.cur === 'S' ? `<span class="co-pr cs ${cls}">${STAR(34)}<b>${num(r.p)}</b><em>Stars</em></span>` : `<span class="co-pr ${cls}"><img src="${img('coin')}" alt=""><b>${num(r.p)}</b><em>DMC</em></span>`;
   const priceS = (v, stars) => stars ? `<span class="co-pr cs">${STAR(34)}<b>${num(v)}</b><em>Stars</em></span>` : `<span class="co-pr"><img src="${img('coin')}" alt=""><b>${num(v)}</b><em>DMC</em></span>`;
-  const built = s => s === 'lagoon' ? (A.st.stage >= 4) : (A.st.coast?.built || []).includes(s);
+  const built = s => s === 'lagoon' ? (A.st.stage >= 4) : (A.st.coast?.built || []).includes(s) || (day()?.v(s) || 0) >= 4;
   const fill = () => Math.round(new Set(S().owned.map(i => it(i)?.grp)).size / D.slots * 100);
   const assets = () => D.villaCost + S().owned.map(it).filter(r => r && r.cur === 'D').reduce((a, r) => a + r.p, 0);
   const reqOk = r => !r.req || S().owned.some(i => it(i)?.grp === r.req || i === r.req);
@@ -29,30 +33,32 @@ export function initCoast(A) {
   async function open(view0) {
     await load(); if (!root) { root = document.createElement('div'); root.id = 'coast'; A.stage.append(root); root.addEventListener('click', click); swipe(); }
     if (!S().m1) setC({ owned: S().owned.filter(i => i !== 'serpent'), m1: 1 });   // разово: змей снят, чтобы купить заново
-    nav = [view0 || { v: 'home' }]; plotAt = 2; view = null; root.className = 'on'; A.onOpen?.(); render();
+    nav = [view0 || { v: 'home' }]; plotAt = view0?.plot ?? 2; view = null; root.className = 'on'; A.onOpen?.(); render();
   }
   function close(quiet) { FX.stop(); panoV = null; clearInterval(timer); root.className = ''; root.innerHTML = ''; nav = []; A.onClose?.(quiet === true); }
   const isOpen = () => !!root && root.classList.contains('on');
-  function go(v) { nav.push(v); render(); A.haptic('tap'); }
-  function back() { if (dlv) return; if (nav.length > 1) { nav.pop(); render(); } else close(); return true; }
+  function go(v) { const c0 = nav[nav.length - 1]; if (c0.v === 'home') c0.plot = plotAt; nav.push(v); render(); A.haptic('tap'); }
+  function back() { if (dlv) return; if (nav.length > 1) { nav.pop(); if (nav[nav.length - 1].v === 'home') plotAt = nav[nav.length - 1].plot ?? plotAt; render(); } else close(); return true; }
 
   // ---------- карта ----------
   let view = null, shownList = [];   // приближение на своём участке: {z, vx, vy}
-  function mapHTML(list, hi, o = {}) {   // o.w — мини-карта шириной o.w, сверху o.y0; o.f — приблизить к точке; o.pano — весь берег
+  function mapHTML(list, hi, o = {}) {   // o.c — окошко вокруг одного предмета: {x, y, k, w, h}
+    // o.w — мини-карта шириной o.w, сверху o.y0; o.f — приблизить к точке; o.pano — весь берег
     const H = A.stage.offsetHeight, p = o.w ? D.plots[2] : D.plots[plotAt];
     let k, tx, ty;
+    if (o.c) { k = o.c.k; tx = o.c.w / 2 - o.c.x * k; ty = o.c.h / 2 - o.c.y * k; } else
     if (o.pano) { k = H / D.W; tx = 0; ty = Math.round((780 - D.H * k) / 2); }
     else if (o.w) { k = o.w / 2160; tx = o.w / 2 - p.cx * k; ty = -o.y0 * k; }
     else { const z = o.zoom || (o.live && view ? view.z : 1); k = H / D.H * z; const f = o.f || (o.live && view ? { x: view.vx, y: view.vy } : null);
       tx = 390 - (f ? f.x : p.cx) * k; ty = f ? Math.min(0, Math.max(H - D.H * k, H * .5 - f.y * k)) : 0; }
-    const tiles = D.tiles.map(([x, w], i) => `<img src="${pic('base' + i)}" style="left:${x}px;top:0;width:${w + 1}px;height:${D.H}px" alt="">`).join('');
+    const tiles = D.tiles.map(([x, w], i) => o.c && ((x + w) * k + tx < 0 || x * k + tx > o.c.w) ? '' : `<img src="${pic('base' + i)}" style="left:${x}px;top:0;width:${w + 1}px;height:${D.H}px" alt="">`).join('');
     const vil = D.plots.filter(q => built(q.style)).map(q => { const v = D.villas[q.style]; return `<img class="vl" src="${pic('villa-' + q.style)}" style="left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px" alt="">`; }).join('');
     const its = list.map(r => r.grp === 'flag' ? `<img class="itl pole" src="${pic('it-pole')}" style="left:${D.pole.x}px;top:${D.pole.y}px;width:${D.pole.w}px;height:${D.pole.h}px;z-index:108" alt=""><img class="itl flagc${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:109" alt="">`
       : `<img class="itl ${motion(r.id)}${hi === r.id ? ' hi' : ''}" data-it="${r.id}" src="${pic('it-' + r.id)}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:${10 + r.z}" alt="">`).join('');
-    const fx = o.w || o.pano ? '' : `<img class="co-foam2" src="${pic('foam')}" style="width:${D.W}px;height:${D.H}px" alt="">`
+    const fx = o.w || o.c || o.pano ? '' : `<img class="co-foam2" src="${pic('foam')}" style="width:${D.W}px;height:${D.H}px" alt="">`
       + '<div class="co-trf"></div>';
-    if (!o.w) shownList = list;
-    return `<div class="co-map${o.w ? ' mini' : ''}${o.pano ? ' pano' : ''}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${fx}${vil}${its}</div></div>`;
+    if (!o.w && !o.c) shownList = list;
+    return `<div class="co-map${o.w || o.c ? ' mini' : ''}${o.pano ? ' pano' : ''}"><div class="co-world" style="width:${D.W}px;height:${D.H}px;transform:translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${k})">${tiles}${fx}${vil}${its}</div></div>`;
   }
   // движение на дороге: машины по двум полосам и велосипедист по велодорожке
   let trfRaf = 0;
@@ -75,12 +81,15 @@ export function initCoast(A) {
 
   const mine = () => S().owned.map(it).filter(Boolean).filter(r => !dlv || !dlv.left.includes(r.id));
   const fullList = () => { const g = {}; D.items.forEach(r => g[r.grp] = r); return Object.values(g); };
-  const top = (loc) => `<div class="co-top"><div class="co-pl"><img src="${A.user().photo}" alt=""><div><small>${C.role}</small><b>@${esc(A.user().name)}</b></div></div>${loc ? `<div class="co-loc">◆  ${loc}  ◆</div>` : ''}</div>`;
+  const top = (loc) => `<div class="co-top"><div class="co-pl"><img src="${A.user().photo}" alt=""><div><small>${A.U.status}</small><b>@${esc(A.user().name)}</b></div></div>${loc ? `<div class="co-loc">◆  ${loc}  ◆</div>` : ''}</div>`;
   const head = t => `<div class="co-head"><h2>${t}</h2></div>`;
   const acc = () => `<div class="co-acc"><img src="${img('i-wallet')}" alt=""><b>${num(A.st.me)}</b><img class="coin" src="${img('coin')}" alt=""><em>DMC</em></div>`;
   const cartBtn = () => `<button class="co-btn${S().cart.length ? ' pulse' : ''}" data-go="cart">${C.cart}<q>${S().cart.length}</q></button>`;
   const pts = () => S().owned.map(it).filter(Boolean).reduce((a, r) => a + r.pts, 0);
   const level = () => { const L = C.levels, p = pts(); let i = 0; while (i + 1 < L.length && p >= L[i + 1][1]) i++; return { i, name: L[i][0], p, next: L[i + 1] }; };
+
+  // кошелёк при покупке: сколько есть, сколько спишется, сколько останется
+  const wal = d => `<div class="co-wal"><div><span><img src="${img('i-wallet')}" alt="">${C.payMe}</span>${dmc(A.st.me)}</div><div class="mn"><span>${C.willTake}</span><strong>−${dmc(d)}</strong></div><div><span>${C.willLeft}</span>${dmc(Math.max(0, A.st.me - d))}</div></div>`;
 
   // ---------- экраны ----------
   const V = {
@@ -88,12 +97,16 @@ export function initCoast(A) {
       const p = D.plots[plotAt], me = p.style === 'lagoon', b = built(p.style), name = C.styles[p.style];
       const loc = b ? `${name} · ${C.plot} №${p.n}` : `${C.plot} №${p.n}`;
       const arrows = `<button class="co-sw l" data-plot="-1" ${plotAt === 0 ? 'disabled' : ''}>‹</button><button class="co-sw r" data-plot="1" ${plotAt === 4 ? 'disabled' : ''}>›</button>`;
-      let bar;
-      if (me && b) bar = `<div class="co-bar">${acc()}<button class="co-btn alt" data-go="stat">${C.statusB}</button><button class="co-btn" data-go="shop">${C.shop}</button></div>`;
-      else if (!b) bar = `<div class="co-bar"><button class="co-btn" data-nb="1">${C.build} ›</button></div>`;
+      const g = day(), cam = g?.cam, x = g && !me ? g.v(p.style) : 0; let bar;
+      if (g && me) bar = cam ? `<div class="co-bar">${acc()}<button class="co-btn" data-go="shop">${C.shop}</button></div>` : `<div class="co-bar"><button class="co-btn alt" data-go="shop">${C.shop}</button><button class="co-btn" data-enter="1">${C.enterV}</button></div>`;
+      else if (me && b) bar = `<div class="co-bar">${acc()}<button class="co-btn alt" data-go="stat">${C.statusB}</button><button class="co-btn" data-go="shop">${C.shop}</button></div>`;
+      else if (g && x === 4) bar = `<div class="co-bar"><button class="co-btn" data-accept="${p.style}">${C.acceptV}</button></div>`;
+      else if (g && !b && (x === 3 || g.busy(p.style))) bar = `<div class="co-bar"><div class="co-free"><b>${name}</b><span>${x === 3 ? `${C.buildingV} · <i data-pct="${p.style}">${g.pct(p.style)}%</i>` : C.soonV}</span></div>${x === 3 && !cam ? `<button class="co-btn alt" data-site="${p.style}">${C.watchV}</button>` : ''}</div>`;
+      else if (!b) bar = `<div class="co-bar"><button class="co-btn" data-nb="1">${g ? C.buildV : C.build} ›</button></div>`;
       else bar = `<div class="co-bar"><div class="co-free"><b>${name}</b><span>${C.soonNb}</span></div></div>`;
-      const spot = !b ? `<div class="co-spot"><i>+</i></div>` : '';
-      const tools = `<button class="co-exit" data-exit="1">‹ ${C.exit}</button>${me ? `<button class="co-rot" data-go="pano" aria-label="${C.pano}"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" fill="none" stroke="#e8c15a" stroke-width="3.5"/><path d="M14 8a16 16 0 0 1 24 4M38 4v8h-8M34 40a16 16 0 0 1-24-4M10 44v-8h8" fill="none" stroke="#e8c15a" stroke-width="3.5"/></svg></button>` : ''}`;
+      const spot = !b ? x === 3 || g?.busy(p.style) ? `<div class="co-spot bl"><img src="${img('drone')}" alt=""></div>` : '<div class="co-spot"><i>+</i></div>' : '';
+      const hud = cam ? `<div class="co-cam"><i></i><i></i><i></i><i></i><b><u></u>${C.cam} ${plotAt + 1}</b></div>` : '';
+      const tools = `${hud}${g ? A.inTg() ? '' : `<button class="co-exit" data-back>‹ ${C.back}</button>` : `<button class="co-exit" data-exit="1">‹ ${C.exit}</button>`}${g && me && !cam ? `<button class="co-exit st" data-go="stat">${C.statusB}</button>` : ''}${me ? `<button class="co-rot" data-go="pano" aria-label="${C.pano}"><svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" fill="none" stroke="#e8c15a" stroke-width="3.5"/><path d="M14 8a16 16 0 0 1 24 4M38 4v8h-8M34 40a16 16 0 0 1-24-4M10 44v-8h8" fill="none" stroke="#e8c15a" stroke-width="3.5"/></svg></button>` : ''}`;
       return mapHTML(mine(), null, { live: 1 }) + top(loc) + arrows + spot + tools + bar;
     },
     stat() {
@@ -112,11 +125,11 @@ export function initCoast(A) {
     shop() {
       const q = nav[nav.length - 1].q || '';
       const ql = q.trim().toLowerCase(), res = ql ? D.items.filter(r => r.t.toLowerCase().split(/[\s«»"-]+/).some(w => w.startsWith(ql)) || r.t.toLowerCase().startsWith(ql)) : null;
-      const cats = C.cats.map((n, i) => { const r = D.items.find(x => x.cat === i); return `<button class="co-cat ${r ? '' : 'off'}" ${r ? `data-cat="${i}"` : 'data-toast="soon"'}><span class="im">${r ? `<img src="${pic('card-' + (C.catPic[i] || r.id))}" alt="">` : ''}</span><b>${n}</b></button>`; }).join('');
+      const cats = C.cats.map((n, i) => { const r = D.items.find(x => x.cat === i); return `<button class="co-cat ${r ? '' : 'off'}" ${r ? `data-cat="${i}"` : 'data-toast="soon"'}><span class="im">${r ? th(it(C.catPic[i]) ? C.catPic[i] : r.id) : ''}</span><b>${n}</b></button>`; }).join('');
       const hits = C.hits.map(it).filter(Boolean), ex = D.items.filter(r => r.cur === 'S');
       const feed = (list, cls) => `<div class="co-feed ${cls || ''}">${list.map(r => card(r, 'feed')).join('')}</div>`;
       const body = res ? `<div class="co-sub">${C.found}: ${res.length}</div><div class="co-grid g2">${res.map(r => card(r, 2)).join('')}</div>` :
-        `<div class="co-cats">${cats}</div><button class="co-hero" data-go="future">${mapHTML(fullList(), null, { w: 732, y0: 1300 })}<div class="co-htx"><b>${C.heroT}</b><span>${C.heroS}</span><i class="co-btn">${C.look} ›</i></div></button>
+        `<div class="co-cats">${cats}</div><button class="co-hero" data-go="future"><img class="hrp" src="${pic('hero')}" alt=""><div class="co-htx"><b>${C.heroT}</b><span>${C.heroS}</span><i class="co-btn">${C.look} ›</i></div></button>
         <div class="co-h3"><b>${C.hitsT}</b></div>${feed(hits)}<div class="co-h3 ex">${STAR(40)}<b>${C.exT}</b></div>${feed(ex, 'ex')}`;
       return `<div class="co-page scroll">${head(C.shop)}<div class="co-search"><input type="search" placeholder="${C.search}" value="${esc(q)}" data-search></div>${body}<div class="pad"></div></div><div class="co-bar">${acc()}${cartBtn()}</div>`;
     },
@@ -151,34 +164,34 @@ export function initCoast(A) {
     cart() {
       const list = S().cart.map(it).filter(Boolean), dm = list.filter(r => r.cur === 'D'), sx = list.filter(r => r.cur === 'S');
       const sd = dm.reduce((a, r) => a + r.p, 0), ss = sx.reduce((a, r) => a + r.p, 0), lack = sd - A.st.me;
-      const row = r => `<div class="co-row ${r.cur === 'S' ? 'ex' : ''}"><img src="${pic('card-' + r.id)}" alt=""><div><b>${r.t}</b><span>${r.zone} · ${C.slot.toLowerCase()} ${r.slot}</span>${price(r)}</div><button class="co-x" data-del="${r.id}">✕</button></div>`;
+      const row = r => `<div class="co-row ${r.cur === 'S' ? 'ex' : ''}">${th(r.id)}<div><b>${r.t}</b><span>${r.zone}</span>${price(r)}</div><button class="co-x" data-del="${r.id}">✕</button></div>`;
       const body = !list.length ? `<div class="co-empty">${C.cartEmpty}</div>` :
-        `<div class="co-adr"><b>${C.adr}</b><span>${C.adrS}</span></div>${dm.length ? `<div class="co-sub g">${C.forDmc}</div>${dm.map(row).join('')}` : ''}${sx.length ? `<div class="co-sub gx">${STAR(30)} ${C.forStars}</div>${sx.map(row).join('')}` : ''}
-         <div class="co-sum">${dm.length ? `<div><span>${C.goodsDmc} (${dm.length})</span>${priceS(sd)}</div>` : ''}<div><span>${C.delivery}</span><b class="gr">${C.freeD}</b></div>${sx.length ? `<div><span>${C.goodsStars} (${sx.length})</span>${priceS(ss, 1)}</div>` : ''}<div class="tot"><span>${C.total}</span>${dm.length ? priceS(sd) : priceS(ss, 1)}</div></div>
-         ${dm.length ? `<div class="co-sub">${C.left}: ${num(A.st.me)} → ${num(Math.max(0, A.st.me - sd))} DMC</div>` : ''}`;
-      const btn = !list.length ? `<button class="co-btn" data-go="shop" data-rep="1">${C.toShop}</button>` : lack > 0 ? `<button class="co-btn off" data-toast="money">${C.lack} ${num(lack)} DMC</button>` : `<button class="co-btn" data-go="checkout">${C.order} ›</button>`;
+        `${list.map(row).join('')}<div class="co-sum">${dm.length ? `<div class="tot"><span>${C.total}</span>${dmc(sd)}</div>` : ''}${sx.length ? `<div class="tot"><span>${dm.length ? C.goodsStars : C.total}</span>${priceS(ss, 1)}</div>` : ''}<div><span>${C.delivery}</span><b class="gr">${C.freeD}</b></div></div>${dm.length ? wal(sd) : ''}`;
+      const btn = !list.length ? `<button class="co-btn" data-go="shop" data-rep="1">${C.toShop}</button>` : lack > 0 ? `<button class="co-btn off" data-toast="money">${C.lack} ${dmc(lack)}</button>` : `<button class="co-btn" data-go="checkout">${C.order} ›</button>`;
       return `<div class="co-page scroll">${head(C.cart)}${body}<div class="pad"></div></div><div class="co-bar">${btn}</div>`;
     },
     checkout() {
       const list = S().cart.map(it).filter(Boolean), sd = list.filter(r => r.cur === 'D').reduce((a, r) => a + r.p, 0), ss = list.filter(r => r.cur === 'S').reduce((a, r) => a + r.p, 0), n = String(142 + S().orders).padStart(4, '0');
-      return `<div class="co-page scroll">${head(C.checkout)}<div class="co-adr"><b>${C.orderN} №${n}</b><span>${list.length} ${C.pcs} · ${C.oneDel}</span></div>
-        <div class="co-h3"><b>${C.where}</b></div>${list.map(r => `<div class="co-place ${r.cur === 'S' ? 'ex' : ''}"><img src="${pic('card-' + r.id)}" alt=""><div><b>${r.t}</b><span>→ ${r.zone}, ${C.slot.toLowerCase()} ${r.slot}</span></div></div>`).join('')}
-        <div class="co-h3"><b>${C.payT}</b></div>${sd ? `<div class="co-pay on"><i>✓</i><img src="${img('i-wallet')}" alt=""><div>${priceS(A.st.me)}<span class="chg">${C.charge} −${num(sd)} DMC</span></div></div>` : ''}
-        ${ss ? `<div class="co-pay on ex"><i>✓</i>${STAR(52)}<div><b>Telegram Stars</b><span>${C.starsTest}</span></div>${priceS(ss, 1)}</div>` : ''}<p class="co-desc">${C.delTime}: ≈ ${mmss(list.length * C.secs)}</p><div class="pad"></div></div>
-        <div class="co-bar"><button class="co-btn" data-pay="1">${C.pay} ${sd ? num(sd) + ' DMC' : num(ss) + ' Stars'} ›</button></div>`;
+      const v = nav[nav.length - 1], at0 = Math.min(v.sel || 0, list.length - 1), r = list[at0]; if (!r) return V.cart();
+      const big = Math.max(r.w, r.h * 1.5), kk = Math.min(.62, Math.max(.16, 732 / (big * 2.3))), c = { x: r.x + r.w / 2, y: r.y + r.h / 2, k: kk, w: 728, h: 400 };
+      return `<div class="co-page scroll">${head(C.checkout)}<div class="co-ord ${r.cur === 'S' ? 'ex' : ''}"><div class="oim"><img src="${pic('card-' + r.id)}" alt=""></div><h3>${r.t}</h3>${price(r)}</div>
+        ${list.length > 1 ? `<div class="co-pick">${list.map((x, i) => `<button class="${i === at0 ? 'on' : ''}" data-sel="${i}">${th(x.id)}</button>`).join('')}</div>` : ''}
+        <div class="co-h3"><b>${C.whereTo}</b><span>${r.zone}</span></div><div class="co-spotm">${mapHTML(mine().filter(x => x.grp !== r.grp).concat(r), r.id, { c })}</div>
+        <div class="co-h3"><b>${C.payT}</b></div>${sd ? wal(sd) : ''}${ss ? `<div class="co-wal ex"><div><span>Telegram Stars</span>${priceS(ss, 1)}</div><p>${C.starsTest}</p></div>` : ''}<div class="co-wal"><div><span>${C.delTime}</span><b>≈ ${mmss(list.length * C.secs)}</b></div></div><div class="pad"></div></div>
+        <div class="co-bar"><button class="co-btn" data-pay="1">${C.pay} ${sd ? dmc(sd) : num(ss) + ' Stars'}</button></div>`;
     },
     track() {
       const o = dlv || S().last; if (!o) return V.home();
       const steps = C.steps.map((t, i) => { const st = i < o.step ? 2 : i === o.step ? 1 : 0; return `<div class="co-step s${st}"><i>${st === 2 ? '✓' : ''}</i><b>${t}</b>${i === 2 && st === 1 ? `<em>${C.leftT} <span data-tm>${mmss(o.rest)}</span></em><s><u style="width:${o.pct}%"></u></s>` : ''}</div>`; }).join('');
       return `<div class="co-page scroll">${head(`${C.orderN} №${o.n}`)}<div class="co-okc">✓</div><h3 class="co-c">${C.paid}</h3><p class="co-c mut">${C.picked}</p><div class="co-trk">${steps}</div>
-        <div class="co-h3"><b>${C.inOrder}</b></div><div class="co-mini">${o.items.map(i => `<img class="${it(i).cur === 'S' ? 'ex' : ''}" src="${pic('card-' + i)}" alt="">`).join('')}</div><div class="pad"></div></div>
+        <div class="co-h3"><b>${C.inOrder}</b></div><div class="co-mini">${o.items.map(i => th(i, it(i).cur === 'S' ? 'ex' : '')).join('')}</div><div class="pad"></div></div>
         <div class="co-bar"><button class="co-btn" data-go="deliver">${C.watch} ›</button><button class="co-btn alt" data-go="shop" data-rep="1">${C.toShop}</button></div>`;
     },
     deliver() {
       const o = dlv; const cur = o && o.left.length ? it(o.left[0]) : null;
       const list = mine();
       const banner = cur ? `<div class="co-ban"><b>${o.phase === 'in' ? C.installing : `${C.orderN} №${o.n} · ${C.flying}`}</b><span>${o.items.length - o.left.length + 1} ${C.of} ${o.items.length} · ${cur.t}</span><strong data-tm>${mmss(o.rest)}</strong><s><u style="width:${o.pct}%"></u></s></div>` : '';
-      const bot = cur ? `<div class="co-bar"><img class="th" src="${pic('card-' + cur.id)}" alt=""><div class="co-free"><b>${cur.t}</b><span>→ ${cur.zone}, ${C.slot.toLowerCase()} ${cur.slot}</span></div></div>` : report();
+      const bot = cur ? `<div class="co-bar">${th(cur.id, 'th')}<div class="co-free"><b>${cur.t}</b><span>→ ${cur.zone}, ${C.slot.toLowerCase()} ${cur.slot}</span></div></div>` : report();
       const fr = cur || it(S().last?.items.slice(-1)[0]);
       return mapHTML(list, null, fr ? { zoom: 1.7, f: { x: fr.x + fr.w / 2, y: fr.y + fr.h / 2 } } : null) + banner + bot;
     },
@@ -186,12 +199,12 @@ export function initCoast(A) {
   function report() {
     const o = S().last; if (!o) return '';
     const names = o.items.map(i => it(i).t).join(', ');
-    return `<div class="co-rep"><h3>✓ ${C.done}</h3><p>${names}</p><div class="co-tiles ${o.dmc ? 'three' : ''}"><div><span>${C.fill}</span><b>${o.f0}% → ${fill()}%</b></div>${o.dmc ? `<div><span>${C.assets}</span><b>+${num(o.dmc)}</b></div>` : ''}<div><span>${C.pcsT}</span><b>${o.items.length}</b></div></div><p class="mut">${C.thanks}</p><div class="co-two"><button class="co-btn alt" data-home="1">${C.toHome}</button><button class="co-btn" data-go="shop" data-rep="1">${C.toShop}</button></div></div>`;
+    return `<div class="co-rep"><h3>✓ ${C.done}</h3><p>${names}</p><div class="co-tiles ${o.dmc ? 'three' : ''}"><div><span>${C.fill}</span><b>${o.f0}% → ${fill()}%</b></div>${o.dmc ? `<div><span>${C.assets}</span><b>+${dmc(o.dmc)}</b></div>` : ''}<div><span>${C.pcsT}</span><b>${o.items.length}</b></div></div><p class="mut">${C.thanks}</p><div class="co-two"><button class="co-btn alt" data-home="1">${C.toHome}</button><button class="co-btn" data-go="shop" data-rep="1">${C.toShop}</button></div></div>`;
   }
   function card(r, mode) {
     const s = state(r), ex = r.cur === 'S';
     const btn = s === 'ok' ? `<i class="cb ok">${C.isOk}</i>` : s === 'in' ? `<i class="cb alt">${C.inCart} ✓</i>` : s === 'blk' ? `<i class="cb clk">${C.pierBlk}</i>` : s === 'lock' ? `<i class="cb clk">${C.first}: ${reqName(r)}</i>` : `<i class="cb ${ex ? 'gx' : 'alt'}" data-add="${r.id}">${mode === 'feed' ? '+' : C.toCart}</i>`;
-    return `<button class="co-card m${mode} ${ex ? 'ex' : ''}" data-item="${r.id}"><span class="im"><img src="${pic('card-' + r.id)}" alt="">${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}${s === 'ok' ? '<span class="tick">✓</span>' : ''}</span><b class="co-nm">${r.t}</b>${mode === 2 ? `<span class="zn">${r.zone} · ${C.slot.toLowerCase()} ${r.slot}</span>` : ''}${price(r)}${btn}</button>`;
+    return `<button class="co-card m${mode} ${ex ? 'ex' : ''}" data-item="${r.id}"><span class="im">${th(r.id)}${ex ? `<span class="co-badge g">${C.exB}</span>` : ''}${s === 'ok' ? '<span class="tick">✓</span>' : ''}</span><b class="co-nm">${r.t}</b>${mode === 2 ? `<span class="zn">${r.zone} · ${C.slot.toLowerCase()} ${r.slot}</span>` : ''}${price(r)}${btn}</button>`;
   }
   const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
 
@@ -265,6 +278,8 @@ export function initCoast(A) {
     if ('add' in d && d.add) { e.stopPropagation(); return add(d.add); }
     if (d.plot) { plotAt = Math.max(0, Math.min(4, plotAt + +d.plot)); view = null; A.haptic('light'); return render('pan'); }
     if (d.nb) { A.haptic('light'); return A.onBuild?.(D.plots[plotAt].style) || A.toast(C.toasts.build); }
+    if (d.enter) return A.onEnter?.(); if (d.accept) return A.onAccept?.(d.accept); if (d.site) return A.onSite?.(d.site);
+    if (d.sel !== undefined) { nav[nav.length - 1].sel = +d.sel; A.haptic('light'); return render(true); }
     if (d.toast) return A.toast(C.toasts[d.toast]);
     if ('back' in d) return back();
     if (d.exit) return close();
@@ -310,5 +325,5 @@ export function initCoast(A) {
       if (P.size === 0) g = null; else { const [a] = [...P.values()]; g = { x: a[0], y: a[1], v: { ...cur() }, t: 0 }; } };
     m.addEventListener('pointerup', up); m.addEventListener('pointercancel', up);
   }
-  return { open, close, back, isOpen, busy: () => !!dlv || ['deliver', 'track', 'checkout', 'pano'].includes(nav[nav.length - 1]?.v), fill: () => D ? fill() : 0, refit: () => isOpen() && render(true) };
+  return { open, close, load, thumb: th, item: id => D && it(id), back, isOpen, busy: () => !!dlv || ['deliver', 'track', 'checkout', 'pano'].includes(nav[nav.length - 1]?.v), fill: () => D ? fill() : 0, refit: () => isOpen() && render(true), at: () => nav[nav.length - 1]?.v, plot: s => { const i = D?.plots.findIndex(p => p.style === s); if (i >= 0) plotAt = i; } };
 }

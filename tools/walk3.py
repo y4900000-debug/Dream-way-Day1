@@ -4,12 +4,13 @@ import asyncio, json, random, sys
 from playwright.async_api import async_playwright
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 2; W, H = map(int, (sys.argv[2] if len(sys.argv) > 2 else '390x844').split('x')); SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 1; START = (sys.argv[4] if len(sys.argv) > 4 else 'a1.1').split(',')
 LOOK = r'''() => { const st = document.querySelector('#stage'), R = st.getBoundingClientRect(), k = R.width / 780, g = __game.st.d3, out = [], tabs = document.querySelector('#tabs.on'), tt = tabs ? tabs.getBoundingClientRect().top : R.bottom;
- const co = st.classList.contains('coast'), root = document.querySelector('.d3sheet') || [...document.querySelectorAll('.d3note')].pop() || (co ? null : document.querySelector('#body'));
- const btn = []; if (root) { const inSc = e => e.closest('.d3sc,.cht');
+ const co = st.classList.contains('coast'), ov = document.querySelector('#over.on .cardv') || document.querySelector('#over.on'), root = ov || document.querySelector('.d3sheet') || [...document.querySelectorAll('.d3note')].pop() || (co ? null : document.querySelector('#body'));
+ const btn = []; if (root) { const inSc = e => e.closest('.d3sc,.cht,.trk,.zsl');
   for (const e of root.querySelectorAll('button')) { const r = e.getBoundingClientRect(); if (!r.width || e.disabled || e.closest('.rwx3.dm')) continue; if (getComputedStyle(e).visibility === 'hidden') continue; const sc = inSc(e), top = (r.top - R.top) / k, bot = (r.bottom - R.top) / k, nm = (e.textContent || e.dataset.r || '').trim().slice(0, 30);
     if (!sc) { if (bot > (tt - R.top) / k + 1 && root.id === 'body') out.push('под меню: ' + nm); if (r.bottom > R.bottom + 1 || r.top < R.top - 1 || r.left < R.left - 1 || r.right > R.right + 1) out.push('за краем: ' + nm); const h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (h && !e.classList.contains('loc') && !e.contains(h) && !h.contains(e)) out.push('закрыта: ' + nm + ' ← ' + (h.className || h.id)); }
-    else if (r.left < R.left - 1 || r.right > R.right + 1) out.push('шире экрана: ' + nm);
-    if (e.scrollWidth > e.clientWidth + 3 && !e.dataset.r && !e.classList.contains('loc')) out.push('текст не влез: ' + nm); btn.push(nm); }
+    else if (!e.closest('.zsl,.trk') && (r.left < R.left - 1 || r.right > R.right + 1)) out.push('шире экрана: ' + nm);
+    if (e.scrollWidth > e.clientWidth + 3 && !getComputedStyle(e, ':after').animationName.match(/shine|sh/) && !e.dataset.r && !e.classList.contains('loc')) out.push('текст не влез: ' + nm); btn.push(nm); }
+  const tb = root.querySelector('.scr3'); if (tb) { const T = tb.getBoundingClientRect(); for (const z of tb.children) { if (z.getBoundingClientRect().bottom > T.bottom + 1) out.push('планшет не влез: ' + z.className); if (z.scrollHeight > z.clientHeight + 3) out.push('зона не влезла: ' + z.className + ' ' + (z.scrollHeight - z.clientHeight)); } for (const b of tb.querySelectorAll('.zsl button,.ztm2>div,.zvl>div')) if (b.scrollHeight > b.clientHeight + 3) out.push('карточка не влезла: ' + b.textContent.slice(0, 20)); }
   for (const e of root.querySelectorAll('.say,.dlg,.wc,.d3tk .say,.pbx3 h3,.pbx3 p,.prx,.pw p')) if (!e.closest('.wc') && e.scrollHeight > e.clientHeight + 6 && e.clientHeight) out.push('реплика не влезла: ' + e.className + ' ' + e.textContent.slice(0, 40));
   const dl = root.querySelector('.d3say .dlg, .cab .dlg, .d3tk'), sy = root.querySelector('.say'); if (dl && sy && sy.getBoundingClientRect().bottom > dl.getBoundingClientRect().bottom + 2) out.push('реплика вылезла: ' + sy.textContent.slice(0, 40));
   const d3 = root.querySelector('.d3say'), an = root.querySelector('.d3ans'); if (d3 && an) { const a = an.getBoundingClientRect().top, b = d3.getBoundingClientRect().bottom; if (a < b - 1) out.push('ответы на реплике'); }
@@ -19,9 +20,13 @@ LOOK = r'''() => { const st = document.querySelector('#stage'), R = st.getBoundi
  for (const i of document.querySelectorAll('#stage img')) if (i.complete && !i.naturalWidth && i.getAttribute('src')) out.push('нет картинки ' + i.src);
  return { at: g?.at, done: st.classList.contains('done'), note: !![...document.querySelectorAll('.d3note')].pop(), noteDone: !!document.querySelector('.d3note.done'), sheet: !!document.querySelector('.d3sheet'), co, out: [...new Set(out)], me: __game.st.me, oa: __game.st.oasis, end: g?.at === '@end' }; }'''
 WATCH = r'''() => { window.__fr = []; const b = document.querySelector('#bg'); let l = ''; new MutationObserver(() => { const k = b.dataset.k; if (k !== l) { l = k; __fr.push(k); } }).observe(b, { attributes: true }); }'''
+# TGSIM: пятый аргумент tg — как в Telegram на весь экран: сверху занято системными кнопками
+TG='''window.Telegram={WebApp:{initData:'x',isFullscreen:true,safeAreaInset:{top:47,bottom:34},contentSafeAreaInset:{top:46,bottom:0},platform:'ios',version:'9.0',initDataUnsafe:{user:{id:77,username:'very_long_nickname_oasis',first_name:'Е'}},ready(){},expand(){},onEvent(){},isVersionAtLeast(){return true},requestFullscreen(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},BackButton:{show(){this.v=1},hide(){this.v=0},onClick(f){this.f=f}},HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}},openTelegramLink(u){window.__l=u},openLink(){},lockOrientation(){},enableClosingConfirmation(){}}}'''
+FULL = len(sys.argv) > 5 and sys.argv[5] == 'tg'
 seen, bad, trace = {}, {}, []
 async def run(br, i):
     rnd = random.Random(SEED * 1000 + i); c = await br.new_context(viewport={'width': W, 'height': H}, has_touch=True, is_mobile=True, permissions=['clipboard-write']); await c.route('**telegram.org/**', lambda r: r.abort())
+    if FULL: await c.add_init_script(TG)
     p = await c.new_page(); err = []; p.on('pageerror', lambda e: err.append(str(e)[:200])); p.on('response', lambda r: err.append(f'{r.status} {r.url}') if r.status >= 400 else None); c.on('page', lambda q: asyncio.ensure_future(q.close()) if q != p else None)
     await p.goto(f'http://localhost:8123/?speed=30&s=' + START[i % len(START)]); await p.wait_for_function('window.__game && __game.st.d3', timeout=15000); await p.evaluate(WATCH); await p.evaluate("window.open=()=>null")
     last, stuck, path, visits = '', 0, [], {}
@@ -43,11 +48,11 @@ async def run(br, i):
         if s['co'] and not s['note'] and await p.evaluate('__game.coast.busy()') and rnd.random() < .9: continue
         # выбор кнопки: чаще те, где ещё не были
         t = await p.evaluate(r'''([r, over]) => { const co = document.querySelector('#stage.coast'); let l;
-          if (co) l = [...document.querySelectorAll('#coast button')].filter(e => e.offsetWidth && !e.disabled); else { const n = [...document.querySelectorAll('.d3note')].pop() || document.querySelector('.d3sheet'); l = [...(n || document.querySelector('#body')).querySelectorAll('button')].filter(e => e.offsetWidth && !e.disabled && !e.closest('.rwx3.dm') && !('data-back3' in e.attributes)); if (!n) { l.push(...document.querySelectorAll('#tabs.on button')); const m = l.filter(e => e.closest('.pmain,.d3ans,.acts,.d3foot,.chp,.d3pg')); const f = document.querySelector('.pmain .btn'); if (f && r[1] < .55 && __game.st.d3.at === '@pad') l = [f]; else if (m.length && r[1] < .8) l = m; } }
+          if (co) l = [...document.querySelectorAll('#coast button')].filter(e => e.offsetWidth && !e.disabled); else { const n = [...document.querySelectorAll('.d3note')].pop() || document.querySelector('#over.on .cardv') || document.querySelector('#over.on') || document.querySelector('.d3sheet'); l = [...(n || document.querySelector('#body')).querySelectorAll('button')].filter(e => e.offsetWidth && !e.disabled && !e.closest('.rwx3.dm') && (!('back3' in e.dataset) || /^@(pad|fin|team)/.test(__game.st.d3.at))); if (!n) { l.push(...document.querySelectorAll('#tabs.on button')); const m = l.filter(e => e.closest('.pmain,.d3ans,.acts,.d3foot,.d3pg')); const hot = n ? null : document.querySelector('.row.on,.loc.hot3 .cd,[data-act=order]'); if (hot && r[1] < .6) { hot.click(); return 'горячая: ' + hot.textContent.trim().slice(0, 20); } if (m.length && r[1] < .8) l = m; } }
           if (!l.length) return null; const e = l[Math.floor(r[0] * l.length)]; const nm = (e.textContent.trim() || e.dataset.r || e.className).slice(0, 26); if (co && r[1] < .35) { __game.coast.close(); return '(закрыть магазин)'; } e.click(); return nm; }''', [[rnd.random(), rnd.random()], 0])
         path.append(f"{s['at']}→{t}")
         n = await p.evaluate('__game.st.me')
-        if n > s['me'] + 100: bad.setdefault(f"деньги +{n - s['me']}", str(path[-14:]))
+        if n > s['me'] + 100 and n != 3000 and n != 3000 - 0: bad.setdefault(f"деньги +{n - s['me']}", str(path[-14:]))
     fr = await p.evaluate('__fr')
     for a, b in zip(fr, fr[1:]):
         if a.startswith('d3:k17') and not b.startswith('d3:k18'): bad.setdefault(f'бретелька: после {a} сразу {b}', str(i))

@@ -7,6 +7,10 @@ const RIG = {
   mike: { mouth: [226, 168, 17.5], curve: 7, tilt: .02, chin: 190, open: 6, eyes: [0, 0, 0, 0, 0, 0, 0, 0], neck: [222, 198], head: [222, 125, 68], arm: 0, hair: 0, gap: 3, glow: 0 },
   kati: { mouth: [281, 183.4, 18], curve: 12, tilt: .04, chin: 204, open: 6, eyes: [266, 138, 12, 5, 0, 0, 0, 0], neck: [282, 212], head: [282, 150, 72], arm: 0, hair: 3, gap: 4.5, glow: 0 },
 };
+// образы на другие дни: лицо чуть иначе стоит в кадре, поэтому у них свои точки
+const M2 = { ...RIG.monica, mouth: [239, 167, 11.6], curve: 4, tilt: .1, chin: 184, eyes: [226, 133, 8.5, 4.5, 253, 135.5, 6, 4.5], glow: .3, tap: [0, 0, 0, 0] };
+RIG['monica-2'] = { ...M2, tap: [294, 284, 14, 2] }; RIG['monica-3'] = RIG['monica-4'] = RIG['monica-5'] = M2;
+RIG['andre-2'] = { ...RIG.andre, mouth: [285, 152, 14.8], curve: 4.7, chin: 182, eyes: [269.5, 116, 10, 4.5, 301, 114, 8, 4.5], arm: 0 };
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D img;uniform vec2 size,neck;uniform vec3 mouth,head;uniform vec4 e1,e2,k,tap;uniform float t,talk,blink,nod,arm,hair,glow,gap;
 // k: кривизна, наклон, подбородок, раскрытие рта сейчас
@@ -69,6 +73,7 @@ function loop(now) { raf = requestAnimationFrame(loop); if (document.hidden || !
 
 // оживить картинку персонажа: <img> меняется на холст того же вида
 export function alive(el, who) {
+  who = el?.getAttribute?.('src')?.match(/npc-([\w-]+)\.webp/)?.[1] || who; if (who && !RIG[who]) RIG[who] = RIG[who.split('-')[0]];
   if (dead || !el || !RIG[who]) return;
   const go = im => {
     if (!el.isConnected || dead) return;
