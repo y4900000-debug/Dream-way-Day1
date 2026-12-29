@@ -1,6 +1,6 @@
 // «Золотой берег»: резиденция игрока, соседние участки, паспорт объекта и магазин предметов
 // Карта собирается из слоёв: чистая земля + вилла с дорожками на своём участке + купленные предметы на своих местах.
-import { initFX, motion } from './coastfx.js?v=d1dd5494';
+import { initFX, motion } from './coastfx.js?v=02176bed';
 export function initCoast(A) {
   const FX = initFX(A.ver); let panoV = null;
   // A: { stage, U, ver, img, num, get st, set(st), save, toast, haptic, user, onOpen, onClose }

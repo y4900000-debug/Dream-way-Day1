@@ -1,15 +1,16 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE } from './config.js?v=d1dd5494';
-import { START, go, clock, pathTo } from './engine.js?v=d1dd5494';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=d1dd5494';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=d1dd5494';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=d1dd5494';
-import { initCoast } from './coast.js?v=d1dd5494';
-import * as FX from './fx.js?v=d1dd5494';
-import { initDay3 } from './day3.js?v=d1dd5494';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=02176bed';
+import { START, go, clock, pathTo } from './engine.js?v=02176bed';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=02176bed';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=02176bed';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=02176bed';
+import { initCoast } from './coast.js?v=02176bed';
+import * as FX from './fx.js?v=02176bed';
+import { initDay3 } from './day3.js?v=02176bed';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'd1dd5494'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
-const q = new URLSearchParams(location.search), KEY = 'dreamway-oasis-v4';
+const VER = '02176bed'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
+if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
 const V = make(U, k => sub(text[k] || ''));
 let user = { name: U.demoName, photo: img('avatar'), id: '' }, st = START(), id = story.start, hist = [], H = 1688, busy = false, token = 0, typing = null;
@@ -391,7 +392,8 @@ function menu() {
     <button class="mv" data-m="video"><img src="assets/video/intro.jpg" alt=""><i>▶</i><span><b>${M.video[0]}</b><em>${M.video[1]}</em></span></button>
     ${saved ? `<button class="mi cont" data-m="cont"><b>${M.cont[0]}</b><em>${M.cont[1]}</em></button>` : ''}
     ${st.stage >= 4 ? `<button class="mi coast" data-m="coast"><s>◆</s><b>${U.coast.enter[0]}</b><em>${U.coast.enter[1]}</em></button>` : ''}
-    ${M.days.map((d, i) => `<button class="mi ${i > 2 ? 'mlock' : ''}" data-m="${i < 3 ? 'd' + (i + 1) : ''}" ${i > 2 ? 'disabled' : ''}><s>${i + 1}</s><b>${d[0]}</b><em>${d[1]}</em></button>`).join('')}</div>`;
+    ${FULL ? `<button class="mi" data-m="d1"><s>▶</s><b>${M.full[0]}</b><em>${M.full[1]}</em></button>`
+      : M.days.map((d, i) => `<button class="mi ${i > 2 ? 'mlock' : ''}" data-m="${i < 3 ? 'd' + (i + 1) : ''}" ${i > 2 ? 'disabled' : ''}><s>${i + 1}</s><b>${d[0]}</b><em>${d[1]}</em></button>`).join('')}</div>`;
   stage.append(m); requestAnimationFrame(() => m.classList.add('on'));
   m.addEventListener('click', e => { const b = e.target.closest('[data-m]'), k = b?.dataset.m; if (!k) return; haptic('tap');
     if (k === 'video') return video();

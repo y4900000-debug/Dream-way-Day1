@@ -2,6 +2,7 @@
 export const BOT = 'oazis2050_bot';  // имя бота без «@»
 export const CHANNEL = 'Oasis_2050';  // канал без «@»: кнопка «Открыть канал» откроет его в Telegram
 export const LANG = 'ru';
+export const FULL = false;          // true — официальная версия: вся история подряд, без выбора дней и без режимов проверки
 export const PROJECT = 36;           // сколько секунд Андре собирает проект
 export const EST = 18;               // сколько секунд Анна считает смету
 export const BUILD = 30;             // сколько секунд идут пять этапов стройки
