@@ -1,8 +1,8 @@
 // День третий: планёрка, планшет управления, четыре виллы (первая лично, остальные можно поручить с планшета), вечер с Кэти, «Жители», свободная ночь.
 // Кадры и реплики — в scenario/day3.src.txt, подписи живых экранов — в locales/day3.ui.*.json. Здесь только правила и вид.
-import { ICON, LOC, LK, npc, face, tface } from './screens.js?v=02176bed';
-import * as VF from './villafx.js?v=02176bed';
-import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=02176bed';
+import { ICON, LOC, LK, npc, face, tface, plq } from './screens.js?v=64570ddb';
+import * as VF from './villafx.js?v=64570ddb';
+import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=64570ddb';
 
 export function initDay3(A) {
   const P = k => `assets/d3/${k}.webp`, img = A.img, num = A.num, $ = A.$, stage = A.stage;
@@ -210,7 +210,7 @@ export function initDay3(A) {
   const NEW = ['palm', 'plum', 'peacock', 'parking', 'fount', 'car1', 'fire', 'heli', 'court'];
   const Z = {
     fin: () => { const p = U.pad.fin, n = cnt() + 1; return `<div class="z3 zf" data-hl="fin" data-go="@fin"><header><b>${p[0]}</b><i>›</i></header><div class="zac"><div><img src="${img('oasis')}" alt=""><span>${p[1]}</span>${sum(A.st.oasis)}</div><div><img src="${img('i-wallet')}" alt=""><span>${p[2]}</span>${sum(A.st.me)}</div></div><div class="zst"><div><b>${n}<em> / 5</em></b><span>${p[3]}</span></div><div><b>${S().ks}</b><span>${p[4]}</span></div><div><b>${S().ks ? 3 : 0}</b><span>${p[5]}</span></div></div></div>`; },
-    team: () => { const p = U.pad, st = team(); return `<div class="z3 zt" data-hl="team" data-go="@team"><header><b>${p.team[0]}</b><i>›</i></header><div class="ztm">${['andre', 'anna', 'mike', 'kati'].map(w => `<div>${tface(w)}<b>${A.who[w][0]}</b></div>`).join('')}</div></div>`; },
+    team: () => { const p = U.pad, st = team(); return `<div class="z3 zt" data-hl="team" data-go="@team"><header><b>${p.team[0]}</b><i>›</i></header><div class="ztm">${['andre', 'anna', 'mike', 'kati'].map(w => `<div>${plq(w)}<b>${A.who[w][0]}</b></div>`).join('')}</div></div>`; },
     coast: () => { const p = U.pad.bea, r = ready().length, bl = S().bs.length; return `<div class="z3 zc" data-hl="coast" data-go="@cam"><header><b>${p[0]}</b><span>${r ? p[4] : bl ? p[3] : allBuilt() ? p[2] : U.pad.free[NB.filter(s => !v(s)).length] || p[1]}</span><i>›</i></header><div class="zcm">${rowPic()}<em><u></u>${p[5]}</em><s></s><s></s><s></s><s></s></div></div>`; },
     shop: () => { const p = U.pad.shop, o = A.st.coast?.owned || []; return `<section class="z3 zs" data-hl="shop"><header><b>${p[0]}</b><span>${p[1]}</span></header><div class="zsl">${NEW.map(k => { const r = A.coast.item(k); return r ? `<button data-act="item:${k}">${A.coast.thumb(k)}${o.includes(k) ? '<i class="ok">✓</i>' : `<span class="sum"><b>${num(r.p)}</b>${r.cur === 'S' ? '<em class="sx">★</em>' : coin}</span>`}</button>` : ''; }).join('')}</div><button class="btn" data-go="@shop">${p[2]}</button></section>`; },
   };
@@ -235,7 +235,7 @@ export function initDay3(A) {
       const box = step >= 0 ? `<header><b>${o[4]}</b></header><div class="ztr">${o[5].map((t, i) => `<div class="${i < step ? 'ok' : i === step ? 'on' : ''}"><i>${i < step ? '✓' : i + 1}</i><span>${t}</span></div>`).join('')}</div>${bl ? `<div class="pr"><span>${U.site[7]}</span><b class="g" data-pct="${bl.l[0]}">${pct(bl.l[0])}%</b></div><div class="pbarx3"><i data-bar="${bl.l[0]}"></i></div>` : ''}`
         : can ? `<header><b>${o[0]}</b></header><div class="zvl">${L.map(s => `<div><img src="${P('v-' + s)}" alt=""><p><b>${nm(s)}</b><span>${f(U.plotN, { n: NO[s] })}</span>${sum(PRICE[s])}</p></div>`).join('')}</div><div class="pr"><span>${o[2]}</span>${sum(tot)}</div>${act(fr.length > 1 ? f(o[3], { n: U.left[fr.length] }) : o[7], 'order')}`
         : `<p>${ready().length ? U.pad.say.ready3 : allBuilt() ? o[8] : S().bs.length ? U.pad.say.walk : cnt() ? U.pad.say.walk : o[6]}</p>${!cnt() && !S().bs.length && !ready().length ? btn(o[9], '@club') : ''}`;
-      paint({ kind: 'tablet', still, html: device(p.team[0], `<section class="z3 zt big"><div class="ztm2">${['andre', 'anna', 'mike', 'kati'].map(w => `<div>${face(w)}<p><b>${A.who[w][0]}</b><em>${p.roles[w]}</em><span class="${st[w][2] ? 'ok' : st[w][1] ? 'g' : ''}">${st[w][0]}</span></p></div>`).join('')}</div></section><section class="z3 zo">${box}</section>`, 'page') }); live(); stage.classList.add('done');
+      paint({ kind: 'tablet', still, html: device(p.team[0], `<section class="z3 zt big"><div class="ztm2">${['andre', 'anna', 'mike', 'kati'].map(w => `<div>${plq(w)}<p><b>${A.who[w][0]}</b><em>${p.roles[w]}</em><span class="${st[w][2] ? 'ok' : st[w][1] ? 'g' : ''}">${st[w][0]}</span></p></div>`).join('')}</div></section><section class="z3 zo">${box}</section>`, 'page') }); live(); stage.classList.add('done');
     },
     // ---------- вилла лично: Андре, Анна, Майк — тот же путь, что во втором дне ----------
     async fold(my, k, still) {   // k: proj — у Андре, est — у Анны
@@ -331,7 +331,7 @@ if (allBuilt() && S().ph === 'day') return go('a9.6'); const t = U.inside, p = p
     const c = U.club, night = S().ph === 'night', st = team(); pic(night ? 'k32' : 'club', night ? {} : { src: img('bg-club') });
     const code = { monica: 'b12.14', andre: 'b12.15', anna: 'b12.16', mike: 'b12.17', kati: 'b12.18' };
     const rows = ['monica', 'andre', 'anna', 'mike', 'kati'].map(w => { const hot = plan ? w === 'monica' : !night && st[w]?.[1], late = !plan && !night && allBuilt(), gone = late && w !== 'monica' && (w === 'kati' ? !!S().gone?.kati : (S().seen?.[w] || 0) > 0), sub_ = late && w === 'monica' ? U.charge.st : !late && !plan && !night && st[w]?.[2] ? st[w][0] : A.roles[w];
-      return `<button class="row ${hot ? 'on' : 'kn'}" ${plan ? w === 'monica' ? 'data-b="0"' : 'data-toast3="first"' : night ? `data-go="${code[w]}"` : `data-act="visit:${w}"`}>${face(w)}<div><b>${A.who[w][0]}</b><span>${sub_}</span></div>${hot ? `<i class="go">${c.go}</i>` : `<em>${night || gone ? c.none : c.in_}</em>`}</button>`; }).join('');
+      return `<button class="row ${hot ? 'on' : 'kn'}" ${plan ? w === 'monica' ? 'data-b="0"' : 'data-toast3="first"' : night ? `data-go="${code[w]}"` : `data-act="visit:${w}"`}>${plq(w)}<div><b>${A.who[w][0]}</b><span>${sub_}</span></div>${hot ? `<i class="go">${c.go}</i>` : `<em>${night || gone ? c.none : c.in_}</em>`}</button>`; }).join('');
     paint({ kind: 'club', art: 'd3', menu: plan ? null : 'oasis', html: `<div class="club c3 ${plan ? '' : 'm'}"><h2>${c.title}</h2><p>${plan ? c.plan : night ? c.night : allBuilt() ? c.eve : S().bs.length ? c.build : c.day}</p><div class="rows">${rows}</div></div>` });
   }
 

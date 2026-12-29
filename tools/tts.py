@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Озвучка через ElevenLabs (запускается в GitHub Actions; ключ — секрет ELEVENLABS_API_KEY).
+"""Озвучка через ElevenLabs или Fish Audio (запускается в GitHub Actions; ключ — секрет ELEVENLABS_API_KEY или FISH_API_KEY).
+Сервис выбирается в voice/voices.json: "_provider": "fish" и "_model": "s2.1-pro", голоса — ID из fish.audio/m/<ID>.
 Делает только новые и изменённые реплики: assets/voice/<ключ>.mp3 и manifest.json (ключ → хэш текста)."""
 import json, os, sys, time, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEY = os.environ.get('ELEVENLABS_API_KEY', '').strip()
-if not KEY: sys.exit('нет секрета ELEVENLABS_API_KEY')
-D = json.load(open(os.path.join(R, 'voice', 'lines.json'))); OUT = os.path.join(R, 'assets', 'voice'); os.makedirs(OUT, exist_ok=True)
+D = json.load(open(os.path.join(R, 'voice', 'lines.json'))); FISH = D.get('provider') == 'fish'
+SECRET = 'FISH_API_KEY' if FISH else 'ELEVENLABS_API_KEY'; KEY = os.environ.get(SECRET, '').strip()
+if not KEY: sys.exit('нет секрета ' + SECRET)
+OUT = os.path.join(R, 'assets', 'voice'); os.makedirs(OUT, exist_ok=True)
 MP = os.path.join(OUT, 'manifest.json'); M = json.load(open(MP)) if os.path.exists(MP) else {}
 SET = {'stability': .5, 'similarity_boost': .8, 'style': .25, 'use_speaker_boost': True}
 todo = [x for x in D['lines'] if M.get(x['id']) != x['hash'] or not os.path.exists(os.path.join(OUT, x['id'] + '.mp3'))]
 print(f'нужно озвучить: {len(todo)} из {len(D["lines"])}, символов {sum(len(x["text"]) for x in todo)}')
 done = fail = 0
 for x in todo:
-    body = json.dumps({'text': x['text'], 'model_id': D['model'], 'voice_settings': SET}).encode()
+    if FISH: body, url, hd = json.dumps({'text': x['text'], 'reference_id': x['voice'], 'format': 'mp3', 'mp3_bitrate': 128, 'latency': 'normal'}).encode(), \
+        'https://api.fish.audio/v1/tts', {'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'model': D['model']}
+    else: body, url, hd = json.dumps({'text': x['text'], 'model_id': D['model'], 'voice_settings': SET}).encode(), \
+        f'https://api.elevenlabs.io/v1/text-to-speech/{x["voice"]}?output_format=mp3_44100_128', {'xi-api-key': KEY, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'}
     for attempt in range(4):
-        req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{x["voice"]}?output_format=mp3_44100_128', body,
-                                     {'xi-api-key': KEY, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})
+        req = urllib.request.Request(url, body, hd)
         try:
             with urllib.request.urlopen(req, timeout=120) as r: audio = r.read()
             open(os.path.join(OUT, x['id'] + '.mp3'), 'wb').write(audio); M[x['id']] = x['hash']; done += 1; print('ok', x['id'], x['who'], len(audio)); break

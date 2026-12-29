@@ -3,7 +3,7 @@
 import json, re, hashlib, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICES = json.load(open(os.path.join(R, 'voice', 'voices.json')))
-MODEL = VOICES.pop('_model', 'eleven_multilingual_v2')
+MODEL = VOICES.pop('_model', 'eleven_multilingual_v2'); PROVIDER = VOICES.pop('_provider', 'eleven')   # eleven | fish
 d = json.load(open(os.path.join(R, 'scenario', 'day1.json'))); T = json.load(open(os.path.join(R, 'locales', 'ru.json'))); U = json.load(open(os.path.join(R, 'locales', 'ui.ru.json')))
 SKIP_KINDS = {'gift', 'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'flight', 'club', 'map', 'note', 'endcard', 'dawn', 'tour', 'villa', 'key', 'lift', 'door', 'floors', 'reply'}
 STY = ['lagoon', 'flamingo', 'pearl', 'neon', 'graphite']
@@ -37,6 +37,6 @@ for x in L: x['hash'] = hashlib.sha1((MODEL + x['voice'] + x['text']).encode()).
 # Без команды новые и изменённые реплики ждут в voice/todo.json, а старый список не трогаем.
 P = os.path.join(R, 'voice', 'lines.json'); old = {x['id']: x['hash'] for x in json.load(open(P))['lines']} if os.path.exists(P) else {}
 todo = [x for x in L if old.get(x['id']) != x['hash']]
-if os.environ.get('VOICE'): json.dump({'model': MODEL, 'lines': L}, open(P, 'w'), ensure_ascii=False, indent=1); todo = []
+if os.environ.get('VOICE'): json.dump({'provider': PROVIDER, 'model': MODEL, 'lines': L}, open(P, 'w'), ensure_ascii=False, indent=1); todo = []
 json.dump([{'id': x['id'], 'who': x['who'], 'text': x['text']} for x in todo], open(os.path.join(R, 'voice', 'todo.json'), 'w'), ensure_ascii=False, indent=1)
 print(f'озвучка: реплик {len(L)}, ждут голоса {len(todo)}')

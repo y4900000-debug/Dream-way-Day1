@@ -846,3 +846,27 @@ button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 /* заголовок магазина остаётся сверху: товары не заезжают под кнопки Telegram */
 .co-page.scroll .co-head{position:sticky;top:-72px;z-index:6}.co-page.scroll .co-head:before{content:"";position:absolute;z-index:-1;left:-240px;right:-240px;top:calc(-14px - var(--t));bottom:-10px;background:#0b1325}
 .co-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.co-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}#coast .g3 .co-card .co-pr{font-size:26px}#coast .g3 .co-card .co-pr em{display:none}#coast .g3 .co-card .co-pr.cs em{display:none}
+/* 29.12: деньги по смыслу экрана, сообщения на часах поверх руки без луча, планшет из инвентаря */
+#head.nomoney .ac{display:none}#head.oasisonly [data-ac=me]{display:none}
+.hc:before,.hc.h-mike:before,.wray{display:none!important}
+.holo2:not(.nowr) .hc{bottom:300px;transform-origin:60% 100%}
+.w3 .wc{top:330px}
+#stage[data-id="d5.15a"] [data-tab=inventory]{animation:tblink 1s ease-in-out infinite}@keyframes tblink{50%{filter:brightness(1.6) drop-shadow(0 0 12px #ffd76a)}}
+.pic>.vfx{z-index:1}.pic.vl:after{inset:76% 0 0}
+.rpl.tour .rcard{margin-top:calc(250px + var(--t))}.rcard>.vfx{z-index:1}.rpl.tour .rbox h4{margin-bottom:4px}
+[data-kind=villa] #shade,[data-kind=key] #shade,[data-kind=reply] #shade{background:linear-gradient(transparent 62%,rgba(5,10,20,.55))!important}
+.k-villa>.loct{position:absolute;left:0;right:0;top:calc(190px + var(--t));z-index:3}
+#stage[data-art="it-tablet"] #board>*{width:430px;height:250px;object-fit:contain;padding:10px}
+[data-kind=reply] #bg{background:radial-gradient(120% 80% at 50% 30%,#1c3550,#081222)}
+.rpl.tour .rcard{margin:calc(250px + var(--t)) -6px auto}
+/* персонаж в нижнем поле — в полроста, в наряде дня, с живым лицом */
+.talk .face,.talk2 .face,.d3tk .face{width:178px;height:262px;align-self:flex-end;margin:-96px 0 -14px -6px;border:none;background:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);flex:none}
+.talk .face img,.talk .face canvas,.talk2 .face img,.talk2 .face canvas,.d3tk .face img,.d3tk .face canvas{width:150%;left:-25%;top:0}
+.talk,.talk2,.d3tk{position:relative;overflow:visible}
+.talk .face,.talk2 .face,.d3tk .face,.d3foot .d3tk .face{width:178px;height:250px;margin:-74px 0 -14px -6px}
+.d3tk{height:auto;min-height:190px;align-items:flex-end}
+.mtaxi{position:absolute;z-index:6;width:96px;height:64px;padding:0;background:none;border:none;transform:translate(-50%,-50%) scale(.6);filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(120,230,255,.6))}.mtaxi img{width:100%;height:100%;object-fit:contain;transform:scaleX(var(--r))}
+.rbh{display:flex;align-items:center;gap:16px}.rbh img{width:92px;height:92px;object-fit:cover;border:1.5px solid var(--line);background:#14213a}.rbh h4{text-align:left}
+.scn.s-robothi .scene-p{bottom:150px}.scn.s-robothi .scene-p .say{text-align:left}
+.scn.s-robothi>.acts{position:absolute;left:20px;right:20px;bottom:40px;display:flex;flex-direction:row;gap:14px}.scn.s-robothi>.acts .btn{flex:1}
+.scn.s-robothi .scene-p{bottom:262px}.scn.s-robothi>.acts{bottom:160px}

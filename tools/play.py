@@ -54,6 +54,9 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         await p.locator(f'#body [data-b="{k}"],#board [data-b="{k}"]').first.click()
         try: await p.wait_for_function(f'__game.id!=={i!r} || document.querySelector("#over.on")', timeout=15000)
         except Exception: errs.append(f'{i}: не ушли дальше'); break
+        if i == 'd5.15a':   # планшет достают из инвентаря
+            await p.wait_for_selector('#over.on'); await p.locator('#over [data-item=tablet]').click(); await p.locator('#over [data-activate=tablet]').click()
+            await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000)
         if i == 'd5.22e': await p.wait_for_timeout(1200)
         if await p.locator('#coast.on').count():   # робот открыл магазин: выходим, вечер продолжается
             await p.evaluate('__game.coast.back()'); await p.wait_for_timeout(300)
