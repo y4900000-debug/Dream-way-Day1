@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=f6b17781';
-import { START, go, clock, pathTo } from './engine.js?v=f6b17781';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=f6b17781';
-import * as VF from './villafx.js?v=f6b17781';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=f6b17781';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=f6b17781';
-import { initCoast } from './coast.js?v=f6b17781';
-import * as FX from './fx.js?v=f6b17781';
-import { initDay3 } from './day3.js?v=f6b17781';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=78061514';
+import { START, go, clock, pathTo } from './engine.js?v=78061514';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=78061514';
+import * as VF from './villafx.js?v=78061514';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=78061514';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=78061514';
+import { initCoast } from './coast.js?v=78061514';
+import * as FX from './fx.js?v=78061514';
+import { initDay3 } from './day3.js?v=78061514';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'f6b17781'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '78061514'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -262,7 +262,7 @@ function styleShow() {
   r.querySelector('.trk').style.transform = `translateX(${-i * 780}px)`; r.querySelectorAll('.sty').forEach((e, j) => e.classList.toggle('on', i === j)); r.querySelectorAll('.dots button').forEach((e, j) => e.classList.toggle('on', i === j));
   const inf = r.querySelector('.sinf'); inf.innerHTML = `<b>${x[0]}</b><em>${x[1]}</em><span>${x[2]}</span>`; inf.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380 / speed);
   r.querySelector('.rp').textContent = `${rep + 1} / 3`; r.querySelector('[data-rep="-1"]').disabled = rep === 0; r.querySelector('[data-rep="1"]').disabled = rep === 2;
-  const read = readSt.has(st.style); r.querySelector('.stl').classList.toggle('read', read); r.querySelector('.stl>.acts').classList.toggle('no', st.style !== 'lagoon' || !read);   // выбрать можно только виллу участка №1
+  const read = readSt.has(st.style); r.querySelector('.stl').classList.toggle('read', read); r.querySelector('.stl>.acts').classList.toggle('no', st.style !== 'lagoon');   // выбрать можно только виллу участка №1
 }
 function style(v) { const i = v[0] === '=' ? +v.slice(1) : (STYLES.indexOf(st.style) + +v + 5) % 5; if (STYLES[i] === st.style) return; st = { ...st, style: STYLES[i] }; rep = 0; save(); haptic('light'); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); pre(img('render-' + STYLES[(i + 1) % 5])); }
 async function keepStyle() { const my = ++token; haptic('light'); await type($('#body .talk .say'), sub(U.styleNo)); if (my !== token) return; await wait(1100); if (my === token && stage.dataset.kind === 'styles') style('=' + STYLES.indexOf('lagoon')); }

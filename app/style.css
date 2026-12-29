@@ -780,7 +780,7 @@ body:has(.ac.hit) #snd{opacity:0;pointer-events:none}
 /* кнопки всегда внизу, под репликой */
 :is(.k-folder,.k-slots,.k-estimating,.k-estimate,.k-stylepick,.k-launch,.k-projectwork,.k-projectready) .sec{bottom:42px}
 :is(.k-folder,.k-stylepick) .sec>.pager{display:none}
-.stl>.acts{margin:0 20px}.stl>.acts.no{visibility:hidden}.sec>.acts{min-height:92px;justify-content:flex-end}
+.stl>.acts{margin:0 20px}.stl>.acts.no{visibility:hidden}.stl.read>.acts .btn{animation:nudge 1.4s infinite}.sec>.acts{min-height:92px;justify-content:flex-end}
 /* пять проектов или смет: квадратные картинки */
 .sls{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
@@ -880,7 +880,7 @@ button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 .deal.ok{background:#0f2a24;border-color:rgba(86,224,160,.7)}.dealsv{bottom:170px}
 .glass.inf{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.glass.inf>.row3{flex:none;height:300px}
 .sh.nw .sp2 img{opacity:1;animation:drop .9s .3s both cubic-bezier(.3,1.4,.5,1)}.sh.nw{animation:nwb 1.2s 1.3s ease-in-out infinite}@keyframes nwb{0%,100%{box-shadow:none}50%{box-shadow:inset 0 0 0 4px #ffe9a8,0 0 40px rgba(255,217,102,.8)}}
-.stl .pager .pg[disabled]{opacity:.3}.stl.read .ar{animation:nudge 1.4s infinite;border-color:#ffe9a8}.stl>.acts.no{visibility:hidden}
+.stl .pager .pg[disabled]{opacity:.3}.stl.read .ar{animation:nudge 1.4s infinite;border-color:#ffe9a8}.stl>.acts.no{visibility:hidden}.stl.read>.acts .btn{animation:nudge 1.4s infinite}
 .pwin{position:absolute;left:20px;right:20px;top:calc(270px + var(--t));height:calc(100% - var(--t) - 640px);max-height:820px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 14px 44px rgba(0,0,0,.6)}.pwin .trk img{width:740px}
 .plt.sw .pchip{top:calc(290px + var(--t))}.plt.sw .swb{top:calc(var(--t) + 270px + min(100% - var(--t) - 640px,820px)/2 - 64px)}
 .plt .talk2,.ste .talk2{min-height:200px}.talk2 h4:empty{display:none}

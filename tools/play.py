@@ -29,7 +29,7 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         kind = await p.evaluate('__game.story.nodes[__game.id].kind')
         if kind == 'styles':          # листаем, открываем описание, выбираем
             for _ in range(pick.randrange(4)): await p.locator('#body .ar.r').click()
-            await p.locator('#body [data-rep="1"]').click()
+            for _ in range(2): await p.locator('#body [data-rep="1"]').click(); await p.wait_for_timeout(150)   # три реплики Андре — потом можно выбрать
             await p.locator('#body .sty.on').click(); await p.wait_for_timeout(200)
             if await p.evaluate("__game.st.style!=='lagoon'"):   # чужой участок: кнопки выбора нет, возвращаемся к «Изумрудной лагуне»
                 if await p.locator('#body [data-pickst]').count() or await p.locator('#body .stl>.acts .btn').is_visible(): errs.append(f'{i}: можно выбрать чужой стиль')
