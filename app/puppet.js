@@ -1,15 +1,19 @@
 // Живые персонажи: картинка остаётся той же, шейдер чуть сдвигает её точки — дыхание, голова, веки и губы под текст.
 // Координаты — в точках картинки npc-*.webp. mouth: центр и полуширина рта, curve — насколько уголки выше середины, tilt — наклон, chin — низ подбородка, open — раскрытие.
 const RIG = {
-  monica: { mouth: [209, 158, 13.5], curve: 2, tilt: .11, chin: 179, open: 5.6, eyes: [193.5, 119.5, 11, 5.2, 228, 124, 7.5, 4.6], neck: [196, 190], head: [205, 115, 62], arm: 0, hair: 0, gap: 3.2, glow: 1, tap: [0, 0, 0, 0] },
+  monica: { mouth: [225, 140, 13], curve: 3, tilt: .1, chin: 157, open: 5.4, eyes: [213, 107, 10.5, 5, 242, 108, 7.5, 4.5], neck: [217, 173], head: [214, 104, 58], arm: 0, hair: 0, gap: 3, glow: .6, tap: [0, 0, 0, 0] },
   andre: { mouth: [285, 149.5, 17], curve: 4, tilt: 0, chin: 173, open: 6.2, eyes: [268, 113, 10, 4.5, 299, 113, 8, 4.5], neck: [272, 178], head: [278, 115, 66], arm: 7, hair: 0, gap: 1.5, glow: 0 },
   anna: { mouth: [265, 171.3, 13], curve: 1, tilt: .03, chin: 194, open: 6.5, eyes: [250, 139, 10, 4.5, 281, 139, 8, 4.5], neck: [246, 202], head: [250, 135, 70], arm: 0, hair: 2.5, gap: 3.2, glow: .5 },
   mike: { mouth: [226, 168, 17.5], curve: 7, tilt: .02, chin: 190, open: 6, eyes: [0, 0, 0, 0, 0, 0, 0, 0], neck: [222, 198], head: [222, 125, 68], arm: 0, hair: 0, gap: 3, glow: 0 },
   kati: { mouth: [281, 183.4, 18], curve: 12, tilt: .04, chin: 204, open: 6, eyes: [266, 138, 12, 5, 0, 0, 0, 0], neck: [282, 212], head: [282, 150, 72], arm: 0, hair: 3, gap: 4.5, glow: 0 },
 };
 // образы на другие дни: лицо чуть иначе стоит в кадре, поэтому у них свои точки
-const M2 = { ...RIG.monica, mouth: [239, 167, 11.6], curve: 4, tilt: .1, chin: 184, eyes: [226, 133, 8.5, 4.5, 253, 135.5, 6, 4.5], glow: .3, tap: [0, 0, 0, 0] };
-RIG['monica-2'] = { ...M2, tap: [294, 284, 14, 2] }; RIG['monica-3'] = RIG['monica-4'] = RIG['monica-5'] = M2;
+// новые образы iМоники 29.12: у каждого своё положение лица
+const MO = (m, c, e, nk, hd) => ({ ...RIG.monica, mouth: m, chin: c, eyes: e, neck: nk, head: hd });
+RIG['monica-2'] = MO([222, 142, 12.5], 157, [208, 110, 10.5, 5, 237, 111, 7.5, 4.5], [215, 176], [212, 108, 58]);
+RIG['monica-3'] = MO([232, 155, 12.5], 171, [215, 120, 10.5, 5, 243, 122, 7.5, 4.5], [214, 187], [222, 118, 58]);
+RIG['monica-4'] = MO([238, 173, 12.5], 187, [222, 138, 10.5, 5, 250, 138, 7.5, 4.5], [220, 200], [230, 135, 58]);
+RIG['monica-5'] = MO([220, 140, 12.5], 157, [208, 110, 10.5, 5, 238, 110, 7.5, 4.5], [208, 176], [210, 108, 58]);
 RIG['andre-2'] = { ...RIG.andre, mouth: [286, 149.5, 15], curve: 3.4, chin: 179, eyes: [268, 114, 9.5, 4.2, 300, 113, 8, 4.2] };
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D img;uniform vec2 size,neck;uniform vec3 mouth,head;uniform vec4 e1,e2,k,tap;uniform float t,talk,blink,nod,arm,hair,glow,gap;

@@ -870,3 +870,21 @@ button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 .scn.s-robothi .scene-p{bottom:150px}.scn.s-robothi .scene-p .say{text-align:left}
 .scn.s-robothi>.acts{position:absolute;left:20px;right:20px;bottom:40px;display:flex;flex-direction:row;gap:14px}.scn.s-robothi>.acts .btn{flex:1}
 .scn.s-robothi .scene-p{bottom:262px}.scn.s-robothi>.acts{bottom:160px}
+/* 29.12 вечер: одна кнопка «Назад» у Telegram, листалка на месте, Дела с «Выполнить», полка без надписей */
+.tg .notg{display:none!important}
+.cab .pager .pg[disabled]{opacity:.3;pointer-events:none}.cab .pager .fwd.wait{opacity:.32;pointer-events:none;background:var(--ink);color:var(--gold);animation:none}.cab .pager .fwd.gone{visibility:hidden;animation:none}
+#head .pl.hl,#head .ac.hl{animation:hlh 1s ease-in-out infinite;z-index:3}@keyframes hlh{0%,100%{box-shadow:0 0 0 0 rgba(255,217,102,0);border-color:var(--line)}50%{box-shadow:0 0 0 6px rgba(255,217,102,.55),0 0 46px rgba(255,217,102,.9);border-color:#ffe9a8}}
+.tm4{height:100%;display:flex;justify-content:center;align-items:center;gap:22px;padding:18px 16px;background:rgba(11,20,38,.9);border:1.5px solid var(--line)}.tm4>div{display:flex;flex-direction:column;align-items:center;gap:8px}.tm4 .face{width:150px;height:200px;border:2px solid var(--gold)}.tm4 b{font:700 26px/1 Manrope;color:var(--cream)}
+.two-tabs button{flex:1;text-align:center;border:1.5px solid rgba(138,147,166,.6);color:var(--dim);padding:10px;font-size:28px;background:none}.two-tabs button.on{border-color:var(--line);color:var(--gold)}
+.dls{display:flex;flex-direction:column;gap:16px}.rw{display:flex;align-items:center;gap:16px}.rw .dgo{margin-left:auto;min-height:0;height:72px;padding:0 30px;width:auto;font-size:28px}.done .rw .btn.dgo{animation:nudge 1.4s .4s infinite}.rw b.dgo{color:var(--ok);font:700 28px/72px Manrope}
+.deal.ok{background:#0f2a24;border-color:rgba(86,224,160,.7)}.dealsv{bottom:170px}
+.glass.inf{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.glass.inf>.row3{flex:none;height:300px}
+.sh.nw .sp2 img{opacity:1;animation:drop .9s .3s both cubic-bezier(.3,1.4,.5,1)}.sh.nw{animation:nwb 1.2s 1.3s ease-in-out infinite}@keyframes nwb{0%,100%{box-shadow:none}50%{box-shadow:inset 0 0 0 4px #ffe9a8,0 0 40px rgba(255,217,102,.8)}}
+.stl .pager .pg[disabled]{opacity:.3}.stl.read .ar{animation:nudge 1.4s infinite;border-color:#ffe9a8}.stl>.acts.no{visibility:hidden}
+.pwin{position:absolute;left:20px;right:20px;top:calc(270px + var(--t));height:calc(100% - var(--t) - 640px);max-height:820px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 14px 44px rgba(0,0,0,.6)}.pwin .trk img{width:740px}
+.plt.sw .pchip{top:calc(290px + var(--t))}.plt.sw .swb{top:calc(var(--t) + 270px + min(100% - var(--t) - 640px,820px)/2 - 64px)}
+.plt .talk2,.ste .talk2{min-height:200px}.talk2 h4:empty{display:none}
+/* Андре в нижнем поле: рука целиком, текст чуть уже */
+:is(.talk,.talk2,.d3tk) .face.f-andre{width:236px;margin-right:-22px}:is(.talk,.talk2,.d3tk) .face.f-andre :is(img,canvas){width:118%;left:-10%}
+/* длинный заголовок окна («Проект «Изумрудная лагуна»») в одну строку */
+.sec .ttl span,.loct .ttl span{white-space:nowrap;font-size:36px}.sec .ttl i,.loct .ttl i{width:46px}

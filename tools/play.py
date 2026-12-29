@@ -43,13 +43,25 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         if kind == 'tour':
             for _ in range(3): await p.locator('#body .ar.r').click(); await p.wait_for_timeout(150)
         if kind in ('cab', 'shelf') and pick.random() < .08 and await p.locator('[data-tab=inventory].op').count():
-            await p.locator('[data-tab=inventory]').click(); await p.wait_for_selector('#over.on'); await p.locator('#over [data-close]').click()
+            await p.locator('[data-tab=inventory]').click(); await p.wait_for_selector('#over.on'); await p.evaluate('__game.back()')
         n = await p.evaluate('[...document.querySelectorAll("#body [data-b],#board [data-b]")].filter(e=>e.offsetParent).map(e=>+e.dataset.b).filter(b=>__game.story.nodes[__game.id].buttons[b].to!=="LOCK")')
         n = sorted(set(n))
+        if not n and i == '2.6':   # вместо кнопки мигает вкладка «Дела»
+            await p.locator('[data-tab=deals]').click(); await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000); continue
+        if not n and i == '9.2':   # часы не активированы: активируем в инвентаре
+            await p.locator('[data-tab=inventory]').click(); await p.wait_for_selector('#over.on'); await p.locator('#over [data-item=watch]').click(); await p.locator('#over [data-activate=watch]').click()
+            await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000); continue
+        if not n and await p.evaluate('(()=>{const n=__game.story.nodes[__game.id];return n.kind==="shelf"||n.buttons.length===1&&document.querySelector("#body .acts")&&!document.querySelector("#body [data-b]")})()'):
+            if kind == 'shelf' and pick.random() < .5:   # смотрим новый предмет и закрываем карточку — история идёт дальше
+                await p.locator('#body .sh.nw').click(); await p.wait_for_selector('#over.on .cardv'); await p.locator('#over [data-uncard]').click()
+            else: await p.evaluate('__game.back()')   # верхняя кнопка «Назад» Telegram
+            await p.wait_for_function(f'__game.id!=={i!r}', timeout=9000); continue
         if not n:
             if await p.evaluate('__game.story.nodes[__game.id].buttons[0].to') and (await p.evaluate(f'document.querySelector("#stage").dataset.id'))==i and kind in ('lift','girl'):
                 await p.wait_for_function(f'__game.id!=={i!r}', timeout=15000); continue
             errs.append(f'{i}: нет кнопок'); break
+        if kind == 'map' and i in ('d5.1', 'd5.13', 'd5.18'):   # такси само летит по карте и входит
+            await p.wait_for_function(f'__game.id!=={i!r}', timeout=15000); continue
         k = pick.choice(n)
         await p.locator(f'#body [data-b="{k}"],#board [data-b="{k}"]').first.click()
         try: await p.wait_for_function(f'__game.id!=={i!r} || document.querySelector("#over.on")', timeout=15000)

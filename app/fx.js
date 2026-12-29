@@ -44,10 +44,14 @@ async function dawn(body, my) {
 export async function leave(n, i, body, U) {
   const id = n.id;
   if (n.kind === 'lift') {   // двери разъезжаются, камера входит в кабину, двери закрываются
-    const l = body.querySelector('.lft'); l.classList.add('open'); haptic('heavy'); await wait(1500); l.classList.add('in'); await wait(1300); haptic('light'); l.classList.add('shut'); await wait(1000); return veil('#000', 450, 300);
+    // двери разъехались — камера входит в кабину целиком, до темноты, и лифт сразу едет вверх
+    const l = body.querySelector('.lft'), c = l.querySelector('.cvr'); l.classList.add('open'); haptic('heavy'); await wait(1400);
+    const m0 = getComputedStyle(c).transform; haptic('light');
+    await anim(c, [{ transform: m0, filter: 'brightness(1)' }, { transform: 'translate(-50%,-50%) scale(2.6)', filter: 'brightness(.75)', offset: .45 }, { transform: 'translate(-50%,-50%) scale(7)', filter: 'brightness(0)' }], { d: 1900, e: 'cubic-bezier(.45,0,.6,1)' });
+    return veil('#000', 150, 300);
   }
-  if (id === 'd5.5') { const m = S.querySelector('#npc')?.firstElementChild; [...body.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(400), fill: 'forwards' }));   // Майк уходит в сторону, а не исчезает
-    if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(90px,-8px) rotate(1deg)', offset: .2 }, { transform: 'translate(200px,0)', offset: .4 }, { transform: 'translate(320px,-8px) rotate(1deg)', offset: .6 }, { transform: 'translate(450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(600px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.getAnimations().forEach(a => a.cancel()); m.style.opacity = 0; } return; }
+  if (id === 'd5.5') { const m = S.querySelector('#npc')?.firstElementChild; [...body.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(400), fill: 'forwards' }));   // Майк уходит влево, лицом вперёд, а не исчезает
+    if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(-90px,-8px) rotate(-1deg)', offset: .2 }, { transform: 'translate(-200px,0)', offset: .4 }, { transform: 'translate(-320px,-8px) rotate(-1deg)', offset: .6 }, { transform: 'translate(-450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(-620px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.getAnimations().forEach(a => a.cancel()); m.style.opacity = 0; } return; }
   if (id === 'd5.24a' || id === 'd5.24b') {   // робот закончил наливать и отъезжает в сторону с бутылкой (чайником)
     const k = id === 'd5.24a' ? 'wine' : 'tea', sc = body.querySelector('.scn'); if (!sc) return;
     const L = document.createElement('div'); L.className = 'lv rob'; L.innerHTML = `<img src="${img('bg-robot' + k + '-p')}" alt=""><img class="rb" src="${img('robot-' + k)}" alt="">`; sc.prepend(L);

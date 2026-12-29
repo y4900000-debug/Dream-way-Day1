@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=64570ddb';
-import { START, go, clock, pathTo } from './engine.js?v=64570ddb';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=64570ddb';
-import * as VF from './villafx.js?v=64570ddb';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=64570ddb';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=64570ddb';
-import { initCoast } from './coast.js?v=64570ddb';
-import * as FX from './fx.js?v=64570ddb';
-import { initDay3 } from './day3.js?v=64570ddb';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=f6b17781';
+import { START, go, clock, pathTo } from './engine.js?v=f6b17781';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=f6b17781';
+import * as VF from './villafx.js?v=f6b17781';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=f6b17781';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=f6b17781';
+import { initCoast } from './coast.js?v=f6b17781';
+import * as FX from './fx.js?v=f6b17781';
+import { initDay3 } from './day3.js?v=f6b17781';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '64570ddb'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'f6b17781'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -125,16 +125,21 @@ function npcBox() { const e = $('#npc'), w = e.dataset.who, b = BOX[w]; if (!b) 
 
 // ---------- показ экрана ----------
 const ctx = n => { const ids = story.scenes.find(s => s.n === n.scene).nodes, i = ids.indexOf(n.id), cabs = ids.filter(x => story.nodes[x].kind === 'cab' && story.nodes[x].who === n.who);
-  return { s: st, H, sub, hl, quiet: !speak(n), canBack: hist.length > 0 || !!corridor(n.id), pads: ids.filter(x => story.nodes[x].kind === 'pad2'), pos: cabs.indexOf(n.id) + 1, len: cabs.length,
+  const h = story.nodes[hist.at(-1)?.[0]], prevOk = !!h && h.kind === 'cab' && h.who === n.who && h.scene === n.scene;   // ‹ листает реплики только внутри одного кабинета
+  return { s: st, H, sub, hl, prevOk, quiet: !speak(n), canBack: hist.length > 0 || !!corridor(n.id), pads: ids.filter(x => story.nodes[x].kind === 'pad2'), pos: cabs.indexOf(n.id) + 1, len: cabs.length,
     prev: n.kind === 'phone' ? ids.slice(0, i).filter(x => story.nodes[x].kind === 'phone' && story.nodes[x].art === n.art).slice(-2) : [] }; };
 let last = null;   // предыдущий экран: если вид тот же, меняется только текст, без затемнения
+const STILL = new Set(['cab', 'launch', 'projectwork', 'projectready', 'folder', 'slots', 'estimating', 'estimate', 'stylepick']);
 const CALM = new Set(['boarding', 'flight', 'map', 'lift', 'girl', 'holo', 'endcard', 'dawn', 'scene', 'villa', 'key', 'gear', 'ship', 'build', 'tour', 'plots', 'site', 'reply']);
 const bgu = k => k.startsWith('d3/') ? `assets/${k}.webp` : img('bg-' + k);   // адрес фона
 const ready = u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); };
 // часы: если игрок не включил их сам, вечером их активирует iМоника
-const wakeText = n => ({ '9.3': 'yes', '9.3b': 'no', '9.4': 'note' })[n.id] && (st.wake || n.id !== '9.4' && !st.watchon) ? { ...n, wk: U.wake[{ '9.3': 'yes', '9.3b': 'no', '9.4': 'note' }[n.id]] } : n;
+// часы: Майк их подарил; если игрок их активировал, iМоника просто напомнит утром, если нет — просит активировать в инвентаре
+// раздел вместо кнопки: на экране 2.6 мигает «Дела», нажатие на вкладку ведёт дальше
+const TABGO = { '2.6': 'deals' };
+const wakeText = n => TABGO[n.id] ? { ...n, buttons: [] } : n.id !== '9.2' ? n : st.watchon ? { ...n, buttons: n.buttons.slice(0, 1) } : { ...n, wk: U.wake.ask, buttons: [] };
 async function show(instant) {
-  const prevKind = last?.kind, my = ++token, n = wakeText(story.nodes[id]), c = ctx(n), b = V.board(n, c), same = last && last.kind === n.kind && last.who === n.who && n.kind === 'cab';
+  const prevKind = last?.kind, my = ++token, n = wakeText(story.nodes[id]), c = ctx(n), b = V.board(n, c), same = last && last.who === n.who && (last.kind === n.kind && n.kind === 'cab' || n.kind !== 'cab' && last.kind !== 'cab' && STILL.has(n.kind) && STILL.has(last.kind));   // тот же персонаж: меняется только текст и окно, без затемнения
   LK.d = id[0] === 'd' ? 2 : 1;
   // фон кабинета и персонаж показываются вместе: ждём, пока обе картинки загрузятся (не дольше 2 с)
   { const bk = V.bg(n, st), w0 = n.kind === 'cab' || n.kind === 'gift' && n.who !== 'system' ? n.who : '';
@@ -146,9 +151,10 @@ async function show(instant) {
   stage.classList.toggle('dim', !cab && !CALM.has(n.kind)); stage.classList.toggle('cabin', cab);
   setNpc(npcW, onsite(n));
   npcBox(); $('#slot').className = cab ? 'on' : '';
-  const body = $('#body'); if (!(n.kind === 'phone' && c.prev.at(-1) === last?.id && phoneAdd(body, n, c))) { body.innerHTML = V.body(n, c); body.className = 'k-' + n.kind + (same ? ' still' : ''); }
+  const body = $('#body'); if (!(n.kind === 'phone' && c.prev.at(-1) === last?.id && phoneAdd(body, n, c))) { if (same) still(body, V.body(n, c)); else body.innerHTML = V.body(n, c); body.className = 'k-' + n.kind + (same ? ' still' : ''); }
   if (n.kind === 'holo' && prevKind === 'holo') body.querySelector('.holo2').classList.add('keep', 'go');
-  head(n); if (n.id !== '0.5') { money('oasis', st.oasis); money('me', st.me); } tabs(n, st); boardIn(b); names(); last = n; save(); tgBack(); $('[data-tab=inventory]')?.classList.toggle('glow', n.id === 'd5.19' || n.id === 'd5.20' || /^5\.(7|8|9[ab]|10)$/.test(n.id) && !st.watchon);
+  head(n); $('#head .pl')?.classList.toggle('hl', n.art === 'hl-pl'); document.querySelectorAll('#head .ac').forEach(e => e.classList.toggle('hl', n.art === 'hl-ac'));
+  if (n.id !== '0.5') { money('oasis', st.oasis); money('me', st.me); } tabs(n, st); boardIn(b); names(); last = n; save(); tgBack(); $('[data-tab=inventory]')?.classList.toggle('glow', n.id === 'd5.19' || n.id === 'd5.20' || /^(5\.(7|8|9[ab]|10)|9\.2)$/.test(n.id) && !st.watchon); for (const [k, v] of Object.entries(TABGO)) $(`[data-tab=${v}]`)?.classList.toggle('glow', n.id === k);
   if (body.querySelector('[data-villa]')) VF.mount(body, k => `assets/d3/${k}.webp`); else VF.stop();   // живая вода на вилле
   for (const x of n.buttons) { const t = story.nodes[x.to]; if (t) preload(t); }
   if (npcW) alive($('#npc img'), npcW); else if (n.who && !['system', 'team'].includes(n.who)) alive(body.querySelector('.talk .face img,.d3tk .face img,.zm .face img'), n.who); mouth('');
@@ -172,6 +178,13 @@ async function show(instant) {
   if (text[n.id + '.b0'] === 'AUTO') press(0);
   if (n.kind === 'map' && !instant) mapFly(n, my);
 }
+// тот же персонаж и то же окно: картинки, которые уже на экране, остаются на месте — без моргания
+function still(body, html) {
+  const t = document.createElement('template'); t.innerHTML = html; const old = new Map();
+  body.querySelectorAll('img').forEach(i => { const k = i.getAttribute('src'); if (i.complete && !old.has(k)) old.set(k, i); });
+  t.content.querySelectorAll('img').forEach(i => { const o = old.get(i.getAttribute('src')); if (!o) return; old.delete(i.getAttribute('src')); o.className = i.className; i.replaceWith(o); });
+  body.replaceChildren(t.content);
+}
 // сообщение на часы поверх любого экрана (день первый, после активации часов)
 function wnote(k) {
   const [who, t, b] = U.wmsg[k], e = document.createElement('div'); e.className = 'd3note'; e.innerHTML = `${V.hand(who)}<div class="d3ans acts"><button class="btn alt">${esc(b)}</button></div>`; stage.append(e); void e.offsetWidth; e.classList.add('on'); ding(); haptic('success'); e.querySelector('.w3').classList.add('go');
@@ -182,7 +195,7 @@ function wnote(k) {
 async function carry(body, instant, my) {
   const box = body.querySelector('.shp'), cs = [...body.querySelectorAll('.cell')], pc = body.querySelector('[data-shp]'), D = 1500;
   if (instant) { cs.forEach((c, i) => { c.classList.add('on'); c.querySelector('span').textContent = `${U.mats[i][2]}/${U.mats[i][2]}`; }); pc.textContent = '100%'; box.style.setProperty('--k', 1); return; }
-  for (let i = 0; i < 5; i++) { const q = U.mats[i][2]; box.querySelector('u img').src = img('m-' + U.mats[i][0]); box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); await wait(D * .62); if (my !== token) return; cs[i].classList.add('cur'); haptic('light'); box.style.setProperty('--k', (i + 1) / 5);
+  for (let i = 0; i < 5; i++) { const q = U.mats[i][2]; box.querySelector('u img').src = img('mx-' + U.mats[i][0]); box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); await wait(D * .62); if (my !== token) return; cs[i].classList.add('cur'); haptic('light'); box.style.setProperty('--k', (i + 1) / 5);
     for (let k = 1; k <= 8; k++) { await wait(D * .38 / 8); if (my !== token) return; cs[i].querySelector('span').textContent = `${Math.round(q * k / 8)}/${q}`; pc.textContent = Math.round((i + k / 8) * 20) + '%'; } cs[i].classList.add('on'); }
   box.classList.remove('go'); haptic('success');
 }
@@ -248,11 +261,13 @@ function styleShow() {
   const r = $('#body'), i = STYLES.indexOf(st.style), x = U.styles[st.style]; if (!r.querySelector('.stl')) return;
   r.querySelector('.trk').style.transform = `translateX(${-i * 780}px)`; r.querySelectorAll('.sty').forEach((e, j) => e.classList.toggle('on', i === j)); r.querySelectorAll('.dots button').forEach((e, j) => e.classList.toggle('on', i === j));
   const inf = r.querySelector('.sinf'); inf.innerHTML = `<b>${x[0]}</b><em>${x[1]}</em><span>${x[2]}</span>`; inf.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380 / speed);
-  r.querySelector('.rp').textContent = `${rep + 1} / 3`; r.querySelector('.stl>.acts').classList.toggle('no', st.style !== 'lagoon');   // выбрать можно только виллу участка №1
+  r.querySelector('.rp').textContent = `${rep + 1} / 3`; r.querySelector('[data-rep="-1"]').disabled = rep === 0; r.querySelector('[data-rep="1"]').disabled = rep === 2;
+  const read = readSt.has(st.style); r.querySelector('.stl').classList.toggle('read', read); r.querySelector('.stl>.acts').classList.toggle('no', st.style !== 'lagoon' || !read);   // выбрать можно только виллу участка №1
 }
 function style(v) { const i = v[0] === '=' ? +v.slice(1) : (STYLES.indexOf(st.style) + +v + 5) % 5; if (STYLES[i] === st.style) return; st = { ...st, style: STYLES[i] }; rep = 0; save(); haptic('light'); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); pre(img('render-' + STYLES[(i + 1) % 5])); }
 async function keepStyle() { const my = ++token; haptic('light'); await type($('#body .talk .say'), sub(U.styleNo)); if (my !== token) return; await wait(1100); if (my === token && stage.dataset.kind === 'styles') style('=' + STYLES.indexOf('lagoon')); }
-function reply(d) { rep = (rep + d + 3) % 3; styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); }
+const readSt = new Set();
+function reply(d) { const r = Math.max(0, Math.min(2, rep + d)); if (r === rep) return; rep = r; if (rep === 2) readSt.add(st.style); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); }
 function openStyle(j) { const f = $('#body .fullst'); if (+j !== STYLES.indexOf(st.style)) return style('=' + j); f.innerHTML = V.fullStyle(st.style); f.hidden = false; f.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 520 / speed, easing: 'cubic-bezier(.16,.9,.3,1)' }); haptic('tap'); }
 function closeStyle() { const f = $('#body .fullst'); f.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 360 / speed, easing: 'ease-in' }).finished.then(() => f.hidden = true); }
 
@@ -261,7 +276,7 @@ let plotAt = 2;
 function plot(v) {
   const r = $('#body'); if (!r.querySelector('.plt.sw')) return;
   const i = v === 'home' ? 2 : Math.max(0, Math.min(4, plotAt + +v)); if (i === plotAt) return; plotAt = i; const P = U.plots.list[i], mid = i === 2;
-  r.querySelector('.trk').style.transform = `translateX(${-i * 780}px)`; r.querySelector('[data-pchip]').textContent = P[1];
+  r.querySelector('.trk').style.transform = `translateX(${-i * 740}px)`; r.querySelector('[data-pchip]').textContent = P[1];
   r.querySelector('.swb.l').disabled = i === 0; r.querySelector('.swb.r').disabled = i === 4;
   r.querySelector('.acts [data-b="0"]').hidden = !mid; r.querySelector('[data-plot=home]').hidden = mid;
   haptic('light'); speak2(mid ? id : 'plot-' + i); type(r.querySelector('.talk2 .say'), mid ? speak(story.nodes[id]) : P[0]);
@@ -288,7 +303,6 @@ async function press(i) {
   if (id === '7.5' && i === 0 && CHANNEL) openTg('https://t.me/' + CHANNEL);
   let [to, s2] = go(b, st); const my = token;
   if (n.kind === 'club' && st.resume?.[id]) to = st.resume[id];   // в кабинет возвращаемся туда, где вышли
-  if (/^9\.3b?$/.test(id) && !st.watchon) { s2 = { ...s2, watchon: true, wake: true }; to = '9.4'; }
   if (n.kind === 'ship' || n.kind === 'build') haptic('light');
   stage.classList.remove('done');
   if (n.kind === 'map') await wait(520);
@@ -319,17 +333,22 @@ async function mapFly(n, my) {
   enter();
 }
 // «Назад» у Андре, Анны и Майка выводит в коридор Клабхауса; дело при этом не сбрасывается: дверь вернёт туда, где вы остановились
+const CORK = new Set(['cab', 'gift', 'deals', 'styles', 'stylepick', 'launch', 'projectwork', 'projectready', 'folder', 'slots', 'estimating', 'estimate', 'ship', 'plots', 'build']);
 function corridor(at) {
-  const n = story.nodes[at]; if (!n || ![22, 23, 24].includes(n.scene) || n.kind === 'club') return null;
-  for (let i = story.order.indexOf(at) - 1; i >= 0; i--) { const m = story.nodes[story.order[i]]; if (m.scene !== n.scene) return null; if (m.kind === 'club') return m.id; }
+  const n = story.nodes[at]; if (!n || !CORK.has(n.kind) || n.scene < 2) return null;
+  for (let i = story.order.indexOf(at) - 1, k = 0; i >= 0 && k < 60; i--, k++) { const m = story.nodes[story.order[i]]; if (m.kind === 'map' || m.kind === 'lift' || m.kind === 'endcard') return null; if (m.kind === 'club') return m.art === 'lift' ? null : m.id; }
   return null;
 }
+// реплика без кнопок: выход в коридор, на полке — дальше по истории
+const exitAt = n => !!n && (V.exitOnly(n) || n.kind === 'shelf');
+function prevMsg() { if (busy && !typing || !hist.length) return; const [p] = hist.at(-1), h = story.nodes[p], n = story.nodes[id]; if (!h || h.kind !== 'cab' || h.who !== n.who) return; token++; typing = null; busy = true; [id, st] = hist.pop(); show(true); }
 async function back() {
   if (d3?.over) { d3.back(); return tgBack(); }
   if (coast.isOpen()) { coast.back(); return tgBack(); }
   if ($('#over .cardv')) return closeCard();
   if ($('#over').classList.contains('on')) return closeOver();
   if (d3?.on) { d3.back(); return tgBack(); }
+  if (exitAt(story.nodes[id])) { if (typing) typing(); if (!busy) { stage.classList.add('done'); press(0); } return; }
   const cor = corridor(id);
   if (cor && !(busy && !typing)) { token++; typing = null; busy = true; st = { ...st, resume: { ...(st.resume || {}), [cor]: id } }; hist = []; id = cor; last = null; closeOver(); await boardOut(null); show(true); save(); return tgBack(); }
   if (!hist.length || busy && !typing) return; token++; typing = null; busy = true; [id, st] = hist.pop(); last = null; await boardOut(V.board(story.nodes[id], ctx(story.nodes[id]))?.key); show(true);
@@ -352,7 +371,7 @@ function openTab(k) { if (!$(`[data-tab=${k}]`).classList.contains('op') || k ==
 function openProj(v, est) { const o = $('#over'); o.innerHTML = est ? V.estCard(v, ...est) : V.projCard(v); o.className = 'on'; haptic('tap'); tgBack(); }
 function closeOver() { $('#over').className = ''; tgBack(); }
 function openCard(k) { const o = $('#over'), d = document.createElement('div'); d.className = 'cardv'; d.innerHTML = V.itemCard(k, st); if (k === 'tablet' && id === 'd5.15a' && !st.padon) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn act" data-activate="tablet">${U.takePad} ›</button>`); if (k === 'key' && ['d5.19', 'd5.20'].includes(id) && !st.keyon) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn act" data-activate="key">${U.activate} ›</button>`), d.querySelector('[data-uncard]')?.classList.add('ghost'); if (k === 'tablet' && d3?.on && d3.hasPad) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn" data-pad3>${U.openPad}</button>`), d.querySelector('[data-uncard]')?.classList.add('alt'); if (!o.classList.contains('on')) { o.innerHTML = ''; o.className = 'on solo'; } o.append(d); haptic('tap'); tgBack(); }
-function closeCard() { const o = $('#over'), d = o.querySelector('.cardv'); d?.remove(); if (o.classList.contains('solo')) closeOver(); }
+function closeCard() { const o = $('#over'), d = o.querySelector('.cardv'); d?.remove(); if (o.classList.contains('solo')) closeOver(); if (d && !d3?.on && story.nodes[id]?.kind === 'shelf' && !busy) { stage.classList.add('done'); press(0); } }   // предмет посмотрели — история идёт дальше
 const openTg = u => { const tg = tgApp(); tg?.initData ? tg.openTelegramLink(u) : window.open(u, '_blank'); };
 let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 1700); haptic('light'); }
 function haptic(k) { const h = window.Telegram?.WebApp?.HapticFeedback; try { k === 'success' ? h?.notificationOccurred('success') : k === 'heavy' ? h?.impactOccurred('heavy') : h?.impactOccurred(k === 'tap' ? 'medium' : 'light'); } catch {} }
@@ -370,10 +389,13 @@ stage.addEventListener('click', e => {
     if ('next' in d) { const k = ((st.trk || 0) + 1) % 3; st = { ...st, trk: k }; save(); music(['deep', 'deep2', 'deep3'][k]); const tk = $('#body .np .trk'); if (tk) tk.textContent = U.tracks[k]; haptic('tap'); return; }
     if (d.activate === 'tablet') { closeCard(); closeOver(); haptic('success'); hist.push([id, st]); id = 'd5.15b'; busy = true; return show(); }
     if (d.activate === 'key') { closeCard(); closeOver(); haptic('success'); hist.push([id, st]); id = 'd5.21'; busy = true; return show(); }
-    if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } setTimeout(() => { if (!st.wake && !d3?.on) wnote('on'); }, 900 / speed); return; }
+    if (d.activate === 'watch') { st = { ...st, watchon: true }; save(); haptic('success'); const cv = e.target.closest('.cardv'); if (cv) { cv.innerHTML = V.itemCard('watch', st); cv.querySelector('.actd')?.classList.add('pop'); } const sh = $('#body [data-item=watch] span'); if (sh) { sh.className = 'st-on'; sh.textContent = U.itemStatus.watchon[0]; } if (id === '9.2' && !d3?.on) { closeCard(); closeOver(); stage.classList.add('done'); busy = false; return press(1); } setTimeout(() => { if (!d3?.on) wnote('on'); }, 900 / speed); return; }
     if (d.item && !e.target.closest('.gft')) return openCard(d.item); if ('uncard' in d) return closeCard();
-    if ('back' in d) return back(); if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }
+    if ('back' in d) return back(); if ('prev' in d) return prevMsg();
+    if (d.dtab) { const box = t.closest('.card')?.querySelector('.dls'); if (!box) return; t.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); box.innerHTML = V.dealList({ ...st, task: st.task.length ? st.task : ['team'] }, d.dtab, 'story' in box.dataset); haptic('light'); return; }
+    if (d.dgo) { closeOver(); if (d.dgo === 'channel' && CHANNEL) openTg('https://t.me/' + CHANNEL); return; } if ('close' in d) return closeOver(); if ('new' in d) return restart(); if ('cont' in d) { closeOver(); busy = true; last = null; return show(); }
     if ('coast' in d) return coast.open();
+    if (d.tab && TABGO[id] === d.tab && !d3?.on) { if (typing) typing(); stage.classList.add('done'); busy = false; return press(0); }
     if (d.tab) return openTab(d.tab); if (d.menu) return d.menu === 'oasis' ? 0 : toast(U.toast.menu); if (d.toast) return toast(U.toast[d.toast]);
     if ('snd' in d) { const k = toggle(); t.classList.toggle('off', k === 2); t.classList.toggle('half', k === 1); return toast(U.music[k]); }
     if (stage.dataset.kind === 'styles') {
@@ -396,11 +418,11 @@ function restore() {
   if (q.has('new') || q.has('s')) return;
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.v === 4 && (story.nodes[d.id] || d.id === 'END' || d.id === 'D3' && d.st?.d3)) { id = d.id; st = { ...START(), ...d.st }; hist = d.hist || []; } } catch {}
 }
-function tgBack() { const b = window.Telegram?.WebApp?.BackButton; try { (d3?.on ? d3.canBack : hist.length || corridor(id)) || $('#over').classList.contains('on') || coast.isOpen() ? b?.show() : b?.hide(); } catch {} }
+function tgBack() { const b = window.Telegram?.WebApp?.BackButton; try { (d3?.on ? d3.canBack : hist.length || corridor(id) || exitAt(story.nodes[id])) || $('#over').classList.contains('on') || coast.isOpen() ? b?.show() : b?.hide(); } catch {} }
 function telegram() {
   const tg = tgApp(); if (!tg) return false;
   try {
-    tg.ready(); tg.expand(); tg.setHeaderColor?.('#0a1220'); tg.setBackgroundColor?.('#0a1220'); if (tg.isVersionAtLeast?.('7.7')) tg.disableVerticalSwipes(); tg.BackButton?.onClick(back);
+    if (tg.initData) stage.classList.add('tg'); tg.ready(); tg.expand(); tg.setHeaderColor?.('#0a1220'); tg.setBackgroundColor?.('#0a1220'); if (tg.isVersionAtLeast?.('7.7')) tg.disableVerticalSwipes(); tg.BackButton?.onClick(back);
     for (const e of ['viewportChanged', 'fullscreenChanged', 'safeAreaChanged', 'contentSafeAreaChanged']) tg.onEvent?.(e, refit);
     if (tg.isVersionAtLeast?.('8.0') && ['ios', 'android', 'android_x'].includes(tg.platform)) { tg.requestFullscreen?.(); tg.lockOrientation?.(); }
   } catch {}
@@ -456,4 +478,4 @@ else if (/^[ab@]/.test(q.get('s') || '')) toDay3(true, q.get('s')); else if (q.h
 if (story.order.indexOf(id) < 12) ['bg-takeoff', 'bg-fly', 'bg-land3', 'bg-land', 'henry'].forEach(k => pre(img(k)));
 // картинка не загрузилась (связь моргнула) — пробуем ещё два раза
 stage.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.getAttribute('src')) return; const n = +(i.dataset.rt || 0); if (n > 2) return; i.dataset.rt = n + 1; setTimeout(() => { if (i.isConnected) i.src = i.getAttribute('src').replace(/[?&]rt=\d+/, '') + (i.getAttribute('src').includes('?') ? '&' : '?') + 'rt=' + (n + 1); }, 700 * (n + 1)); }, true);
-window.__game = { get d3() { return d3; }, get coast() { return coast; }, get id() { return id; }, get st() { return st; }, story, press, snap, snapScene, get done() { return stage.classList.contains('done') && !busy; } };
+window.__game = { get d3() { return d3; }, get coast() { return coast; }, get id() { return id; }, get st() { return st; }, story, press, back, snap, snapScene, get done() { return stage.classList.contains('done') && !busy; } };
