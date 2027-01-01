@@ -35,9 +35,9 @@ export async function after() {}
 // ---------- рассвет: луна уходит, встаёт солнце, наступает день ----------
 async function dawn(body, my) {
   const d = body.querySelector('.dawn'), clk = d.querySelector('.clk'), T = ['05:12', '06:03', '08:00'], ph = k => { S.dataset.ph = k; d.dataset.ph = k; };
-  await wait(500); ph(1); clk.textContent = T[0]; await wait(2600); if (!ok(my)) return;
-  ph(2); clk.textContent = T[1]; haptic('light'); await wait(2800); if (!ok(my)) return;
-  ph(3); clk.textContent = T[2]; haptic('success'); await wait(1700);
+  await wait(250); ph(1); clk.textContent = T[0]; await wait(1200); if (!ok(my)) return;
+  ph(2); clk.textContent = T[1]; haptic('light'); await wait(1300); if (!ok(my)) return;
+  ph(3); clk.textContent = T[2]; haptic('success'); await wait(800);
 }
 
 // ---------- уход с экрана после нажатия ----------

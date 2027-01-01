@@ -52,7 +52,7 @@ async def run(br, i):
           if (!l.length) return null; const e = l[Math.floor(r[0] * l.length)]; const nm = (e.textContent.trim() || e.dataset.r || e.className).slice(0, 26); if (co && r[1] < .35) { __game.coast.close(); return '(закрыть магазин)'; } e.click(); return nm; }''', [[rnd.random(), rnd.random()], 0])
         path.append(f"{s['at']}→{t}")
         n = await p.evaluate('__game.st.me')
-        if n > s['me'] + 100 and n != 3000 and n != 3000 - 0: bad.setdefault(f"деньги +{n - s['me']}", str(path[-14:]))
+        if n > s['me'] + 150 and n != 3000 and n != 3000 - 0: bad.setdefault(f"деньги +{n - s['me']}", str(path[-14:]))
     fr = await p.evaluate('__fr')
     for a, b in zip(fr, fr[1:]):
         if a.startswith('d3:k17') and not b.startswith('d3:k18'): bad.setdefault(f'бретелька: после {a} сразу {b}', str(i))

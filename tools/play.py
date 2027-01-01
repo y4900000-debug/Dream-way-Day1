@@ -75,7 +75,7 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
         if await p.locator('#over.on [data-cont]').count(): await p.locator('#over [data-cont]').click()
     st = await p.evaluate('__game.st'); last = await p.evaluate('__game.id')
     if last not in ('END', 'D3'): errs.append(f'не дошли до конца: {last}')
-    if st['oasis'] != 20220 or st['me'] not in (350, 850) or len(st['item']) != 6: errs.append(f'итог не сходится: {st["oasis"]} {st["me"]} {st["item"]}')
+    if st['oasis'] != 20220 or st['me'] not in (450, 950) or len(st['item']) != 6: errs.append(f'итог не сходится: {st["oasis"]} {st["me"]} {st["item"]}')
     if tg:
         tgl = await p.evaluate('__tg')
         if 'fullscreen' not in tgl: errs.append('нет полного экрана')

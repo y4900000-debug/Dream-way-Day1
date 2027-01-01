@@ -14,7 +14,13 @@ RIG['monica-2'] = MO([222, 142, 12.5], 157, [208, 110, 10.5, 5, 237, 111, 7.5, 4
 RIG['monica-3'] = MO([232, 155, 12.5], 171, [215, 120, 10.5, 5, 243, 122, 7.5, 4.5], [214, 187], [222, 118, 58]);
 RIG['monica-4'] = MO([238, 173, 12.5], 187, [222, 138, 10.5, 5, 250, 138, 7.5, 4.5], [220, 200], [230, 135, 58]);
 RIG['monica-5'] = MO([220, 140, 12.5], 157, [208, 110, 10.5, 5, 238, 110, 7.5, 4.5], [208, 176], [210, 108, 58]);
-RIG['andre-2'] = { ...RIG.andre, mouth: [286, 149.5, 15], curve: 3.4, chin: 179, eyes: [268, 114, 9.5, 4.2, 300, 113, 8, 4.2] };
+RIG['andre-2'] = { ...RIG.andre, mouth: [300, 176, 15], curve: 3.4, chin: 200, eyes: [272, 150, 9.5, 4.2, 308, 149, 8, 4.2], neck: [292, 208], head: [292, 150, 64], arm: 3 };   // 01.01: образ 1 с голограммой
+RIG['anna-2'] = { ...RIG.anna, mouth: [247, 188, 11], chin: 205, eyes: [230, 160, 9, 4, 260, 161, 8, 4], neck: [245, 215], head: [245, 160, 56] };
+RIG['mike-4'] = { ...RIG.mike, mouth: [274, 204, 16], chin: 230, eyes: [255, 172, 9, 4, 287, 171, 8, 4], neck: [272, 240], head: [272, 175, 60] };
+RIG['mike-4h'] = { ...RIG.mike, mouth: [255, 192, 16], chin: 220, eyes: [0, 0, 0, 0, 0, 0, 0, 0], neck: [257, 230], head: [257, 165, 60] };
+RIG.kati = { ...RIG.kati, mouth: [274, 176, 17], curve: 10, chin: 195, eyes: [261, 145, 10, 4.5, 298, 146, 9, 4.5], neck: [278, 215], head: [278, 150, 60] };   // без подмигивания
+RIG['kati-2'] = { ...RIG.kati, mouth: [274, 176, 17], eyes: [262, 145, 10, 4.5, 298, 145, 9, 4.5] };
+RIG['kati-3'] = { ...RIG.kati, mouth: [281, 176, 17], chin: 192, eyes: [270, 142, 10, 4.5, 306, 144, 9, 4.5], neck: [286, 212], head: [286, 148, 58] };
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D img;uniform vec2 size,neck;uniform vec3 mouth,head;uniform vec4 e1,e2,k,tap;uniform float t,talk,blink,nod,arm,hair,glow,gap;
 // k: кривизна, наклон, подбородок, раскрытие рта сейчас

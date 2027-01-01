@@ -909,3 +909,72 @@ button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 .fday{margin-top:4px;padding:16px 20px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid rgba(232,193,90,.25)}
 .fday h5{margin-bottom:6px}
 .frw{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid rgba(201,162,74,.3);padding:12px 4px;color:#dfe5ef}.frw:last-child{border:0}.frw:last-child .sum b{color:var(--gold)}
+/* 01.01: сообщения на часах везде как в апартаментах — одна рука, одна стеклянная карточка над часами */
+.holo2 .wrist{width:620px;left:-60px;right:auto;bottom:230px}
+[data-art^=girl] .holo2 .wrist{bottom:120px}
+.holo2 .hc{left:40px;right:auto;width:600px;top:auto;bottom:540px;min-height:0;transform-origin:30% 120%;color:#f6f7f9;background:linear-gradient(160deg,rgba(168,175,186,.5),rgba(74,80,92,.64));border:2px solid rgba(228,232,238,.72);box-shadow:0 0 44px rgba(205,212,222,.32),inset 0 0 40px rgba(255,255,255,.12);text-shadow:0 1px 5px rgba(0,0,0,.6)}
+.holo2 .hc small{color:#e9ecf0}
+.holo2 .hc .say{font:600 32px/1.3 Manrope}
+[data-art^=girl] .holo2 .hc{bottom:430px}
+.holo2:not(.nowr) .hc{bottom:540px;transform-origin:30% 120%}
+[data-art^=girl] .holo2:not(.nowr) .hc{bottom:430px}
+
+/* голограмма в руке Андре (образ 1) светится */
+#npc>.hglow{pointer-events:none;background:radial-gradient(ellipse 17% 8% at 41% 34%,rgba(140,235,255,.7),rgba(80,200,255,.25) 45%,transparent 72%);mix-blend-mode:screen;animation:hglow 2.4s ease-in-out infinite}
+@keyframes hglow{0%,100%{opacity:.55;filter:brightness(1)}50%{opacity:1;filter:brightness(1.35)}}
+
+#bg img.b-girl2.win{clip-path:inset(0 0 0 100%)}#bg img.b-girl2.win.on{clip-path:inset(0 0 0 46%)}
+#bg img.gcut{transition:opacity .9s;opacity:0;z-index:2}#bg img.gcut.on{opacity:1}
+#bg img.b-girl2.gfull{clip-path:none;opacity:0;transition:opacity 1s;z-index:3}#bg img.b-girl2.gfull.on{opacity:1}
+
+/* лифт в апартаменты: заметная золотая кнопка */
+.liftc{min-height:230px}.liftc span small{font-size:22px;letter-spacing:.12em}.liftc span b{font-size:46px}
+.liftc .go{position:absolute;right:20px;bottom:22px;font:800 30px/1 Manrope;font-style:normal;color:#1a1204;background:linear-gradient(180deg,#f6d67e,#d9a93f);padding:18px 26px;border-radius:40px;box-shadow:0 0 0 0 rgba(242,200,95,.8);animation:liftp 1.6s infinite}
+@keyframes liftp{0%{box-shadow:0 0 0 0 rgba(242,200,95,.75)}70%{box-shadow:0 0 0 22px rgba(242,200,95,0)}100%{box-shadow:0 0 0 0 rgba(242,200,95,0)}}
+/* рассвет быстрее */
+#stage[data-kind=dawn] #bg img{transition:filter 1.2s ease,opacity .6s}#stage[data-kind=dawn] #shade{transition:background 1.2s}.dawn:before,.dawn:after{transition-duration:1.3s}
+
+/* планшет управляющего 01.01: iМоника в полроста, текст правее, листалка ниже текста, команда как везде */
+.tab3 .zm{align-items:stretch;padding:0 16px 0 0;overflow:hidden}.p2.tab3 .zm{min-height:300px}
+.tab3 .zm .face{width:210px;height:auto;align-self:stretch;border:0;border-right:1.5px solid rgba(168,72,108,.7);background:linear-gradient(180deg,#3a1a35,#1b0f24)}
+.tab3 .zm .face img,.tab3 .zm .face canvas{width:190%;left:-45%;top:-2%}
+.tab3 .zm>div{padding:16px 0 12px 8px;justify-content:space-between}
+.tab3 .zm .say,.tab3 .zm .said{font-size:30px;line-height:38px}
+.tab3 .zm .d3pg{margin-top:12px;align-self:flex-end}.tab3 .zm .d3tour.acts{margin-top:12px}
+.p2.tab3.tour .zm{height:auto;min-height:300px}
+.ztm .face img,.ztm .face canvas{width:230%;left:-65%;top:-4%}
+.ztm{gap:12px}.ztm .face{height:170px}
+#board img[src*="/it-"]{object-fit:contain;padding:18px;background:radial-gradient(circle at 50% 55%,rgba(102,229,242,.28),rgba(8,16,32,.95) 70%)}
+#stage[data-art="it-tablet"] #board>*{width:720px;height:322px;padding:18px}
+.tab3 .zm>div{display:flex;flex-direction:column;min-width:0}
+.tab3 .zm .d3tour,.tab3 .zm .d3pg{position:static!important;margin-top:auto;padding-top:10px}
+.p2.tab3 .zm{min-height:330px}
+.p2.tab3 .zm,.p2.tab3.tour .zm{height:auto!important;min-height:360px!important}.tab3 .zm .d3pg{transform:none!important}
+
+/* вилла и ключ 01.01: одна вилла на весь экран, без рамки и второго фона */
+.k-villa .vnight,.k-key .vnight{background:none!important}
+.k-villa .vnight .vpic,.k-key .vnight .vpic{position:absolute;left:0;right:0;top:calc(-186px - var(--t,0px));bottom:-170px;height:auto;margin:0;z-index:-1;-webkit-mask-image:none;mask-image:none}
+.k-villa .vnight .vpic img,.k-key .vnight .vpic img{object-fit:cover!important;object-position:50% 42%!important;filter:none}
+.k-villa .vnight .vpic:before,.k-key .vnight .vpic:before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(rgba(5,10,20,.55),transparent 22%,transparent 50%,rgba(5,10,20,.85) 78%)}
+.k-villa .vnight,.k-key .vnight{justify-content:flex-end}
+.vnight .vpic .lit{opacity:0;transition:opacity 1.6s}
+.vnight.on .vpic .lit,.vnight.lit .vpic .lit,.vnight.kv.on .vpic .lit{opacity:1}
+.vpic .wfall{position:absolute;left:47%;top:33%;width:7%;height:17%;z-index:2;opacity:0;background:repeating-linear-gradient(180deg,rgba(200,240,255,.0) 0 10px,rgba(210,245,255,.55) 10px 14px,rgba(200,240,255,0) 14px 26px);background-size:100% 52px;filter:blur(1px);mix-blend-mode:screen;transition:opacity 1s .8s}
+.vnight.on .wfall,.vnight.lit .wfall{opacity:.9;animation:wfall .7s linear infinite}
+@keyframes wfall{to{background-position:0 52px}}
+.k-key .vnight .kbox{background:rgba(8,14,28,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.k-villa .vnight .vpic,.k-key .vnight .vpic{top:calc(-36px + var(--t,0px));bottom:auto;height:720px}
+.k-villa .vnight .vpic:before,.k-key .vnight .vpic:before{background:linear-gradient(#070b16,transparent 14%,transparent 80%,#070b16)}
+.k-villa .vnight .vpic img,.k-key .vnight .vpic img{object-position:50% 50%!important}
+.vpic .wfall{left:54.5%;top:38%;width:5.6%;height:18%}
+#stage[data-kind=villa],#stage[data-kind=key]{background:#070b16}
+/* выбор из двух ответов: обе кнопки одного цвета, без подсказки «правильного» */
+.acts.two .btn.alt,.hacts .acts.two .btn.alt,.d3ans.two .btn.alt{background:var(--gold);color:#1b1305;box-shadow:none;font-size:29px}
+.vpic .wfall{opacity:0;filter:blur(2px)}.vnight.on .wfall,.vnight.lit .wfall{opacity:.55}
+/* карточка лифта: подпись сверху слева, кнопка снизу на всю ширину */
+.club.wl .liftc{height:300px;min-height:0;flex-direction:column;align-items:stretch;justify-content:space-between}
+.club.wl .liftc span{padding:22px 0 0 26px}
+.club.wl .liftc .go{position:relative;right:auto;bottom:auto;margin:0 22px 22px;text-align:center}
+.club.wl .liftc:after{background:linear-gradient(rgba(5,10,20,.75),transparent 45%,rgba(5,10,20,.6))}
+.club.wl .rows{gap:10px}.club.wl .rows .row{padding-top:10px;padding-bottom:10px}
+.wl2 small{font-size:26px}.wl3 .wl2 .sum em{font-size:26px}
