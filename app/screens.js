@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=4d7eba61';
+import { COST } from './engine.js?v=f139391b';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -60,7 +60,7 @@ export function make(U, T) {
     : isNext(n) || exitOnly(n) || !n.buttons.length ? '<div class="acts"></div>' : n.buttons.length === 2 && !cls
     ? `<div class="acts two">${btn(n, 0, 'alt')}${btn(n, 1)}</div>`
     : `<div class="acts ${cls}">${n.buttons.map((b, i) => btn(n, i, i && cls ? 'alt' : '')).join('')}</div>`;
-  const pager = (n, c) => { if (n.kind !== 'cab') return ''; const end = exitOnly(n) || !isNext(n) && c.pos >= c.len;
+  const pager = (n, c) => { if (n.kind !== 'cab' && n.kind !== 'gift') return ''; const end = exitOnly(n) || !isNext(n) && c.pos >= c.len;
     return `<div class="pager"><button class="pg" data-prev ${c.prevOk ? '' : 'disabled'}>‹</button><span>${c.pos} / ${c.len}</span><button class="pg fwd ${end ? 'gone' : isNext(n) ? '' : 'wait'}" ${isNext(n) ? 'data-b="0"' : 'disabled'}>›</button></div>`; };
   const say = '<div class="say"></div>';
   const title = t => `<div class="ttl"><i></i><b>◆</b><span>${esc(t)}</span><b>◆</b><i></i></div>`;
@@ -85,11 +85,12 @@ export function make(U, T) {
     return `<div class="deal ${ok ? 'ok' : ''}"><div class="dt">${pic}<div><b>${a}</b><span>${b}</span><p><span class="chip ${ok ? 'ok' : ''}">${ok ? U.deals.st1 + ' ✓' : U.deals.st0}</span><em>${have} ${U.deals.of} ${of}</em></p></div></div><div class="bar"><i style="width:${have / of * 100}%"></i></div><div class="rw"><span>${U.deals.reward}</span>${rew ? sum(rew, '+') : `<b class="soon">${U.deals.later}</b>`}${ok ? `<b class="dgo ok">${U.deals.st1} ✓</b>` : go ? `<button class="btn dgo" ${go}>${U.deals.go}</button>` : ''}</div></div>`;
   };
   // вкладки «Активные» и «Выполнено» переключаются; в истории у активного дела кнопка ведёт дальше по сюжету
-  const dealList = (s, tab, story) => { const L = tab === 'done' ? s.done : s.task.filter(k => !s.done.includes(k));
-    return L.map(k => dealCard(k, s, tab === 'done' ? '' : story ? 'data-b="0"' : `data-dgo="${k}"`)).join('') || `<p class="empty">${U.deals.empty}</p>`; };
-  const dealsBody = (s, story, tab = 'act') => {
+  const dealAll = s => Object.keys(U.deals.list).filter(k => s.task.includes(k) || s.done.includes(k));   // все дела по порядку появления: 1, 2, 3, 4 — у каждого свой статус
+  const dealList = (s, tab, story) => { const L = tab === 'done' ? s.done : tab === 'all' ? dealAll(s) : s.task.filter(k => !s.done.includes(k));
+    return L.map(k => dealCard(k, s, tab === 'done' || s.done.includes(k) ? '' : story ? 'data-b="0"' : `data-dgo="${k}"`)).join('') || `<p class="empty">${U.deals.empty}</p>`; };
+  const dealsBody = (s, story, tab = 'all') => {
     const act = s.task.filter(k => !s.done.includes(k)).length;
-    return `<div class="two-tabs"><button class="${tab === 'act' ? 'on' : ''}" data-dtab="act">${U.deals.active} · ${act}</button><button class="${tab === 'done' ? 'on' : ''}" data-dtab="done">${U.deals.done} · ${s.done.length}</button></div><div class="dls" ${story ? 'data-story' : ''}>${dealList(s, tab, story)}</div>`;
+    return `<div class="two-tabs three"><button class="${tab === 'all' ? 'on' : ''}" data-dtab="all">${U.deals.all} · ${dealAll(s).length}</button><button class="${tab === 'act' ? 'on' : ''}" data-dtab="act">${U.deals.active} · ${act}</button><button class="${tab === 'done' ? 'on' : ''}" data-dtab="done">${U.deals.done} · ${s.done.length}</button></div><div class="dls" ${story ? 'data-story' : ''}>${dealList(s, tab, story)}</div>`;
   };
   // полка инвентаря: стеклянный шкаф, у нового предмета подсветка «НОВОЕ»
   const status = (k, s) => U.itemStatus[k === 'key' && s.keyon ? 'keyon' : k === 'watch' && (s.watchon || LK.d > 1) ? 'watchon' : k === 'tablet' && (s.padon || LK.d > 2) ? 'padon' : k === 'chip' && (s.chipon || LK.d > 2) ? 'chipon' : k];
@@ -155,8 +156,8 @@ export function make(U, T) {
         return `<button class="row ${on ? 'on' : kn ? 'kn' : 'no'}" ${on ? 'data-b="0"' : 'data-toast="door"'}>${plq(w)}<div><b>${U.who[w][0]}</b><span>${C.roles[w]}</span></div>${on ? `<i class="go">${label(n, 0)}</i>` : `<em>${kn ? C.known + ' ✓' : C.closed}</em>`}</button>`; }).join('')}</div></div>`; },
     cab: (n, c) => `${n.art === '-@villa' ? `<div class="loct">${title(U.coast.coast)}</div>` : ''}<div class="cab"><h4>${(n.art || '').endsWith('@villa') ? U.who[n.who][0].toUpperCase() : U.who[n.who].join(' · ').replace(/^[^·]+/, x => n.who === 'monica' ? 'iМОНИКА ' : x.toUpperCase())}</h4><div class="dlg">${say}</div>${pager(n, c)}${acts(n)}</div>`,
     deals: (n, c) => `<div class="sec solo dealsv">${title(U.tabs.deals)}<div class="card fit">${dealsBody({ ...c.s, task: c.s.task.length ? c.s.task : ['team'] }, 1)}</div></div>`,
-    gift: n => { const [name] = U.items[n.art], tr = n.art === 'coffee' || n.art === 'tea';
-      return `<div class="gft ${tr ? 'treat' : ''}" data-item="${n.art}"><div class="gbox"><h4>${tr ? U.treat : n.art === 'key' ? U.giftKey : U.gift}</h4><div class="gpic"><img src="${img('it-' + n.art)}" alt=""></div><h3>${name}</h3>${tr ? '' : `<em>${U.toInv}</em>`}${say}${acts(n)}</div><p class="got"><b>${name}</b><span>${tr ? U.treatGot : U.got}</span></p></div>`; },
+    gift: (n, c) => { const [name] = U.items[n.art], tr = n.art === 'coffee' || n.art === 'tea';
+      return `<div class="gft g2 ${tr ? 'treat' : ''}" data-item="${n.art}"><div class="gbox"><h4>${tr ? U.treat : n.art === 'key' ? U.giftKey : U.gift}</h4><div class="gpic"><img src="${img('it-' + n.art)}" alt=""></div><h3>${name}</h3>${tr ? '' : `<em>${U.toInv}</em>`}</div><p class="got"><b>${name}</b><span>${tr ? U.treatGot : U.got}</span></p></div><div class="cab gcab"><h4>${U.who[n.who].join(' · ').replace(/^[^·]+/, x => n.who === 'monica' ? 'iМОНИКА ' : x.toUpperCase())}</h4><div class="dlg">${say}</div>${pager(n, c)}${acts(n)}</div>`; },   // подарок — небольшая карточка сверху, реплика — в обычном окне персонажа
     door: n => `<div class="pdoor"><i class="slit"></i><div class="scene-p"><h4>${U.cap[n.id]}</h4>${say}${acts(n)}</div></div>`,
     shelf: (n, c) => `<div class="sec solo shelfv">${title(U.shelf.cap)}${shelf(c.s, n.art)}</div>`,   // без надписей: новый предмет мигает, его можно нажать
     floors: () => `<div class="flr"><div class="tab0"><i class="arw"></i><b data-floor>1</b><span>${U.floors[0]}</span></div><h4>${U.floors[1]}</h4><p>${U.floors[2]}</p><s class="gap l"></s><s class="gap r"></s></div>`,

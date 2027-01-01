@@ -1064,3 +1064,11 @@ button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 #board .b2pic{position:relative;width:100%;height:100%}#board .b2pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #board .b2pic .b2{opacity:0;animation:b2in 1s 9s forwards}
 @keyframes b2in{to{opacity:1}}
+/* подарок (01.01): небольшая карточка выше, поверх персонажа; реплика — в обычном окне внизу, как у всех */
+.gft.g2{inset:196px 90px auto;align-items:flex-start}
+.gft.g2 .gbox{padding:26px 22px 22px;gap:10px}
+.gft.g2 .gbox h4{font-size:26px}.gft.g2 .gbox h3{font-size:36px}.gft.g2 .gbox>em{font-size:24px}
+.gft.g2 .gpic{height:300px}.gft.g2 .gpic img{max-height:290px;max-width:420px}.gft.g2 .gpic:before{width:320px;height:320px}
+.gft.g2 .got{top:auto}
+.gcab{z-index:3}
+.two-tabs.three button{font-size:26px;padding:10px 4px;white-space:nowrap}

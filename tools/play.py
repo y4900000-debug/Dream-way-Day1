@@ -42,7 +42,7 @@ async def run(b, name, pick, vp=(390, 700), tg=False, speed=30):
             await p.locator('#body [data-proj]').click(); await p.wait_for_selector('#over.on .pjc'); await p.locator('#over [data-close]').click()
         if kind == 'tour':
             for _ in range(3): await p.locator('#body .ar.r').click(); await p.wait_for_timeout(150)
-        if kind in ('cab', 'shelf') and pick.random() < .08 and await p.locator('[data-tab=inventory].op').count():
+        if kind == 'cab' and pick.random() < .08 and await p.locator('[data-tab=inventory].op').count():
             await p.locator('[data-tab=inventory]').click(); await p.wait_for_selector('#over.on'); await p.evaluate('__game.back()')
         n = await p.evaluate('[...document.querySelectorAll("#body [data-b],#board [data-b]")].filter(e=>e.offsetParent).map(e=>+e.dataset.b).filter(b=>__game.story.nodes[__game.id].buttons[b].to!=="LOCK")')
         n = sorted(set(n))

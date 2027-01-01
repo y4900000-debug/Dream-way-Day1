@@ -40,6 +40,7 @@ for s in STY[1:]: add(f'work-2-{s}', 'andre', U['workAlt2'].replace('{style}', U
 for i, x in enumerate(U['stagesAlt'][1:], 1): add(f'stage-{i}', 'mike', x)
 for i, x in enumerate(U['plots']['list']):
     if i != 2: add(f'plot-{i}', 'mike', x[0])
+add('wake-ask', 'monica', U['wake']['ask'])   # iМоника ждёт, пока игрок активирует часы
 # день третий: ключ — хэш показанного текста (тот же считает игра), поэтому подходят и живые экраны
 def fnv(t):
     h = 0x811c9dc5

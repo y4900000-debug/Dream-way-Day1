@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=4d7eba61';
-import { START, go, clock, pathTo } from './engine.js?v=4d7eba61';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=4d7eba61';
-import * as VF from './villafx.js?v=4d7eba61';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=4d7eba61';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=4d7eba61';
-import { initCoast } from './coast.js?v=4d7eba61';
-import * as FX from './fx.js?v=4d7eba61';
-import { initDay3 } from './day3.js?v=4d7eba61';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=f139391b';
+import { START, go, clock, pathTo } from './engine.js?v=f139391b';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=f139391b';
+import * as VF from './villafx.js?v=f139391b';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=f139391b';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=f139391b';
+import { initCoast } from './coast.js?v=f139391b';
+import * as FX from './fx.js?v=f139391b';
+import { initDay3 } from './day3.js?v=f139391b';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '4d7eba61'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'f139391b'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -60,6 +60,7 @@ function type(el, t, instant, vp) {
   return type0(el, t, instant, 0);
 }
 function type0(el, t, instant, dur) {
+  if (el && el.closest('.mid.rew')) instant = true;   // «Задание выполнено» — сразу целиком, без печати
   return new Promise(res => {
     if (!el) return res();
     el._stop?.();   // новая реплика в том же месте останавливает прежнюю
@@ -131,17 +132,22 @@ async function boardOut(next) { if (boardKey && boardKey !== next) { $('#board')
 function boardIn(b) { const el = $('#board'); if (!b) { if (!boardKey) { el.innerHTML = ''; el.className = ''; } return; } if (boardKey === b.key) return; el.innerHTML = b.html; el.className = b.tap ? 'tap' : ''; boardKey = b.key; void el.offsetWidth; setTimeout(() => boardKey === b.key && el.classList.add('on'), 350 / speed); }
 
 // ---------- персонажи: размер и место как в макете (кадр 780×1688) ----------
-const BOX = { monica: [44, 634, 641, 1385], andre: [39, 575, 690, 1226], anna: [56, 568, 655, 1243], mike: [82, 601, 572, 1337], kati: [59, 580, 716, 1214] };
+const BOX = { monica: [44, 634, 641, 1385], andre: [39, 575, 690, 1226], anna: [56, 568, 655, 1243], mike: [82, 601, 572, 1337], kati: [104, 660, 628, 1065] };
 const onsite = n => n.scene === 25 ? 'site' : '';   // у построенной виллы Майк в каске
 function setNpc(w, kind) { const e = $('#npc'), k = w ? npc(w, kind) : ''; e.dataset.who = w || ''; if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = k ? `<img src="${img(k)}" alt="">${k === 'npc-andre-2' ? '<i class="hglow"></i>' : ''}` : ''; }
 function npcBox() { const e = $('#npc'), w = e.dataset.who, b = BOX[w]; if (!b) return; e.style.setProperty('--nx', b[0] + 'px'); e.style.setProperty('--ny', b[1] + (H - 1688) / 2 + 'px'); e.style.setProperty('--nw', b[2] + 'px'); e.style.setProperty('--nh', b[3] + 'px'); }
 
 // ---------- показ экрана ----------
 // листалка реплик: сколько реплик игрок уже прочитал в этом кабинете и сколько ещё впереди по его пути (ответвления не считаются)
-const sameCab = (x, n) => x && x.kind === 'cab' && x.who === n.who && x.scene === n.scene;
+// одна встреча с персонажем = все его реплики в этой сцене (реплики и подарки), экраны инвентаря и наград между ними счёт не прерывают;
+// итог считается сразу на всю встречу по пути игрока и не меняется от перехода на другой экран
+const DLG = new Set(['cab', 'gift']), PASS = new Set(['shelf', 'reward', 'deals']);
+const sameCab = (x, n) => x && DLG.has(x.kind) && x.who === n.who && x.scene === n.scene;
+const passes = (x, n) => x && PASS.has(x.kind) && x.scene === n.scene;
 const trail = [];
-function cabCount(n) { let pos = 1; for (let i = trail.length - 2; i >= 0; i--) { if (!sameCab(story.nodes[trail[i]], n)) break; pos++; }
-  let len = pos, x = n; const seen = new Set([n.id]); for (let k = 0; k < 60; k++) { const to = x.buttons?.[0]?.to, y = story.nodes[to]; if (!sameCab(y, n) || seen.has(to)) break; seen.add(to); len++; x = y; }
+function cabCount(n0) { const n = story.nodes[n0.id] || n0; let pos = 1;
+  for (let i = trail.length - 2; i >= 0; i--) { const x = story.nodes[trail[i]]; if (sameCab(x, n)) pos++; else if (!passes(x, n)) break; }
+  let len = pos, x = n; const seen = new Set([n.id]); for (let k = 0; k < 80; k++) { const to = x.buttons?.[0]?.to, y = story.nodes[to]; if (!y || seen.has(to)) break; seen.add(to); if (sameCab(y, n)) len++; else if (!passes(y, n)) break; x = y; }
   return { pos, len }; }
 const ctx = n => { const ids = story.scenes.find(s => s.n === n.scene).nodes, i = ids.indexOf(n.id), cabs = ids.filter(x => story.nodes[x].kind === 'cab' && story.nodes[x].who === n.who);
   const h = story.nodes[hist.at(-1)?.[0]], prevOk = !!h && h.kind === 'cab' && h.who === n.who && h.scene === n.scene;   // ‹ листает реплики только внутри одного кабинета
@@ -158,7 +164,7 @@ const ready = u => { const i = new Image(); i.src = u; return i.decode().catch((
 const TABGO = { '2.6': 'deals' };
 const wakeText = n => TABGO[n.id] ? { ...n, buttons: [] } : n.id !== '9.2' ? n : st.watchon ? { ...n, buttons: n.buttons.slice(0, 1) } : { ...n, wk: U.wake.ask, buttons: [] };
 async function show(instant) {
-  { const j = trail.lastIndexOf(id); if (j >= 0 && trail.slice(j).every(x => sameCab(story.nodes[x], story.nodes[id]))) trail.length = j; trail.push(id); if (trail.length > 200) trail.splice(0, 100); }
+  { const j = trail.lastIndexOf(id); if (j >= 0 && trail.slice(j).every(x => sameCab(story.nodes[x], story.nodes[id]) || passes(story.nodes[x], story.nodes[id]))) trail.length = j; trail.push(id); if (trail.length > 200) trail.splice(0, 100); }
   const prevKind = last?.kind, my = ++token, n = wakeText(story.nodes[id]), c = ctx(n), b = V.board(n, c), same = last && last.who === n.who && (last.kind === n.kind && n.kind === 'cab' || n.kind !== 'cab' && last.kind !== 'cab' && STILL.has(n.kind) && STILL.has(last.kind) || last.kind === 'pad2' && n.kind === 'pad2');   // тот же персонаж: меняется только текст и окно, без затемнения
   LK.d = id[0] === 'd' ? 2 : 1;
   // фон кабинета и персонаж показываются вместе: ждём, пока обе картинки загрузятся (не дольше 2 с)
@@ -182,7 +188,7 @@ async function show(instant) {
   if (!instant && ['phone', 'holo'].includes(n.kind)) ding();
   if (!instant && n.id === 'd5.22') { clack(); await new Promise(r => setTimeout(r, 450)); }
   // голос: записанная реплика ElevenLabs; если записи нет — встроенный голос телефона только для дома и робота
-  if (!instant) { const vk = vkey(n); if (n.wk) ; else if (hasVoice(vk)) vpend = speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
+  if (!instant) { const vk = vkey(n); if (n.wk) { if (hasVoice('wake-ask')) vpend = speak2('wake-ask'); } else if (hasVoice(vk)) vpend = speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
   else if (n.kind === 'styles') { styleShow(); await type(el, styleLine(), instant); }
@@ -389,7 +395,7 @@ function pause() {
 function restart() { opened = []; st = START(); id = story.start; hist = []; last = null; shown.oasis = shown.me = 0; busy = true; closeOver(); show(); }
 
 // ---------- разделы ----------
-function openTab(k) { if (busy && last?.kind === 'gift') return; if ($('#over').classList.contains('on') && $('#over').dataset.tab === k) return; if (!$(`[data-tab=${k}]`)?.classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && last?.kind === 'gift' && last.buttons.length === 1) return press(0);   // подарок ещё в руках NPC: вкладка инвентаря = «Забрать»
+function openTab(k) { if (busy && last?.kind === 'gift') return; if (k === 'inventory' && last?.kind === 'shelf') return;   // инвентарь уже открыт подарком — второй поверх не открываем if ($('#over').classList.contains('on') && $('#over').dataset.tab === k) return; if (!$(`[data-tab=${k}]`)?.classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && last?.kind === 'gift' && last.buttons.length === 1) return press(0);   // подарок ещё в руках NPC: вкладка инвентаря = «Забрать»
   if (k === 'inventory' && st.fresh) { st = { ...st, fresh: 0 }; save(); $('[data-tab=inventory] q')?.classList.remove('new'); } const o = $('#over'); o.innerHTML = V.page(k, st); o.className = 'on'; o.dataset.tab = k; tgBack(); }
 // проект или смета из папки: открывается поверх экрана
 function openProj(v, est) { const o = $('#over'); o.innerHTML = est ? V.estCard(v, ...est) : V.projCard(v); o.className = 'on'; o.dataset.tab = ''; haptic('tap'); tgBack(); }
