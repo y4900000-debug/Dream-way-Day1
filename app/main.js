@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=3da33b89';
-import { START, go, clock, pathTo } from './engine.js?v=3da33b89';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=3da33b89';
-import * as VF from './villafx.js?v=3da33b89';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=3da33b89';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=3da33b89';
-import { initCoast } from './coast.js?v=3da33b89';
-import * as FX from './fx.js?v=3da33b89';
-import { initDay3 } from './day3.js?v=3da33b89';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=e7484635';
+import { START, go, clock, pathTo } from './engine.js?v=e7484635';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=e7484635';
+import * as VF from './villafx.js?v=e7484635';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=e7484635';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=e7484635';
+import { initCoast } from './coast.js?v=e7484635';
+import * as FX from './fx.js?v=e7484635';
+import { initDay3 } from './day3.js?v=e7484635';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '3da33b89'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'e7484635'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -34,7 +34,7 @@ function fit() {
 function refit() { const h = H; fit(); coast?.refit(); if (d3?.on) return d3.refit(); if (stage.dataset.kind === 'map' && h !== H && stage.classList.contains('done')) { last = null; show(true); } }
 
 // ---------- текст ----------
-const vkey = n => n.kind === 'styles' ? `sty-${st.style}-${rep}` : n.id === 'd2.6' ? 'd2.6-' + st.style : n.id;
+const vkey = n => n.kind === 'styles' ? `sty-${st.style}-${rep}` : (text[n.id + '.text'] || '').includes('{style}') ? `${n.id}-${st.style}` : (text[n.id + '.text'] || '').includes('{bath}') ? `${n.id}~${st.bath || 4}~${st.living || 'pool'}~${st.base || 'cellar'}` : n.id;
 function sub(t) { return t.replace(/\{(\w+)\}/g, (_, k) => k === 'name' ? (user.first || user.name) : k === 'style' ? U.styles[st.style][0] : k === 'oasis' ? num(st.oasis) : U.ans?.[k] ? (U.ans[k][st[k]] || Object.values(U.ans[k])[0]) : _); }
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const hlre = new RegExp(`(^|[^а-яёa-z])((?:${U.hl.join('|')})[а-яё]*)`, 'gi');
@@ -50,7 +50,16 @@ function draw(el, t, n, mk) {   // показано n знаков, остато
   const part = (a, b) => { let o = '', p = a; for (const [x, y] of mk) { const s = Math.max(x, a), e = Math.min(y, b); if (s < e) { o += esc(t.slice(p, s)) + '<mark>' + esc(t.slice(s, e)) + '</mark>'; p = e; } } return coinIn(o + esc(t.slice(p, b))); };
   el.innerHTML = part(0, n) + '<i class="car0"></i><span class="hid">' + part(n, t.length) + '</span>';
 }
-function type(el, t, instant) {
+// голос и печать идут вместе: если у реплики есть запись, скорость печати подгоняется под её длину
+let vpend = null;
+const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return 'x' + h.toString(16).padStart(8, '0'); };
+const vfor = t => { if (!t) return null; const k = fnv(t); return hasVoice(k) ? speak2(k) : null; };
+function type(el, t, instant, vp) {
+  if (!vp && vpend) { vp = vpend; } vpend = null;
+  if (vp && !instant && el && t) return Promise.resolve(vp).then(d => type0(el, t, instant, d || 0));
+  return type0(el, t, instant, 0);
+}
+function type0(el, t, instant, dur) {
   return new Promise(res => {
     if (!el) return res();
     el._stop?.();   // новая реплика в том же месте останавливает прежнюю
@@ -61,12 +70,14 @@ function type(el, t, instant) {
     const end = () => { cancelAnimationFrame(raf); el._stop = null; if (typing === end) typing = null; mouth(''); draw(el, t, t.length, mk); el.style.height = ''; el.classList.add('full'); res(); };
     el._stop = () => { cancelAnimationFrame(raf); el._stop = null; if (typing === end) typing = null; res(); };
     if (instant || !t) return end();
-    typing = end; if (h0) el.style.height = h0 + 'px'; draw(el, t, 0, mk); due += 250 / speed;
+    // под голос: считаем, сколько заняла бы обычная печать, и растягиваем или сжимаем её до длины записи
+    let k = 1 / speed; if (dur > .3) { let tot = 0; for (let i = 0; i < t.length; i++) tot += 1000 / CPS + (/\s/.test(t[i + 1] || '') ? PAUSE[t[i]] || 0 : 0); k = Math.max(.25, Math.min(5, (dur * 1000 - 150) / tot)); }
+    typing = end; if (h0) el.style.height = h0 + 'px'; draw(el, t, 0, mk); due += dur > .3 ? 60 : 250 / speed;
     const tick = now => {
       let moved = false;
-      while (now >= due && n < t.length) { let c = t[n++]; DMCRE.lastIndex = n - 1; const mm = DMCRE.exec(t); if (mm) { n = DMCRE.lastIndex; c = 'C'; } moved = true; due += (1000 / CPS + (/\s/.test(t[n] || '') ? PAUSE[c] || 0 : 0)) / speed; }
+      while (now >= due && n < t.length) { let c = t[n++]; DMCRE.lastIndex = n - 1; const mm = DMCRE.exec(t); if (mm) { n = DMCRE.lastIndex; c = 'C'; } moved = true; due += (1000 / CPS + (/\s/.test(t[n] || '') ? PAUSE[c] || 0 : 0)) * k; }
       if (n >= t.length) return end();
-      if (moved) { draw(el, t, n, mk); mouth(due - now > 1000 / CPS / speed * 2 ? '' : t[n - 1]); }
+      if (moved) { draw(el, t, n, mk); mouth(due - now > 1000 / CPS * k * 2 ? '' : t[n - 1]); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -170,7 +181,7 @@ async function show(instant) {
   if (!instant && ['phone', 'holo'].includes(n.kind)) ding();
   if (!instant && n.id === 'd5.22') { clack(); await new Promise(r => setTimeout(r, 450)); }
   // голос: записанная реплика ElevenLabs; если записи нет — встроенный голос телефона только для дома и робота
-  if (!instant) { const vk = vkey(n); if (n.wk) ; else if (hasVoice(vk)) speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
+  if (!instant) { const vk = vkey(n); if (n.wk) ; else if (hasVoice(vk)) vpend = speak2(vk); else if (U.voice[n.id]) voice(U.voice[n.id], { rate: n.id === 'd5.22' ? .92 : 1.02, pitch: n.id === 'd5.22' ? .9 : 1.15 }); }
   const says = [...body.querySelectorAll('.say')], el = says.at(-1);
   if (n.kind === 'teamchat') await chat(says, speak(n).split(' // '), instant, my);
   else if (n.kind === 'styles') { styleShow(); await type(el, styleLine(), instant); }
@@ -253,8 +264,8 @@ async function work(n, body, instant, my, o = {}) {   // o: { live, style, speak
   if (n.kind === 'projectwork') {
     const W = U.work, part = clock.project / 5 / D; let p = 0;
     for (let i = 0; i < 5 && live(); i++) {
-      const [h, ch, nt, line0, to] = W[i], line = i === 2 && sty !== 'lagoon' ? U.workAlt2.replace('{style}', U.styles[sty][0]) : line0, from = p; if (i) sp(i === 2 && sty !== 'lagoon' ? 'work-2-' + sty : 'work-' + i); head.textContent = h; chipEl.textContent = ch; note.textContent = nt; pic.dataset.k = i; haptic('light');
-      await Promise.all([type(say, line), tween(part, x => { p = from + (to - from) * x; set(p, 60 * (1 - (i + x) / 5)); on(i >= 3 ? Math.round((p - 46) / 42 * 5) : 0); }, live)]);
+      const [h, ch, nt, line0, to] = W[i], line = i === 2 && sty !== 'lagoon' ? U.workAlt2.replace('{style}', U.styles[sty][0]) : line0, from = p; const vp = i && !o.live ? speak2(i === 2 && sty !== 'lagoon' ? 'work-2-' + sty : 'work-' + i) : null; head.textContent = h; chipEl.textContent = ch; note.textContent = nt; pic.dataset.k = i; haptic('light');
+      await Promise.all([type(say, line, false, vp), tween(part, x => { p = from + (to - from) * x; set(p, 60 * (1 - (i + x) / 5)); on(i >= 3 ? Math.round((p - 46) / 42 * 5) : 0); }, live)]);
     }
     if (!live()) return; const [h, ch, nt, line] = W[5]; pic.dataset.k = 5; head.textContent = h; chipEl.textContent = ch; chipEl.classList.add('ok'); note.textContent = nt;
     await tween(700, x => set(88 + 12 * x, 0), live); on(5); FX.ping(pic); haptic('success'); await type(say, line);
@@ -278,7 +289,7 @@ function styleShow() {
 function style(v) { const i = v[0] === '=' ? +v.slice(1) : (STYLES.indexOf(st.style) + +v + 5) % 5; if (STYLES[i] === st.style) return; st = { ...st, style: STYLES[i] }; rep = 0; save(); haptic('light'); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); pre(img('render-' + STYLES[(i + 1) % 5])); }
 async function keepStyle() { const my = ++token; haptic('light'); await type($('#body .talk .say'), sub(U.styleNo)); if (my !== token) return; await wait(1100); if (my === token && stage.dataset.kind === 'styles') style('=' + STYLES.indexOf('lagoon')); }
 const readSt = new Set();
-function reply(d) { const r = Math.max(0, Math.min(2, rep + d)); if (r === rep) return; rep = r; if (rep === 2) readSt.add(st.style); styleShow(); speak2(`sty-${st.style}-${rep}`); type($('#body .talk .say'), styleLine()); }
+function reply(d) { const r = Math.max(0, Math.min(2, rep + d)); if (r === rep) return; rep = r; if (rep === 2) readSt.add(st.style); styleShow(); type($('#body .talk .say'), styleLine(), false, hasVoice(`sty-${st.style}-${rep}`) ? speak2(`sty-${st.style}-${rep}`) : null); }
 function openStyle(j) { const f = $('#body .fullst'); if (+j !== STYLES.indexOf(st.style)) return style('=' + j); f.innerHTML = V.fullStyle(st.style); f.hidden = false; f.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 520 / speed, easing: 'cubic-bezier(.16,.9,.3,1)' }); haptic('tap'); }
 function closeStyle() { const f = $('#body .fullst'); f.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 360 / speed, easing: 'ease-in' }).finished.then(() => f.hidden = true); }
 
@@ -290,7 +301,7 @@ function plot(v) {
   r.querySelector('.trk').style.transform = `translateX(${-i * 740}px)`; r.querySelector('[data-pchip]').textContent = P[1];
   r.querySelector('.swb.l').disabled = i === 0; r.querySelector('.swb.r').disabled = i === 4;
   r.querySelector('.acts [data-b="0"]').hidden = !mid; r.querySelector('[data-plot=home]').hidden = mid;
-  haptic('light'); speak2(mid ? id : 'plot-' + i); type(r.querySelector('.talk2 .say'), mid ? speak(story.nodes[id]) : P[0]);
+  haptic('light'); type(r.querySelector('.talk2 .say'), mid ? speak(story.nodes[id]) : P[0], false, hasVoice(mid ? id : 'plot-' + i) ? speak2(mid ? id : 'plot-' + i) : null);
 }
 
 // ---------- осмотр виллы ----------
@@ -478,7 +489,7 @@ function video() {
 let fromMenu = false;
 var coast = initCoast({ stage, U, ver: VER, img, num, get st() { return st; }, set: v => { st = v; }, save, toast, haptic, user: () => user,
   money: () => { shown.me = st.me; }, onBuild: s => d3.pick(s), day: () => d3?.on ? d3.shore : null, onEnter: () => d3.enter(), onAccept: s => d3.fromShore('@acc:' + s), onSite: s => d3.fromShore('@site:' + s), inTg: () => !!tgApp()?.initData, onOpen: () => { stage.classList.add('coast'); if (d3?.on) d3.hide(); tgBack(); }, onClose: quiet => { stage.classList.remove('coast'); tgBack(); if (d3?.on) return quiet ? 0 : d3.shopClosed(); if (fromMenu) { fromMenu = false; resume(); } } });
-d3 = initDay3({ scene, unscene, stage, $, img, num, ver: VER, lang: LANG, speed: () => speed, wait, haptic, toast, type, mouth, alive, names, npcBox, tgBack, save, ding, hush, music, pre, openTg,
+d3 = initDay3({ scene, unscene, stage, $, img, num, ver: VER, lang: LANG, speed: () => speed, wait, haptic, toast, type, vfor, mouth, alive, names, npcBox, tgBack, save, ding, hush, music, pre, openTg,
   user: () => user, who: U.who, roles: U.club.roles, H: () => H, get coast() { return coast; }, get st() { return st; }, set st(v) { st = v; }, skip: () => { if (typing) typing(); },
   board: boardIn, boardOut, inTg: () => !!tgApp()?.initData, npc: setNpc, hand: V.hand, openProj, fold: U.folder, body: (n, c) => V.body(n, { H, sub, hl, quiet: false, canBack: false, pos: 1, len: 1, prev: [], ...c }), cells: V.cells, work, text: (k, v) => { text[k] = v; }, mats: U.mats, styles: U.styles,
   air: AIR, fly: FLY, cabTabs: () => tabs({ kind: 'cab', scene: 2, art: '' }, st), closeOver, headUser: () => { const h = $('#head'); if (!h.firstChild) head({ kind: 'cab', id: '', scene: 2, art: '' }); h.querySelector('.pl img').src = user.photo; h.querySelector('.pl b').textContent = '@' + user.name; },

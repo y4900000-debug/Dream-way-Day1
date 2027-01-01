@@ -1,12 +1,11 @@
 {
- "_model": "eleven_multilingual_v2",
- "monica": "AVpnFlveGjPhxZlQIqJG",
- "andre": "GCJjzoSdli4nhmBTHdxv",
- "anna": "aDG4GGRjU1MoIoapmKTA",
- "mike": "pM78bgjPVk0JXtaEnFoj",
- "kati": "DLWh5T8QKCvJrWkKA1Fy",
- "house": "B3QWL8yMlkt0aboaBdw4",
- "henry": "LHi3adMlU7AICv8Yxpmm",
- "ronald": "pM78bgjPVk0JXtaEnFoj",
- "girl": "IupJPZ6wOjAQMFANPnsX"
+ "_provider": "fish",
+ "_model": "s2.1-pro",
+ "monica": "413edef5c7c74882b2c636ef08e10474",
+ "andre": "1c6713f43b5947219671ec0368ebcebe",
+ "anna": "3a737943948745d492a43b6e174eacd6",
+ "mike": "48ec28a45588422b977a86460c11977f",
+ "kati": "3a1c747dd0c0484d91bca80f976cda15",
+ "henry": "dcfe6c0df854477985ef06c802f23847",
+ "house": "dcfe6c0df854477985ef06c802f23847"
 }

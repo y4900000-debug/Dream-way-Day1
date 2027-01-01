@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Озвучить новые реплики
-        env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}', FISH_API_KEY: '${{ secrets.FISH_API_KEY }}' }
+        env: { ELEVENLABS_API_KEY: '${{ secrets.ELEVENLABS_API_KEY }}', FISH_API_KEY: '${{ secrets.OASIS2050V2 || secrets.FISH_API_KEY }}' }
         run: python3 tools/tts.py
       - name: Сохранить в игру
         run: |

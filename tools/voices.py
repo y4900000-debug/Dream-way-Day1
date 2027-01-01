@@ -9,7 +9,8 @@ SKIP_KINDS = {'gift', 'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'fligh
 STY = ['lagoon', 'flamingo', 'pearl', 'neon', 'graphite']
 def clean(t):
     t = re.sub(r'^(iМоника|Моника)\s*:\s*', '', t.strip()); t = t.replace('iМоник', 'Аймоник').replace('DMC', 'ди-эм-си').replace('GRAM', 'грам').replace('TON', 'тон')
-    return re.sub(r'\s+', ' ', t)
+    t = re.sub(r',?\s*\{name\}\s*([,!?.]?)', r'\1', t)   # имя игрока не озвучиваем: на экране оно есть, в голосе — нет
+    return re.sub(r'\s+', ' ', t).strip()
 L = []
 def add(k, who, t):
     if who in VOICES and t and t != '-': L.append({'id': k, 'who': who, 'voice': VOICES[who], 'text': clean(t)})
@@ -23,6 +24,12 @@ for k, n in d['nodes'].items():
         for s in STY:
             for i, x in enumerate(U['styles'][s][5]): add(f'sty-{s}-{i}', 'andre', x)
         continue
+    if U.get('cap', {}).get(k, '').startswith('СПЕЙСИ'): add(k, 'house', t); continue   # робот Спейси
+    if '{bath}' in t:   # проект Андре: текст зависит от ответов игрока — все сочетания
+        for b in U['ans']['bath']:
+            for l in U['ans']['living']:
+                for c in U['ans']['base']: add(f'{k}~{b}~{l}~{c}', who, t.replace('{bath}', U['ans']['bath'][b]).replace('{living}', U['ans']['living'][l]).replace('{base}', U['ans']['base'][c]))
+        continue
     if '{style}' in t:
         for s in STY: add(f'{k}-{s}', who, t.replace('{style}', U['styles'][s][0]))
         continue
@@ -32,6 +39,35 @@ for s in STY[1:]: add(f'work-2-{s}', 'andre', U['workAlt2'].replace('{style}', U
 for i, x in enumerate(U['stagesAlt'][1:], 1): add(f'stage-{i}', 'mike', x)
 for i, x in enumerate(U['plots']['list']):
     if i != 2: add(f'plot-{i}', 'mike', x[0])
+# день третий: ключ — хэш показанного текста (тот же считает игра), поэтому подходят и живые экраны
+def fnv(t):
+    h = 0x811c9dc5
+    for ch in t: h ^= ord(ch); h = (h * 0x01000193) & 0xffffffff
+    return 'x%08x' % h
+D3 = json.load(open(os.path.join(R, 'scenario', 'day3.json')))['nodes']; T3 = json.load(open(os.path.join(R, 'locales', 'day3.ru.json'))); U3 = json.load(open(os.path.join(R, 'locales', 'day3.ui.ru.json')))
+seen3 = set()
+def add3(who, t):
+    if not t or t == '-' or '{' in t or who not in VOICES or t in seen3: return
+    seen3.add(t); L.append({'id': fnv(t), 'who': who, 'voice': VOICES[who], 'text': clean(t)})
+for k, n in D3.items():
+    if n.get('who') in VOICES: add3(n['who'], T3.get(k + '.text', ''))
+NB3 = ['flamingo', 'pearl', 'graphite', 'neon']; NO3 = {'flamingo': 4, 'pearl': 2, 'graphite': 3, 'neon': 5}
+def addv(who, t):
+    if '{v}' in t or '{n}' in t:
+        for s_ in NB3: add3(who, t.replace('{v}', U3['names'][s_]).replace('{n}', str(NO3[s_])))
+    else: add3(who, t)
+for w, l in U3['visits'].items():
+    for t in l: addv(w, t)
+for t in U3['greet']['andre'] + [U3['greet']['want']]: addv('andre', t)
+for t in U3['bye']['andre']: addv('andre', t)
+addv('andre', U3['fold']['andre']); addv('anna', U3['fold']['anna']); addv('mike', U3['mikeQ'][2]); addv('andre', U3['proj'][8])
+for i in (4, 7, 8): addv('anna', U3['est'][i])
+for t in U3['ship']: addv('anna', t)
+for t in U3['say4'].values(): addv('andre', t)
+for w in ('andre', 'anna', 'mike', 'kati'):
+    for t in U3['talk'].get(w, []): addv(w, t)
+    if w in U3['leave']: addv(w, U3['leave'][w])
+for t in U3['charge']['t']: addv('monica', t)
 for x in L: x['hash'] = hashlib.sha1((MODEL + x['voice'] + x['text']).encode()).hexdigest()[:10]
 # Список для озвучки меняется только по команде VOICE=1: любая его правка сразу тратит кредиты ElevenLabs.
 # Без команды новые и изменённые реплики ждут в voice/todo.json, а старый список не трогаем.
