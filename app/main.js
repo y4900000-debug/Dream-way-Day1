@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=e7484635';
-import { START, go, clock, pathTo } from './engine.js?v=e7484635';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=e7484635';
-import * as VF from './villafx.js?v=e7484635';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=e7484635';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=e7484635';
-import { initCoast } from './coast.js?v=e7484635';
-import * as FX from './fx.js?v=e7484635';
-import { initDay3 } from './day3.js?v=e7484635';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=3752c9f3';
+import { START, go, clock, pathTo } from './engine.js?v=3752c9f3';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=3752c9f3';
+import * as VF from './villafx.js?v=3752c9f3';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=3752c9f3';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=3752c9f3';
+import { initCoast } from './coast.js?v=3752c9f3';
+import * as FX from './fx.js?v=3752c9f3';
+import { initDay3 } from './day3.js?v=3752c9f3';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'e7484635'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '3752c9f3'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);

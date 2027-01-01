@@ -9,6 +9,7 @@ SKIP_KINDS = {'gift', 'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'fligh
 STY = ['lagoon', 'flamingo', 'pearl', 'neon', 'graphite']
 def clean(t):
     t = re.sub(r'^(iМоника|Моника)\s*:\s*', '', t.strip()); t = t.replace('iМоник', 'Аймоник').replace('DMC', 'ди-эм-си').replace('GRAM', 'грам').replace('TON', 'тон')
+    for a_, b_ in (('Romanée-Conti', 'Романе-Конти'), ('Geisha Nido', 'Гейша Нидо'), ('Hacienda La Esmeralda', 'Асьенда Ла Эсмеральда'), ('ESCP Business School', 'Эс-Си-Пи Бизнес Скул'), ('DAMAC Properties', 'Дамак Пропертис'), ('DreamWay', 'Дрим Вэй'), ('Telegram', 'Телеграм'), ('Oasis', 'Оазис')): t = t.replace(a_, b_)   # как произносить иностранные названия
     t = re.sub(r',?\s*\{name\}\s*([,!?.]?)', r'\1', t)   # имя игрока не озвучиваем: на экране оно есть, в голосе — нет
     return re.sub(r'\s+', ' ', t).strip()
 L = []
@@ -17,6 +18,7 @@ def add(k, who, t):
 for k, n in d['nodes'].items():
     who, kind, art = n.get('who'), n['kind'], n.get('art') or ''
     t = T.get(k + '.text', '')
+    if U.get('cap', {}).get(k, '').startswith('СПЕЙСИ'): add(k, 'house', t); continue   # робот Спейси: его реплики по сценарию
     if kind in SKIP_KINDS or who in (None, 'system', 'team'):
         if k in U.get('voice', {}): add(k, 'house', U['voice'][k])
         continue
@@ -24,7 +26,6 @@ for k, n in d['nodes'].items():
         for s in STY:
             for i, x in enumerate(U['styles'][s][5]): add(f'sty-{s}-{i}', 'andre', x)
         continue
-    if U.get('cap', {}).get(k, '').startswith('СПЕЙСИ'): add(k, 'house', t); continue   # робот Спейси
     if '{bath}' in t:   # проект Андре: текст зависит от ответов игрока — все сочетания
         for b in U['ans']['bath']:
             for l in U['ans']['living']:
