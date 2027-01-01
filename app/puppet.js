@@ -18,9 +18,10 @@ RIG['andre-2'] = { ...RIG.andre, mouth: [300, 176, 15], curve: 3.4, chin: 200, e
 RIG['anna-2'] = { ...RIG.anna, mouth: [247, 188, 11], chin: 205, eyes: [230, 160, 9, 4, 260, 161, 8, 4], neck: [245, 215], head: [245, 160, 56] };
 RIG['mike-4'] = { ...RIG.mike, mouth: [274, 204, 16], chin: 230, eyes: [255, 172, 9, 4, 287, 171, 8, 4], neck: [272, 240], head: [272, 175, 60] };
 RIG['mike-4h'] = { ...RIG.mike, mouth: [255, 192, 16], chin: 220, eyes: [0, 0, 0, 0, 0, 0, 0, 0], neck: [257, 230], head: [257, 165, 60] };
-RIG.kati = { ...RIG.kati, mouth: [274, 176, 17], curve: 10, chin: 195, eyes: [261, 145, 10, 4.5, 298, 146, 9, 4.5], neck: [278, 215], head: [278, 150, 60] };   // без подмигивания
-RIG['kati-2'] = { ...RIG.kati, mouth: [274, 176, 17], eyes: [262, 145, 10, 4.5, 298, 145, 9, 4.5] };
-RIG['kati-3'] = { ...RIG.kati, mouth: [281, 176, 17], chin: 192, eyes: [270, 142, 10, 4.5, 306, 144, 9, 4.5], neck: [286, 212], head: [286, 148, 58] };
+RIG['mike-7h'] = RIG['mike-4h'];   // третий день: на приёмке вилл тот же Майк в каске с планшетом, что и во втором
+RIG.kati = { ...RIG.kati, mouth: [275, 186, 15.5], curve: 8, open: 3.6, chin: 203, eyes: [261, 145, 10, 4.5, 298, 146, 9, 4.5], neck: [278, 215], head: [278, 150, 60] };   // без подмигивания
+RIG['kati-2'] = { ...RIG.kati, mouth: [275, 182.5, 15.5], chin: 199, eyes: [262, 145, 10, 4.5, 298, 145, 9, 4.5] };
+RIG['kati-3'] = { ...RIG.kati, mouth: [282, 182, 15.5], chin: 198, eyes: [270, 142, 10, 4.5, 306, 144, 9, 4.5], neck: [286, 212], head: [286, 148, 58] };
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D img;uniform vec2 size,neck;uniform vec3 mouth,head;uniform vec4 e1,e2,k,tap;uniform float t,talk,blink,nod,arm,hair,glow,gap;
 // k: кривизна, наклон, подбородок, раскрытие рта сейчас

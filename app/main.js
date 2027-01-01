@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=699c0c17';
-import { START, go, clock, pathTo } from './engine.js?v=699c0c17';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=699c0c17';
-import * as VF from './villafx.js?v=699c0c17';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=699c0c17';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=699c0c17';
-import { initCoast } from './coast.js?v=699c0c17';
-import * as FX from './fx.js?v=699c0c17';
-import { initDay3 } from './day3.js?v=699c0c17';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=3da33b89';
+import { START, go, clock, pathTo } from './engine.js?v=3da33b89';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=3da33b89';
+import * as VF from './villafx.js?v=3da33b89';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=3da33b89';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=3da33b89';
+import { initCoast } from './coast.js?v=3da33b89';
+import * as FX from './fx.js?v=3da33b89';
+import { initDay3 } from './day3.js?v=3da33b89';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '699c0c17'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '3da33b89'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -107,7 +107,7 @@ function tabs(n, s) {
   const b = V.bar(n), t = $('#tabs');
   if (b === 'menu') { t.className = 'on menu'; t.innerHTML = U.map.menu.map(([k, x], i) => `<button class="tb ${i ? '' : 'op cur'}" data-menu="${k}">${ICON[k]}${i ? `<u>${ICON.lock}</u>` : ''}<span>${x}</span></button>`).join(''); return; }
   if (b !== null) { t.className = b ? 'on st3' : ''; t.innerHTML = b; return; }
-  const cur = (n.kind === 'gift' && (n.art === 'coffee' || n.art === 'tea')) ? 'deals' : { shelf: 'inventory', gift: 'inventory', reward: 'finance' }[n.kind] || 'deals';
+  const cur = { shelf: 'inventory', reward: 'finance' }[n.kind] || 'deals';   // подарок ещё у NPC в руках: вкладка инвентаря не горит
   const open = k => s.tab.includes(k), fresh = ORDER.filter(k => open(k) && opened && !opened.includes(k)); opened = s.tab.slice();
   t.className = 'on'; t.innerHTML = ORDER.map(k => `<button class="tb ${open(k) ? 'op' : ''} ${k === cur && open(k) ? 'cur' : ''}" data-tab="${k}">${ICON[k]}${open(k) ? '' : `<u>${ICON.lock}</u>`}${k === 'inventory' && open(k) && s.item.length ? `<q class="${s.fresh ? 'new' : ''}">${s.item.length}</q>` : ''}<span>${U.tabs[k]}</span></button>`).join('');
   for (const k of fresh) { const e = t.querySelector(`[data-tab=${k}]`); e.classList.add('unlock'); e.insertAdjacentHTML('beforeend', '<b class="burst"></b>'); haptic('success'); }
@@ -125,9 +125,15 @@ function setNpc(w, kind) { const e = $('#npc'), k = w ? npc(w, kind) : ''; e.dat
 function npcBox() { const e = $('#npc'), w = e.dataset.who, b = BOX[w]; if (!b) return; e.style.setProperty('--nx', b[0] + 'px'); e.style.setProperty('--ny', b[1] + (H - 1688) / 2 + 'px'); e.style.setProperty('--nw', b[2] + 'px'); e.style.setProperty('--nh', b[3] + 'px'); }
 
 // ---------- показ экрана ----------
+// листалка реплик: сколько реплик игрок уже прочитал в этом кабинете и сколько ещё впереди по его пути (ответвления не считаются)
+const sameCab = (x, n) => x && x.kind === 'cab' && x.who === n.who && x.scene === n.scene;
+const trail = [];
+function cabCount(n) { let pos = 1; for (let i = trail.length - 2; i >= 0; i--) { if (!sameCab(story.nodes[trail[i]], n)) break; pos++; }
+  let len = pos, x = n; const seen = new Set([n.id]); for (let k = 0; k < 60; k++) { const to = x.buttons?.[0]?.to, y = story.nodes[to]; if (!sameCab(y, n) || seen.has(to)) break; seen.add(to); len++; x = y; }
+  return { pos, len }; }
 const ctx = n => { const ids = story.scenes.find(s => s.n === n.scene).nodes, i = ids.indexOf(n.id), cabs = ids.filter(x => story.nodes[x].kind === 'cab' && story.nodes[x].who === n.who);
   const h = story.nodes[hist.at(-1)?.[0]], prevOk = !!h && h.kind === 'cab' && h.who === n.who && h.scene === n.scene;   // ‹ листает реплики только внутри одного кабинета
-  return { s: st, H, sub, hl, prevOk, quiet: !speak(n), canBack: hist.length > 0 || !!corridor(n.id), pads: ids.filter(x => story.nodes[x].kind === 'pad2'), pos: cabs.indexOf(n.id) + 1, len: cabs.length,
+  return { s: st, H, sub, hl, prevOk, quiet: !speak(n), canBack: hist.length > 0 || !!corridor(n.id), pads: ids.filter(x => story.nodes[x].kind === 'pad2'), ...cabCount(n),
     prev: n.kind === 'phone' ? ids.slice(0, i).filter(x => story.nodes[x].kind === 'phone' && story.nodes[x].art === n.art).slice(-2) : [] }; };
 let last = null;   // предыдущий экран: если вид тот же, меняется только текст, без затемнения
 const STILL = new Set(['cab', 'launch', 'projectwork', 'projectready', 'folder', 'slots', 'estimating', 'estimate', 'stylepick']);
@@ -140,6 +146,7 @@ const ready = u => { const i = new Image(); i.src = u; return i.decode().catch((
 const TABGO = { '2.6': 'deals' };
 const wakeText = n => TABGO[n.id] ? { ...n, buttons: [] } : n.id !== '9.2' ? n : st.watchon ? { ...n, buttons: n.buttons.slice(0, 1) } : { ...n, wk: U.wake.ask, buttons: [] };
 async function show(instant) {
+  { const j = trail.lastIndexOf(id); if (j >= 0 && trail.slice(j).every(x => sameCab(story.nodes[x], story.nodes[id]))) trail.length = j; trail.push(id); if (trail.length > 200) trail.splice(0, 100); }
   const prevKind = last?.kind, my = ++token, n = wakeText(story.nodes[id]), c = ctx(n), b = V.board(n, c), same = last && last.who === n.who && (last.kind === n.kind && n.kind === 'cab' || n.kind !== 'cab' && last.kind !== 'cab' && STILL.has(n.kind) && STILL.has(last.kind) || last.kind === 'pad2' && n.kind === 'pad2');   // тот же персонаж: меняется только текст и окно, без затемнения
   LK.d = id[0] === 'd' ? 2 : 1;
   // фон кабинета и персонаж показываются вместе: ждём, пока обе картинки загрузятся (не дольше 2 с)
@@ -196,7 +203,7 @@ function wnote(k) {
 async function carry(body, instant, my) {
   const box = body.querySelector('.shp'), cs = [...body.querySelectorAll('.cell')], pc = body.querySelector('[data-shp]'), D = 1500;
   if (instant) { cs.forEach((c, i) => { c.classList.add('on'); c.querySelector('span').textContent = `${U.mats[i][2]}/${U.mats[i][2]}`; }); pc.textContent = '100%'; box.style.setProperty('--k', 1); return; }
-  for (let i = 0; i < 5; i++) { const q = U.mats[i][2]; box.querySelector('u img').src = img('mx-' + U.mats[i][0]); box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); await wait(D * .62); if (my !== token) return; cs[i].classList.add('cur'); haptic('light'); box.style.setProperty('--k', (i + 1) / 5);
+  for (let i = 0; i < 5; i++) { const q = U.mats[i][2]; box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); await wait(D * .62); if (my !== token) return; cs[i].classList.add('cur'); haptic('light'); box.style.setProperty('--k', (i + 1) / 5);
     for (let k = 1; k <= 8; k++) { await wait(D * .38 / 8); if (my !== token) return; cs[i].querySelector('span').textContent = `${Math.round(q * k / 8)}/${q}`; pc.textContent = Math.round((i + k / 8) * 20) + '%'; } cs[i].classList.add('on'); }
   box.classList.remove('go'); haptic('success');
 }
@@ -310,7 +317,7 @@ async function press(i) {
   if (n.kind === 'ship' || n.kind === 'build') haptic('light');
   stage.classList.remove('done');
   if (n.kind === 'map') await wait(520);
-  if (n.kind === 'gift') { if (n.art !== 'coffee' && n.art !== 'tea') tabs(n, { ...s2, tab: [...new Set([...st.tab, 'inventory'])] }); await FX.gift(n, $('#body'), U); }
+  if (n.kind === 'gift') { await FX.gift(n, $('#body'), U); if (n.art !== 'coffee' && n.art !== 'tea') tabs(n, { ...s2, tab: [...new Set([...st.tab, 'inventory'])] }); }   // вкладка вспыхивает, когда предмет уже в руках игрока
   await FX.leave(n, i, $('#body'), U);
   if (n.scene >= 1 && (s2.me !== st.me || s2.oasis !== st.oasis)) { if (n.kind === 'reward') await FX.coins($('#body .rwd .coin'), $('[data-ac=me] .coin')); await Promise.all([money('oasis', s2.oasis, true), money('me', s2.me, true)]); }
   const oneway = b.do.some(e => /^(oasis|me|item|stage)/.test(e)) || b.pause || ['endcard', 'dawn'].includes(n.kind);
@@ -326,7 +333,7 @@ async function press(i) {
 // перелёт по карте Оазиса: маленькое такси летит от точки к точке за 2 с и само открывает локацию (касание — сразу)
 const MFLY = { 'd5.1': [2, 3], 'd5.13': [3, 2], 'd5.18': [2, 3] };
 async function mapFly(n, my) {
-  const f = MFLY[n.id]; if (!f) return; const dots = [...$('#body').querySelectorAll('.loc .dot')], A = dots[f[0]], B = dots[f[1]]; if (!A || !B) return;
+  const f = MFLY[n.id]; if (!f) return; const dots = [...$('#body').querySelectorAll('.lico img')], A = dots[f[0]], B = dots[f[1]]; if (!A || !B) return;
   const sr = stage.getBoundingClientRect(), k = sr.width / 780, P = el => { const r = el.getBoundingClientRect(); return [(r.left + r.width / 2 - sr.left) / k, (r.top + r.height / 2 - sr.top) / k]; };
   const [x0, y0] = P(A), [x1, y1] = P(B), e = document.createElement('button'); e.className = 'mtaxi'; e.innerHTML = `<img src="${img('taxi')}" alt="">`; e.style.left = x0 + 'px'; e.style.top = y0 + 'px';
   e.style.setProperty('--r', (x1 < x0 ? -1 : 1)); $('#body').append(e); let gone = false;
@@ -365,16 +372,16 @@ function finish() {
 function pause() {
   const tg = tgApp(), P = U.pause; FX.unveil(); toast(U.toast.saved);
   if (tg?.initData) { setTimeout(() => tg.close(), 700); }
-  const o = $('#over'); o.innerHTML = `<div class="pse"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h2>${P[0]}</h2><p>${P[1]}</p><button class="btn pill" data-cont>${P[2]}</button></div>`; o.className = 'on dark'; busy = false;
+  const o = $('#over'); o.innerHTML = `<div class="pse"><div class="brand"><small>DREAMWAY</small><b>OASIS 2050</b></div><h2>${P[0]}</h2><p>${P[1]}</p><button class="btn pill" data-cont>${P[2]}</button></div>`; o.className = 'on dark'; o.dataset.tab = ''; busy = false;
 }
 function restart() { opened = []; st = START(); id = story.start; hist = []; last = null; shown.oasis = shown.me = 0; busy = true; closeOver(); show(); }
 
 // ---------- разделы ----------
-function openTab(k) { if (!$(`[data-tab=${k}]`).classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && last?.kind === 'gift' && last.buttons.length === 1) return press(0);   // подарок ещё в руках NPC: вкладка инвентаря = «Забрать»
-  if (k === 'inventory' && st.fresh) { st = { ...st, fresh: 0 }; save(); $('[data-tab=inventory] q')?.classList.remove('new'); } const o = $('#over'); o.innerHTML = V.page(k, st); o.className = 'on'; tgBack(); }
+function openTab(k) { if (busy && last?.kind === 'gift') return; if ($('#over').classList.contains('on') && $('#over').dataset.tab === k) return; if (!$(`[data-tab=${k}]`)?.classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && last?.kind === 'gift' && last.buttons.length === 1) return press(0);   // подарок ещё в руках NPC: вкладка инвентаря = «Забрать»
+  if (k === 'inventory' && st.fresh) { st = { ...st, fresh: 0 }; save(); $('[data-tab=inventory] q')?.classList.remove('new'); } const o = $('#over'); o.innerHTML = V.page(k, st); o.className = 'on'; o.dataset.tab = k; tgBack(); }
 // проект или смета из папки: открывается поверх экрана
-function openProj(v, est) { const o = $('#over'); o.innerHTML = est ? V.estCard(v, ...est) : V.projCard(v); o.className = 'on'; haptic('tap'); tgBack(); }
-function closeOver() { $('#over').className = ''; tgBack(); }
+function openProj(v, est) { const o = $('#over'); o.innerHTML = est ? V.estCard(v, ...est) : V.projCard(v); o.className = 'on'; o.dataset.tab = ''; haptic('tap'); tgBack(); }
+function closeOver() { $('#over').className = ''; $('#over').dataset.tab = ''; tgBack(); }
 function openCard(k) { const o = $('#over'), d = document.createElement('div'); d.className = 'cardv'; d.innerHTML = V.itemCard(k, st); if (k === 'tablet' && id === 'd5.15a' && !st.padon) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn act" data-activate="tablet">${U.takePad} ›</button>`); if (k === 'key' && ['d5.19', 'd5.20'].includes(id) && !st.keyon) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn act" data-activate="key">${U.activate} ›</button>`), d.querySelector('[data-uncard]')?.classList.add('ghost'); if (k === 'tablet' && d3?.on && d3.hasPad) d.querySelector('[data-uncard]')?.insertAdjacentHTML('beforebegin', `<button class="btn" data-pad3>${U.openPad}</button>`), d.querySelector('[data-uncard]')?.classList.add('alt'); if (!o.classList.contains('on')) { o.innerHTML = ''; o.className = 'on solo'; } o.append(d); haptic('tap'); tgBack(); }
 function closeCard() { const o = $('#over'), d = o.querySelector('.cardv'); d?.remove(); if (o.classList.contains('solo')) closeOver(); if (d && !d3?.on && story.nodes[id]?.kind === 'shelf' && !busy) { stage.classList.add('done'); press(0); } }   // предмет посмотрели — история идёт дальше
 const openTg = u => { const tg = tgApp(); tg?.initData ? tg.openTelegramLink(u) : window.open(u, '_blank'); };

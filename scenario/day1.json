@@ -107,6 +107,7 @@
     "5.7",
     "5.8",
     "5.8x",
+    "5.8y",
     "5.9a",
     "5.9b",
     "5.10",
@@ -191,6 +192,7 @@
     "d1.6a",
     "d1.6c",
     "d1.6b",
+    "d1.6r",
     "d1.7",
     "d1.8",
     "d1.8b",
@@ -206,6 +208,7 @@
     "d2.3",
     "d2.5",
     "d2.6",
+    "d2.6b",
     "d2.7",
     "d2.8a",
     "d2.8b",
@@ -222,9 +225,11 @@
     "d2.8d",
     "d2.9",
     "d2.10",
+    "d2.10m",
     "d2.11",
     "d2.12",
     "d2.12p",
+    "d2.12q",
     "d2.13"
    ]
   },
@@ -235,7 +240,6 @@
     "d3.1",
     "d3.2n",
     "d3.2x",
-    "d3.2z",
     "d3.2y",
     "d3.2g",
     "d3.2c",
@@ -331,6 +335,7 @@
     "d5.23",
     "d5.23b",
     "d5.24a",
+    "d5.24c",
     "d5.25a",
     "d5.26a",
     "d5.24b",
@@ -1326,7 +1331,7 @@
    "scene": 5,
    "kind": "cab",
    "who": "mike",
-   "art": "Mk-fun",
+   "art": null,
    "buttons": [
     {
      "to": "5.8x",
@@ -1339,7 +1344,20 @@
    "scene": 5,
    "kind": "cab",
    "who": "mike",
-   "art": "Mk-fun",
+   "art": "Mk-bar",
+   "buttons": [
+    {
+     "to": "5.8y",
+     "do": []
+    }
+   ]
+  },
+  "5.8y": {
+   "id": "5.8y",
+   "scene": 5,
+   "kind": "cab",
+   "who": "mike",
+   "art": "Mk-race",
    "buttons": [
     {
      "to": "5.9b",
@@ -1360,7 +1378,7 @@
    "scene": 5,
    "kind": "cab",
    "who": "mike",
-   "art": "Mk-fun",
+   "art": "Mk-race",
    "buttons": [
     {
      "to": "5.10",
@@ -1373,7 +1391,7 @@
    "scene": 5,
    "kind": "cab",
    "who": "mike",
-   "art": "Mk-fun",
+   "art": "Mk-race",
    "buttons": [
     {
      "to": "5.10",
@@ -2190,6 +2208,19 @@
    "art": null,
    "buttons": [
     {
+     "to": "d1.6r",
+     "do": []
+    }
+   ]
+  },
+  "d1.6r": {
+   "id": "d1.6r",
+   "scene": 21,
+   "kind": "reward",
+   "who": "system",
+   "art": "salary",
+   "buttons": [
+    {
      "to": "d1.7",
      "do": [
       "me+100"
@@ -2307,6 +2338,19 @@
   },
   "d2.6": {
    "id": "d2.6",
+   "scene": 22,
+   "kind": "stylepick",
+   "who": "andre",
+   "art": null,
+   "buttons": [
+    {
+     "to": "d2.6b",
+     "do": []
+    }
+   ]
+  },
+  "d2.6b": {
+   "id": "d2.6b",
    "scene": 22,
    "kind": "stylepick",
    "who": "andre",
@@ -2555,6 +2599,19 @@
    "art": "ready",
    "buttons": [
     {
+     "to": "d2.10m",
+     "do": []
+    }
+   ]
+  },
+  "d2.10m": {
+   "id": "d2.10m",
+   "scene": 22,
+   "kind": "projectready",
+   "who": "andre",
+   "art": "ready",
+   "buttons": [
+    {
      "to": "d2.11",
      "do": []
     }
@@ -2596,6 +2653,19 @@
   },
   "d2.12p": {
    "id": "d2.12p",
+   "scene": 22,
+   "kind": "folder",
+   "who": "andre",
+   "art": "proj",
+   "buttons": [
+    {
+     "to": "d2.12q",
+     "do": []
+    }
+   ]
+  },
+  "d2.12q": {
+   "id": "d2.12q",
    "scene": 22,
    "kind": "folder",
    "who": "andre",
@@ -2649,12 +2719,6 @@
      ]
     },
     {
-     "to": "d3.2z",
-     "do": [
-      "answer"
-     ]
-    },
-    {
      "to": "d3.2y",
      "do": [
       "answer"
@@ -2664,19 +2728,6 @@
   },
   "d3.2x": {
    "id": "d3.2x",
-   "scene": 23,
-   "kind": "cab",
-   "who": "anna",
-   "art": null,
-   "buttons": [
-    {
-     "to": "d3.2g",
-     "do": []
-    }
-   ]
-  },
-  "d3.2z": {
-   "id": "d3.2z",
    "scene": 23,
    "kind": "cab",
    "who": "anna",
@@ -3801,6 +3852,19 @@
    "scene": 26,
    "kind": "scene",
    "who": "system",
+   "art": "robotoffer",
+   "buttons": [
+    {
+     "to": "d5.24c",
+     "do": []
+    }
+   ]
+  },
+  "d5.24c": {
+   "id": "d5.24c",
+   "scene": 26,
+   "kind": "scene",
+   "who": "system",
    "art": "robotwine",
    "buttons": [
     {
@@ -3977,6 +4041,7 @@
   "5.7",
   "5.8",
   "5.8x",
+  "5.8y",
   "5.9a",
   "5.9b",
   "5.10",
@@ -4037,6 +4102,7 @@
   "d1.6a",
   "d1.6c",
   "d1.6b",
+  "d1.6r",
   "d1.7",
   "d1.8",
   "d1.8b",
@@ -4046,6 +4112,7 @@
   "d2.3",
   "d2.5",
   "d2.6",
+  "d2.6b",
   "d2.7",
   "d2.8a",
   "d2.8b",
@@ -4062,14 +4129,15 @@
   "d2.8d",
   "d2.9",
   "d2.10",
+  "d2.10m",
   "d2.11",
   "d2.12",
   "d2.12p",
+  "d2.12q",
   "d2.13",
   "d3.1",
   "d3.2n",
   "d3.2x",
-  "d3.2z",
   "d3.2y",
   "d3.2g",
   "d3.2c",
@@ -4147,6 +4215,7 @@
   "d5.23",
   "d5.23b",
   "d5.24a",
+  "d5.24c",
   "d5.25a",
   "d5.26a",
   "d5.24b",

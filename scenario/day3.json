@@ -882,7 +882,7 @@
    "scene": 7,
    "kind": "cab",
    "who": "kati",
-   "art": null,
+   "art": "mug",
    "buttons": [
     {
      "to": "a7.5б",

@@ -52,8 +52,13 @@ export async function leave(n, i, body, U) {
   }
   if (id === 'd5.5') { const m = S.querySelector('#npc')?.firstElementChild; [...body.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(400), fill: 'forwards' }));   // Майк уходит влево, лицом вперёд, а не исчезает
     if (m) { await anim(m, [{ transform: 'none' }, { transform: 'translate(-90px,-8px) rotate(-1deg)', offset: .2 }, { transform: 'translate(-200px,0)', offset: .4 }, { transform: 'translate(-320px,-8px) rotate(-1deg)', offset: .6 }, { transform: 'translate(-450px,0)', offset: .8, opacity: 1 }, { transform: 'translate(-620px,-6px)', opacity: 0 }], { d: 1900, e: 'linear' }); m.getAnimations().forEach(a => a.cancel()); m.style.opacity = 0; } return; }
-  if (id === 'd5.24a' || id === 'd5.24b') {   // робот закончил наливать и отъезжает в сторону с бутылкой (чайником)
-    const k = id === 'd5.24a' ? 'wine' : 'tea', sc = body.querySelector('.scn'); if (!sc) return;
+  if (id === 'd5.24c') {   // Спейси налил и уезжает: кадр плавно сменяется той же комнатой без робота, на столе один бокал
+    const sc = body.querySelector('.scn'); if (!sc) return; body.querySelector('.scene-p')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(300), fill: 'forwards' }); haptic('light');
+    const L = document.createElement('div'); L.className = 'lv'; L.innerHTML = `<img src="${img('bg-robotgone')}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`; sc.prepend(L); await L.querySelector('img').decode().catch(() => {});
+    await anim(L, [{ opacity: 0 }, { opacity: 1 }], { d: 1400, e: 'ease-in-out' }); return wait(500);
+  }
+  if (id === 'd5.24b') {   // робот закончил наливать и отъезжает в сторону с бутылкой (чайником)
+    const k = 'tea', sc = body.querySelector('.scn'); if (!sc) return;
     const L = document.createElement('div'); L.className = 'lv rob'; L.innerHTML = `<img src="${img('bg-robot' + k + '-p')}" alt=""><img class="rb" src="${img('robot-' + k)}" alt="">`; sc.prepend(L);
     await Promise.all([...L.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
     body.querySelector('.scene-p')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(300), fill: 'forwards' }); haptic('light');
@@ -76,8 +81,8 @@ export async function leave(n, i, body, U) {
 // лифт едет вверх: этажи бегут от 1 до 21
 async function floors(body, my) {
   const b = body.querySelector('[data-floor]'), box = body.querySelector('.flr'); await wait(300); box.classList.add('go'); haptic('light');
-  const T = 2600 / speedOf(), t0 = performance.now();
-  await new Promise(res => { (function f(now) { if (!ok(my)) return res(); const x = Math.min(1, (now - t0) / T), e = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, v = 1 + Math.round(20 * e); if (b.textContent !== String(v)) { b.textContent = v; if (v % 3 === 0) haptic('light'); } x < 1 ? requestAnimationFrame(f) : res(); })(t0); });
+  const T = 1800 / speedOf(), t0 = performance.now();
+  await new Promise(res => { (function f(now) { if (!ok(my)) return res(); const x = Math.min(1, (now - t0) / T), e = x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2, v = 1 + Math.round(4 * e); if (b.textContent !== String(v)) { b.textContent = v; haptic('light'); } x < 1 ? requestAnimationFrame(f) : res(); })(t0); });
   box.classList.add('ding'); haptic('success'); await wait(900); return veil('#000', 350, 1300);
 }
 // ---------- подарок: рука тянется, берёт предмет и уносит в инвентарь ----------
