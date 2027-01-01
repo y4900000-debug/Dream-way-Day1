@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=297deef5';
+import { COST } from './engine.js?v=207f6300';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -224,6 +224,7 @@ export function make(U, T) {
     if (a === 'watch') return { key: a, html: `<div class="wtc"><img src="${img('it-watch')}" alt=""></div>` };
     if (a === 'rew') return { key: a, html: `<div class="rsb"><img src="${img('oasis')}" alt=""><div><small>${U.rew74[0]}</small><b>${U.rew74[1]}</b>${sum(500, '+')}</div></div>` };
     if (a === 'villa') return { key: a, tap: 1, html: `<button class="vtap" data-b="0"><img src="${img('b5-' + c.s.style)}" alt=""><span>${U.tour.tap}</span></button>` };
+    if (a.includes('+')) { const [x, y] = a.split('+'); return { key: a, html: `<div class="b2pic"><img src="${img(x)}" alt=""><img class="b2" src="${img(y)}" alt=""></div>` }; }   // две картинки по очереди: сначала одна, на середине реплики — вторая
     return { key: a, html: `<img src="${img(a)}" alt="">` };
   };
   const SC = { 3: 'andre', 4: 'anna', 5: 'mike', 6: 'kati', 7: 'monica' };

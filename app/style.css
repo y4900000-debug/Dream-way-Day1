@@ -1060,3 +1060,7 @@ button.sl{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
 .bv .bh{filter:grayscale(1) brightness(.75) sepia(1) hue-rotate(140deg) saturate(2);opacity:.8}
 .bvis.s0{flex-direction:row;flex-wrap:wrap}.bvis.s0 .bv{flex:1 1 30%;height:300px}
 .bvis.s3 .bv{height:200px}
+/* верхнее окно с двумя картинками по очереди (бар «Живые коктейли» → «Мысленный дрифт») */
+#board .b2pic{position:relative;width:100%;height:100%}#board .b2pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#board .b2pic .b2{opacity:0;animation:b2in 1s 9s forwards}
+@keyframes b2in{to{opacity:1}}

@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=297deef5';
-import { START, go, clock, pathTo } from './engine.js?v=297deef5';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=297deef5';
-import * as VF from './villafx.js?v=297deef5';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=297deef5';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=297deef5';
-import { initCoast } from './coast.js?v=297deef5';
-import * as FX from './fx.js?v=297deef5';
-import { initDay3 } from './day3.js?v=297deef5';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=207f6300';
+import { START, go, clock, pathTo } from './engine.js?v=207f6300';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=207f6300';
+import * as VF from './villafx.js?v=207f6300';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=207f6300';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=207f6300';
+import { initCoast } from './coast.js?v=207f6300';
+import * as FX from './fx.js?v=207f6300';
+import { initDay3 } from './day3.js?v=207f6300';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = '297deef5'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = '207f6300'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -63,6 +63,7 @@ function type0(el, t, instant, dur) {
   return new Promise(res => {
     if (!el) return res();
     el._stop?.();   // новая реплика в том же месте останавливает прежнюю
+    el.style.fontSize = t && t.length > 205 ? '.82em' : t && t.length > 168 ? '.9em' : '';   // длинная реплика целиком влезает в окно, без обрезки
     const mk = marks(t); let n = 0, due = performance.now(), raf;
     el.classList.remove('full');
     // высота блока — как у готового текста: строки не переносятся по-другому и экран не дёргается
