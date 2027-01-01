@@ -12,6 +12,8 @@ OUT = os.path.join(R, 'assets', 'voice'); os.makedirs(OUT, exist_ok=True)
 MP = os.path.join(OUT, 'manifest.json'); M = json.load(open(MP)) if os.path.exists(MP) else {}
 SET = {'stability': .5, 'similarity_boost': .8, 'style': .25, 'use_speaker_boost': True}
 todo = [x for x in D['lines'] if M.get(x['id']) != x['hash'] or not os.path.exists(os.path.join(OUT, x['id'] + '.mp3'))]
+ONLY = os.path.join(R, 'voice', 'only.txt') if 'R' in dir() else 'voice/only.txt'
+if os.path.exists(ONLY): want = set(open(ONLY).read().split()); todo = [x for x in todo if x['id'] in want]   # проба: только перечисленные реплики
 print(f'нужно озвучить: {len(todo)} из {len(D["lines"])}, символов {sum(len(x["text"]) for x in todo)}')
 done = fail = 0
 for x in todo:
