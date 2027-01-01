@@ -2,7 +2,8 @@
 """Озвучка через ElevenLabs или Fish Audio (запускается в GitHub Actions; ключ — секрет ELEVENLABS_API_KEY или FISH_API_KEY).
 Сервис выбирается в voice/voices.json: "_provider": "fish" и "_model": "s2.1-pro", голоса — ID из fish.audio/m/<ID>.
 Делает только новые и изменённые реплики: assets/voice/<ключ>.mp3 и manifest.json (ключ → хэш текста)."""
-import json, os, sys, time, urllib.request, urllib.error
+import json, os, sys, time, functools, urllib.request, urllib.error
+print = functools.partial(print, flush=True)   # ход озвучки виден в логе сразу
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(R, 'voice', 'lines.json'))); FISH = D.get('provider') == 'fish'
 SECRET = 'FISH_API_KEY' if FISH else 'ELEVENLABS_API_KEY'; KEY = os.environ.get(SECRET, '').strip()
@@ -26,10 +27,11 @@ for x in todo:
         except urllib.error.HTTPError as e:
             msg = e.read().decode('utf-8', 'replace')[:300]; print('ошибка', x['id'], e.code, msg)
             if e.code in (429, 500, 502, 503): time.sleep(5 * (attempt + 1)); continue
-            if e.code in (401, 402): json.dump(M, open(MP, 'w'), ensure_ascii=False, indent=0); sys.exit('ключ не подходит или закончились кредиты')
+            if e.code in (401, 402, 403): json.dump(M, open(MP, 'w'), ensure_ascii=False, indent=0); sys.exit('ключ не подходит (нет доступа к озвучке) или закончились кредиты')
             fail += 1; break
         except Exception as e: print('ошибка', x['id'], e); time.sleep(3)
     json.dump(M, open(MP, 'w'), ensure_ascii=False, indent=0)
+if not done: sys.exit(f'ничего не озвучено, ошибок: {fail}')   # старые файлы не трогаем
 ids = {x['id'] for x in D['lines']}
 for k in [k for k in M if k not in ids]: M.pop(k); p = os.path.join(OUT, k + '.mp3'); os.path.exists(p) and os.remove(p)
 json.dump(M, open(MP, 'w'), ensure_ascii=False, indent=0)
