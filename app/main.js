@@ -55,8 +55,8 @@ let vpend = null;
 const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return 'x' + h.toString(16).padStart(8, '0'); };
 const vfor = t => { if (!t) return null; const k = fnv(t); return hasVoice(k) ? speak2(k) : null; };
 function type(el, t, instant, vp) {
-  if (!vp && vpend) { vp = vpend; } vpend = null;
-  if (vp && !instant && el && t) return Promise.resolve(vp).then(d => type0(el, t, instant, d || 0));
+  if (!vp && vpend) { vp = vpend; } vpend = null; if (speed > 2) vp = null;   // ускоренная проверка игры — без подгонки под голос
+  if (vp && !instant && el && t) return Promise.race([Promise.resolve(vp), new Promise(r => setTimeout(() => r(0), 2500))]).then(d => type0(el, t, instant, d || 0));   // голос не успел загрузиться — печатаем в обычном темпе, игра не встаёт
   return type0(el, t, instant, 0);
 }
 function type0(el, t, instant, dur) {

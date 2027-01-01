@@ -56,7 +56,7 @@ export function stopVoice() { vtok++; try { vsrc?.stop(); } catch {} vsrc = null
 // играет реплику; возвращает длительность в секундах (или 0, если файла нет)
 export async function say(k) {
   if (!vox || !unlocked || !hasVoice(k)) return 0; stopVoice(); const me = vtok;
-  try { const b = await vload(k); if (me !== vtok) return 0; const c = audio(); if (c.state === 'suspended') await c.resume();
+  try { const b = await vload(k); if (me !== vtok) return 0; const c = audio(); if (c.state === 'suspended') await Promise.race([c.resume(), new Promise(r => setTimeout(r, 800))]);   // не ждём вечно, если звук ещё не разрешён
     if (!vgain) { vgain = c.createGain(); vgain.gain.value = 1; vgain.connect(c.destination); }
     const s0 = c.createBufferSource(); s0.buffer = b; s0.connect(vgain); s0.onended = () => { if (vsrc === s0) { vsrc = null; duck(false); } }; s0.start(); vsrc = s0; duck(true); return b.duration;
   } catch { return 0; }
