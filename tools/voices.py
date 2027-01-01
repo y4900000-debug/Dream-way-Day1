@@ -5,11 +5,11 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICES = json.load(open(os.path.join(R, 'voice', 'voices.json')))
 MODEL = VOICES.pop('_model', 'eleven_multilingual_v2'); PROVIDER = VOICES.pop('_provider', 'eleven')   # eleven | fish
 d = json.load(open(os.path.join(R, 'scenario', 'day1.json'))); T = json.load(open(os.path.join(R, 'locales', 'ru.json'))); U = json.load(open(os.path.join(R, 'locales', 'ui.ru.json')))
-SKIP_KINDS = {'gift', 'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'flight', 'club', 'map', 'note', 'endcard', 'dawn', 'tour', 'villa', 'key', 'lift', 'door', 'floors', 'reply'}
+SKIP_KINDS = {'deals', 'shelf', 'reward', 'teamchat', 'boarding', 'flight', 'club', 'map', 'note', 'endcard', 'dawn', 'tour', 'villa', 'key', 'lift', 'door', 'floors', 'reply'}
 STY = ['lagoon', 'flamingo', 'pearl', 'neon', 'graphite']
 def clean(t):
     t = re.sub(r'^(iМоника|Моника)\s*:\s*', '', t.strip()); t = t.replace('iМоник', 'Аймоник').replace('DMC', 'ди-эм-си').replace('GRAM', 'грам').replace('TON', 'тон')
-    for a_, b_ in (('Romanée-Conti', 'Романе-Конти'), ('Geisha Nido', 'Гейша Нидо'), ('Hacienda La Esmeralda', 'Асьенда Ла Эсмеральда'), ('ESCP Business School', 'Эс-Си-Пи Бизнес Скул'), ('DAMAC Properties', 'Дамак Пропертис'), ('DreamWay', 'Дрим Вэй'), ('Telegram', 'Телеграм'), ('Oasis', 'Оазис')): t = t.replace(a_, b_)   # как произносить иностранные названия
+    for a_, b_ in (('Romanée-Conti', 'Романе-Конти'), ('Geisha Nido', 'Гейша Нидо'), ('Hacienda La Esmeralda', 'Асьенда Ла Эсмеральда'), ('ESCP Business School', 'Эс-Си-Пи Бизнес Скул'), ('DAMAC Properties', 'Дамак Пропертис'), ('DreamWay', 'Дрим Вэй'), ('Telegram', 'Телеграм'), ('Oasis', 'Оазис'), ('ДЕЛО', 'дело')): t = t.replace(a_, b_)   # как произносить иностранные названия
     t = re.sub(r',?\s*\{name\}\s*([,!?.]?)', r'\1', t)   # имя игрока не озвучиваем: на экране оно есть, в голосе — нет
     return re.sub(r'\s+', ' ', t).strip()
 L = []
@@ -74,6 +74,10 @@ for x in L: x['hash'] = hashlib.sha1((MODEL + x['voice'] + x['text']).encode()).
 # Без команды новые и изменённые реплики ждут в voice/todo.json, а старый список не трогаем.
 P = os.path.join(R, 'voice', 'lines.json'); old = {x['id']: x['hash'] for x in json.load(open(P))['lines']} if os.path.exists(P) else {}
 todo = [x for x in L if old.get(x['id']) != x['hash']]
-if os.environ.get('VOICE'): json.dump({'provider': PROVIDER, 'model': MODEL, 'lines': L}, open(P, 'w'), ensure_ascii=False, indent=1); todo = []
+if os.environ.get('VOICE_IDS'):   # озвучиваем частями: только перечисленные реплики, остальные в списке остаются как были
+    want = set(os.environ['VOICE_IDS'].split(',')); prev = {x['id']: x for x in json.load(open(P))['lines']} if os.path.exists(P) else {}
+    L2 = [x if x['id'] in want else prev[x['id']] for x in L if x['id'] in want or x['id'] in prev]
+    json.dump({'provider': PROVIDER, 'model': MODEL, 'lines': L2}, open(P, 'w'), ensure_ascii=False, indent=1); todo = [x for x in L if x['id'] not in want and old.get(x['id']) != x['hash']]
+elif os.environ.get('VOICE'): json.dump({'provider': PROVIDER, 'model': MODEL, 'lines': L}, open(P, 'w'), ensure_ascii=False, indent=1); todo = []
 json.dump([{'id': x['id'], 'who': x['who'], 'text': x['text']} for x in todo], open(os.path.join(R, 'voice', 'todo.json'), 'w'), ensure_ascii=False, indent=1)
 print(f'озвучка: реплик {len(L)}, ждут голоса {len(todo)}')

@@ -1,8 +1,8 @@
 // День третий: планёрка, планшет управления, четыре виллы (первая лично, остальные можно поручить с планшета), вечер с Кэти, «Жители», свободная ночь.
 // Кадры и реплики — в scenario/day3.src.txt, подписи живых экранов — в locales/day3.ui.*.json. Здесь только правила и вид.
-import { ICON, LOC, lico, LK, npc, face, tface, plq } from './screens.js?v=3752c9f3';
-import * as VF from './villafx.js?v=3752c9f3';
-import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=3752c9f3';
+import { ICON, LOC, lico, LK, npc, face, tface, plq } from './screens.js?v=297deef5';
+import * as VF from './villafx.js?v=297deef5';
+import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=297deef5';
 
 export function initDay3(A) {
   const P = k => `assets/d3/${k}.webp`, img = A.img, num = A.num, $ = A.$, stage = A.stage;
