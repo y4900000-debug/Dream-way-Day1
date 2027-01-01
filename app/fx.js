@@ -87,6 +87,19 @@ export async function gift(n, body) {
   const g = body.querySelector('.gft'), box = g.querySelector('.gbox'), pic = g.querySelector('.gpic img'), item = n.art, P = at(pic, body);
   box.classList.add('lift'); haptic('light');
   await anim(pic, [{ transform: 'none', filter: 'drop-shadow(0 0 30px rgba(57,182,255,.6))' }, { transform: 'translateY(-26px) scale(1.06)', filter: 'drop-shadow(0 0 70px rgba(120,220,255,.95))' }], { d: 520 });
+  if (item === 'coffee' || item === 'tea') {   // чашка опускается к игроку, правая рука берёт её за ручку, левая снизу — блюдце
+    const D2 = Math.round(P.h / 2 + 120);
+    const fly = pic.cloneNode(); fly.className = 'flyer'; fly.removeAttribute('style');
+    fly.style.cssText = `left:${P.x - P.w / 2}px;top:${P.y - P.h / 2}px;width:${P.w}px;height:${P.h}px;transform:translateY(-26px) scale(1.06)`; body.append(fly); pic.style.opacity = 0;
+    await anim(fly, [{ transform: 'translateY(-26px) scale(1.06)' }, { transform: `translateY(${D2}px) scale(1.15)` }], { d: 800, e: 'cubic-bezier(.45,0,.35,1)' }); fly.style.transform = `translateY(${D2}px) scale(1.15)`;
+    const hc = new Image(); hc.src = img('hands-' + item); hc.className = 'hand'; await hc.decode().catch(() => {});
+    const w2 = P.w * 1.15 / .56, h2 = w2 * (hc.naturalHeight || 4) / (hc.naturalWidth || 3);
+    hc.style.cssText = `left:${P.x - .47 * w2}px;top:${P.y + D2 - .47 * h2}px;width:${w2}px`; body.append(hc);
+    await Promise.all([anim(hc, [{ opacity: 0, transform: 'translateY(120px)' }, { opacity: 1, transform: 'none' }], { d: 480, e: 'cubic-bezier(.2,.9,.3,1)' }), anim(fly, [{ opacity: 1 }, { opacity: 0 }], { d: 340 })]); fly.remove();
+    haptic('light'); await wait(1000);
+    await anim(hc, [{ transform: 'none' }, { transform: 'translate(0,-24px) scale(1.05)', offset: .3 }, { transform: 'translate(20px,900px) scale(1.45)' }], { d: 1300, e: 'cubic-bezier(.5,0,.7,.5)' });
+    hc.remove(); g.classList.add('done'); haptic('success'); return wait(1300);
+  }
   // открытая ладонь снизу справа
   const hand = new Image(); hand.src = img('hand-reach'); hand.className = 'hand'; const hw = 600, hh = hw * 982 / 844;
   // ладонь останавливается ниже подарка: кончики пальцев под ним, предмет виден целиком

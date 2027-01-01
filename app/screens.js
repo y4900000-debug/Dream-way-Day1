@@ -1,4 +1,4 @@
-import { COST } from './engine.js?v=78061514';
+import { COST } from './engine.js?v=f69e0ea7';
 // Вид экранов. Каждая функция возвращает разметку; реплика ставится в .say (печатается), кнопки — в .acts (появляются после текста).
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const img = n => `assets/img/${n}.webp`;
@@ -53,7 +53,8 @@ export function make(U, T) {
   const PAGED = new Set(['cab']);
   const isNext = n => PAGED.has(n.kind) && n.buttons.length === 1 && /^(Далее|Дальше)$/.test(T(n.id + '.b0'));
   const exitOnly = n => n.buttons.length === 1 && T(n.id + '.b0') === 'Назад';   // выход только верхней кнопкой Telegram
-  const acts = (n, cls = '') => isNext(n) || exitOnly(n) || !n.buttons.length ? '<div class="acts"></div>' : n.buttons.length === 2 && !cls
+  const acts = (n, cls = '') => exitOnly(n) && (n.kind === 'cab' || n.kind === 'build') ? `<div class="acts"><button class="btn corr" data-b="0">${ICON.door || ''}${esc(U.corr || 'Выйти в коридор')}</button></div>`
+    : isNext(n) || exitOnly(n) || !n.buttons.length ? '<div class="acts"></div>' : n.buttons.length === 2 && !cls
     ? `<div class="acts two">${btn(n, 0, 'alt')}${btn(n, 1)}</div>`
     : `<div class="acts ${cls}">${n.buttons.map((b, i) => btn(n, i, i && cls ? 'alt' : '')).join('')}</div>`;
   const pager = (n, c) => { if (n.kind !== 'cab') return ''; const end = exitOnly(n) || !isNext(n) && c.pos >= c.len;
@@ -95,13 +96,15 @@ export function make(U, T) {
         : `<div class="sh ${big ? 'big' : ''}"><div class="sp2"><s></s></div><span></span></div>`; };
     const L = [...s.item]; while (L.length < 6 || L.length % 3) L.push('');
     const rows = []; for (let i = 0; i < L.length; i += 3) rows.push(`<div class="row3">${L.slice(i, i + 3).map(k => cell(k)).join('')}</div>`);
-    return `<div class="cab6"><div class="glass inf">${rows.join('')}</div></div>`; };
+    return `<div class="cab6"><div class="glass ishelf">${rows.join('')}</div></div>`; };
   // карточка предмета: что это, версия, от кого и статус
   const itemCard = (k, s) => { const [model, desc, rows, from, hint] = U.itemInfo[k], C = U.card, [st, cls] = status(k, s);
     return `<div class="icard"><h4>${C.cap}</h4><div class="ipic"><img src="${img('it-' + k)}" alt=""></div><h3>${U.items[k][0]}</h3><em>${model}</em><p>${desc}</p><div class="irows">${rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div><span>${C.from}</span><b>${from}</b></div><div><span>${C.status}</span><b class="st-${cls}">${st}</b></div></div><small>${hint}</small>${k === 'watch' && !s.watchon && LK.d < 2 ? `<button class="btn act" data-activate="watch">${U.activate} ›</button>` : k === 'watch' ? `<p class="actd">✓ ${U.activated}</p>` : ''}${k === 'tablet' && s.padon && LK.d === 2 ? `<button class="btn" data-pad2>${U.openPad}</button>` : ''}<button class="btn ${k === 'watch' && !s.watchon && LK.d < 2 ? 'ghost' : k === 'tablet' && s.padon && LK.d === 2 ? 'alt' : ''}" data-uncard>${C.close}</button></div>`; };
   const finBody = s => {
-    const F = U.fin, w = (i, t, v) => `<div class="wl"><img src="${img(i)}" alt=""><span>${t}</span>${v}</div>`, r = (t, v) => `<div class="fr"><span>${t}</span>${v}</div>`, u = (n, x) => `<span class="sum"><b>${n}</b><em>${x}</em></span>`;
-    return cardHead(F.mine, F.count) + `<div class="wls">${w('oasis', F.oasis, sum(s.oasis))}${w('i-wallet', F.me, sum(s.me))}${w('i-nft', F.nft, u(0, F.nftU))}${w('i-gram', F.team, u(0, 'GRAM'))}</div><h5>${F.today}</h5>${r(F.in, sum(s.me, '+'))}${r(F.out, sum(25000 - s.oasis, '−'))}${r(F.all, sum(s.oasis + s.me))}`;
+    const F = U.fin, u = (n, x) => `<span class="sum"><b>${n}</b><em>${x}</em></span>`, r = (t, v) => `<div class="frw"><span>${t}</span>${v}</div>`;
+    const w = (i, t, v, sub, cls = '') => `<div class="wl2 ${cls}"><i class="wic"><img src="${img(i)}" alt=""></i><div><span>${t}</span>${v}${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+    return `<div class="fin2">${cardHead(F.mine, F.count)}${w('oasis', F.oasis, sum(s.oasis), F.oasisSub, 'hero')}<div class="wl3">${w('i-wallet', F.me, sum(s.me), F.meSub)}${w('i-nft', F.nft, u(0, F.nftU), F.nftSub)}${w('i-gram', F.team, u(0, 'GRAM'), F.gramSub, 'gram')}</div>`
+      + `<div class="fday"><h5>${F.today}</h5>${r(F.in, sum(s.me, '+'))}${r(F.out, sum(25000 - s.oasis, '−'))}${r(F.all, sum(s.oasis + s.me))}</div></div>`;
   };
   // голограмма над часами
   const holoCard = (n, who) => `<div class="hc h-${who}"><header>${face(who)}<small>${U.holo[who]}</small></header>${say}</div>`;
