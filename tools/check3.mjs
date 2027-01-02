@@ -8,7 +8,7 @@ const exp = to => to.startsWith('@mood:') ? ['а', 'б', 'в'].map(x => 'b' + to
 for (const n of Object.values(N)) {
   if (!n.buttons.length) bad.push(n.id + ': нет кнопок');
   n.buttons.forEach((b, i) => { for (const t of exp(b.to)) if (!ok(t)) bad.push(`${n.id}: нет цели ${t}`); const l = T[`${n.id}.b${i}`]; if (!l && n.kind !== 'dream' && n.kind !== 'club0' && n.kind !== 'fly') bad.push(`${n.id}: пустая кнопка`); if (/\.$/.test(l || '')) bad.push(`${n.id}: точка в кнопке`); });
-  if (/[^.]\.$/.test(T[n.id + '.text'] || '')) bad.push(n.id + ': точка в конце реплики');
+  { const t = T[n.id + '.text'] || ''; if (t && t !== '-' && !/[.!?…:;]["»)]*$/.test(t)) bad.push(n.id + ': нет точки в конце реплики'); }   // озвучке нужна точка, иначе съедается окончание
   const k = (n.art || '').split('~')[0]; if (k && ['say', 'watch', 'dream', 'fade'].includes(n.kind) && !fs.existsSync(path.join(R, `assets/d3/${k}.webp`))) bad.push(`${n.id}: нет картинки ${k}`);
 }
 // входы, которые открывает сам модуль

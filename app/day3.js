@@ -1,8 +1,8 @@
 // День третий: планёрка, планшет управления, четыре виллы (первая лично, остальные можно поручить с планшета), вечер с Кэти, «Жители», свободная ночь.
 // Кадры и реплики — в scenario/day3.src.txt, подписи живых экранов — в locales/day3.ui.*.json. Здесь только правила и вид.
-import { ICON, LOC, lico, LK, npc, face, tface, plq } from './screens.js?v=f139391b';
-import * as VF from './villafx.js?v=f139391b';
-import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=f139391b';
+import { ICON, LOC, lico, LK, npc, face, tface, plq } from './screens.js?v=eae9e000';
+import * as VF from './villafx.js?v=eae9e000';
+import { BUILD3, BATCH3, REVIEW, BOT } from './config.js?v=eae9e000';
 
 export function initDay3(A) {
   const P = k => `assets/d3/${k}.webp`, img = A.img, num = A.num, $ = A.$, stage = A.stage;
@@ -201,7 +201,7 @@ export function initDay3(A) {
     const s = U.pad.say, d = S(), rd = ready(), b = d.batch?.st, fr = free().length;
     if (d.ph === 'night') return s.night; if (allBuilt()) return s.all; if (rd.length) return rd.length > 1 ? s.ready3 : f(s.ready, { v: nm(rd[0]) });
     if (d.cur) return f([s.curP, s.curE, s.curB][v(d.cur)] || s.walk, { v: nm(d.cur) }); if (b) return s[b]; if (d.want && !cnt()) return f(s.want, { n: NO[d.want] });
-    if (fr && !cnt() && !d.bs.length) return s.start; if (fr && cnt()) return f(s.more, { n: U.left[fr] }); return s.walk;
+    if (fr && !cnt() && !d.bs.length) return s.start; if (fr && cnt()) return f(s.more, { n: U.left2[fr] }); return s.walk;
   }
   // планшет: рамка, строка состояния и один экран без прокрутки
   const bk = () => A.inTg() ? '' : '<button class="bk3" data-back3 aria-label="‹">‹</button>';
@@ -288,7 +288,7 @@ if (allBuilt() && S().ph === 'day') return go('a9.6'); const t = U.inside, p = p
       let text = t[who][0], btns = null, next = '@club';
       if (who === 'mike' && rd.length) { text = rd.length > 1 ? t.mike[2] : f(t.mike[1], { v: nm(rd[0]) }); btns = [[U.site[6], '@acc:' + rd[0]]]; }
       if (who === 'anna' && d.batch && d.batch.st !== 'draw') { const l = d.batch.list, sm = l.reduce((a, s) => a + PRICE[s], 0); text = f(d.batch.st === 'count' ? t.anna[1] : t.anna[2], { s: num(sm), l: num(A.st.oasis) }); } if (who === 'andre' && d.batch?.st === 'draw') text = t.andre[1]; if (who === 'mike' && !rd.length && (d.batch?.st === 'ship' || d.bs.length)) text = t.mike[3]; if (who === 'kati' && allBuilt()) text = t.kati[1];
-      if (who === 'monica') { text = hint(); if (team().monica[1]) { set({ done: { ...d.done, order: 1 } }); text = f(t.monica[0], { n: U.left[free().length] }); btns = [[t.monica[1], '@club'], [t.monica[2], '@team']]; } }
+      if (who === 'monica') { text = hint(); if (team().monica[1]) { set({ done: { ...d.done, order: 1 } }); text = f(t.monica[0], { n: U.left2[free().length] }); btns = [[t.monica[1], '@club'], [t.monica[2], '@team']]; } }
       if (!btns && (who === 'andre' || who === 'anna')) btns = [[who === 'andre' ? U.fold.proj : U.fold.est, who === 'andre' ? '@fold:proj' : '@fold:est'], [U.club.corr, '@club']];
       if (btns) next = null; await cab(my, who, text, { still, btns, next });
     },

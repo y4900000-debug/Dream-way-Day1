@@ -70,6 +70,19 @@ for w in ('andre', 'anna', 'mike', 'kati'):
     for t in U3['talk'].get(w, []): addv(w, t)
     if w in U3['leave']: addv(w, U3['leave'][w])
 for t in U3['charge']['t']: addv('monica', t)
+# подсказки iМоники на планшете и карте
+PS = U3['pad']['say']
+for k, t in PS.items():
+    if k == 'more':
+        for n in range(1, 5): add3('monica', t.replace('{n}', U3['left2'][n]))
+    elif k == 'want':
+        for s_ in NB3: add3('monica', t.replace('{n}', str(NO3[s_])))
+    else: addv('monica', t)
+for n in range(1, 5): add3('monica', U3['talk']['monica'][0].replace('{n}', U3['left2'][n]))
+add3('monica', U3['rev']['looksT']); add3('kati', U3['rev']['text'])
+# экскурсия Кэти по «Жителям»
+add3('kati', U3['res']['free']); add3('kati', U3['res']['freeK'])
+for st in U3['res']['steps']: add3('kati', st[0])
 for x in L: x['hash'] = hashlib.sha1((MODEL + x['voice'] + x['text']).encode()).hexdigest()[:10]
 # Список для озвучки меняется только по команде VOICE=1: любая его правка сразу тратит кредиты ElevenLabs.
 # Без команды новые и изменённые реплики ждут в voice/todo.json, а старый список не трогаем.

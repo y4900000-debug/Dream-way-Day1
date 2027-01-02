@@ -1,15 +1,15 @@
-import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=f139391b';
-import { START, go, clock, pathTo } from './engine.js?v=f139391b';
-import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=f139391b';
-import * as VF from './villafx.js?v=f139391b';
-import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=f139391b';
-import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=f139391b';
-import { initCoast } from './coast.js?v=f139391b';
-import * as FX from './fx.js?v=f139391b';
-import { initDay3 } from './day3.js?v=f139391b';
+import { BOT, CHANNEL, LANG, CPS, PAUSE, FULL } from './config.js?v=eae9e000';
+import { START, go, clock, pathTo } from './engine.js?v=eae9e000';
+import { make, img, num, ICON, STYLES, stagePic, tourPic, LK, npc } from './screens.js?v=eae9e000';
+import * as VF from './villafx.js?v=eae9e000';
+import { alive, mouth, snap, scene, unscene, snapScene } from './puppet.js?v=eae9e000';
+import { toggle, musicOn, mode as music, voice, hush, ding, clack, say as speak2, hasVoice, preVoice, soundState } from './music.js?v=eae9e000';
+import { initCoast } from './coast.js?v=eae9e000';
+import * as FX from './fx.js?v=eae9e000';
+import { initDay3 } from './day3.js?v=eae9e000';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
-const VER = 'f139391b'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+const VER = 'eae9e000'; const load = u => fetch(u + '?v=' + VER).then(r => { if (!r.ok) throw Error(u); return r.json(); });
 const q = new URLSearchParams(location.search), KEY = FULL ? 'oasis2050-full-v1' : 'dreamway-oasis-v4';
 if (FULL) for (const k of ['s', 'money', 'coast', 'new', 'speed']) q.delete(k);   // официальная версия: без режимов проверки
 const [story, text, U] = await Promise.all([load('scenario/day1.json'), load(`locales/${LANG}.json`), load(`locales/ui.${LANG}.json`)]);
@@ -395,7 +395,7 @@ function pause() {
 function restart() { opened = []; st = START(); id = story.start; hist = []; last = null; shown.oasis = shown.me = 0; busy = true; closeOver(); show(); }
 
 // ---------- разделы ----------
-function openTab(k) { if (busy && last?.kind === 'gift') return; if (k === 'inventory' && last?.kind === 'shelf') return;   // инвентарь уже открыт подарком — второй поверх не открываем if ($('#over').classList.contains('on') && $('#over').dataset.tab === k) return; if (!$(`[data-tab=${k}]`)?.classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && last?.kind === 'gift' && last.buttons.length === 1) return press(0);   // подарок ещё в руках NPC: вкладка инвентаря = «Забрать»
+function openTab(k) { if (busy && last?.kind === 'gift') return; if (k === 'inventory' && last?.kind === 'shelf') return; /* инвентарь уже открыт подарком — второй поверх не открываем */ if ($('#over').classList.contains('on') && $('#over').dataset.tab === k) return; if (!$(`[data-tab=${k}]`)?.classList.contains('op') || k === 'marketing') return toast(U.toast.tab); if (k === 'inventory' && last?.kind === 'gift' && last.buttons.length === 1) return press(0);   // подарок ещё в руках NPC: вкладка инвентаря = «Забрать»
   if (k === 'inventory' && st.fresh) { st = { ...st, fresh: 0 }; save(); $('[data-tab=inventory] q')?.classList.remove('new'); } const o = $('#over'); o.innerHTML = V.page(k, st); o.className = 'on'; o.dataset.tab = k; tgBack(); }
 // проект или смета из папки: открывается поверх экрана
 function openProj(v, est) { const o = $('#over'); o.innerHTML = est ? V.estCard(v, ...est) : V.projCard(v); o.className = 'on'; o.dataset.tab = ''; haptic('tap'); tgBack(); }
